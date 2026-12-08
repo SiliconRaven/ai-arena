@@ -1,0 +1,234 @@
+{
+  "version": "escort-0.2",
+  "tick_rate": 20,
+  "decision_ticks": 4,
+  "max_ticks": 3600,
+  "teams": 3,
+  "players_per_team": 4,
+  "player": {
+    "max_hp": 100.0,
+    "move_speed": 4.2,
+    "carry_speed_mult": 0.80,
+    "radius": 0.38,
+    "respawn_ticks": 120,
+    "swap_range": 2.2,
+    "max_stamina": 100.0,
+    "stamina_regen_per_sec": 18.0,
+    "charge_stamina_per_sec": 15.0,
+    "stamina_regen_delay_ticks": 8,
+    "exhaust_recover_threshold": 35.0,
+    "assist_window_ticks": 100,
+    "assist_min_damage": 15.0,
+    "spawn_jitter": 0.3
+  },
+  "bow": {
+    "charge_speed_mult": 0.55,
+    "lv2_ticks": 24,
+    "lv3_ticks": 48,
+    "cancel_stun_ticks": 4,
+    "release_stamina_cost": 6.0,
+    "cooldown_ticks": 8,
+    "muzzle_offset": 0.45,
+    "arrow_hit_radius": 0.14,
+    "arrow_substep_max": 0.25,
+    "sound_radius": 7.0,
+    "lv1_damage": 28.0,
+    "lv1_range": 8.0,
+    "lv1_speed": 18.0,
+    "lv2_damage": 62.0,
+    "lv2_range": 11.5,
+    "lv2_speed": 23.0,
+    "lv3_damage": 105.0,
+    "lv3_range": 15.0,
+    "lv3_speed": 30.0,
+    "dash_stamina_cost": 38.0,
+    "dash_distance": 2.8,
+    "dash_ticks": 4,
+    "dash_cooldown_ticks": 10,
+    "dash_sound_radius": 6.5
+  },
+  "dragon_piercer": {
+    "enabled": false,
+    "cooldown_ticks": 520,
+    "start_on_cooldown": true,
+    "windup_ticks": 28,
+    "redline_ticks": 9,
+    "width": 0.85,
+    "speed": 44.0,
+    "sweet_min_dist": 9.0,
+    "sweet_max_dist": 17.0,
+    "sweet_damage": 108.0,
+    "near_damage": 45.0,
+    "edge_damage": 80.0,
+    "far_damage": 45.0,
+    "falloff_end_dist": 24.0,
+    "max_range": 95.0,
+    "windup_sound_radius": 18.0
+  },
+  "coatings": {
+    "enabled": false,
+    "base_max": 1,
+    "bonus_max": 1,
+    "initial_max": 2,
+    "initial_ammo": 1,
+    "cap_max": 2,
+    "power": {
+      "damage": 105.0,
+      "range": 12.5,
+      "speed": 27.0,
+      "overcharge_ticks": 24,
+      "regen_ticks": 700,
+      "sound_radius": 10.5
+    },
+    "blast": {
+      "direct_damage": 28.0,
+      "blast_damage": 64.0,
+      "radius": 2.5,
+      "knockback": 2.4,
+      "range": 11.0,
+      "speed": 23.0,
+      "regen_ticks": 480,
+      "friendly_fire": true,
+      "drops_battery": true,
+      "sound_radius": 14.0
+    },
+    "para": {
+      "direct_damage": 15.0,
+      "radius": 2.1,
+      "stun_ticks": 28,
+      "range": 10.5,
+      "speed": 23.0,
+      "regen_ticks": 560,
+      "friendly_fire": true,
+      "drops_battery": true,
+      "sound_radius": 11.0
+    },
+    "close": {
+      "pellets": 5,
+      "spread_deg": 28.0,
+      "range": 5.8,
+      "speed": 22.0,
+      "lv1_damage_per_pellet": 12.0,
+      "lv2_damage_per_pellet": 21.0,
+      "regen_ticks": 360,
+      "sound_radius": 11.0
+    }
+  },
+  "medkit": {
+    "enabled": false,
+    "start_count": 1,
+    "heal_fraction": 0.50,
+    "use_ticks": 8
+  },
+  "melee": {
+    "damage": 20.0,
+    "windup_ticks": 8,
+    "cooldown_ticks": 40,
+    "range": 1.5,
+    "cone_cos": 0.5,
+    "move_speed_mult": 0.55,
+    "sound_radius": 6.0
+  },
+  "molotov": {
+    "start_count": 1,
+    "max_count": 1,
+    "regen_ticks": 400,
+    "handoff": false,
+    "range": 10.5,
+    "flight_speed": 15.0,
+    "min_flight_ticks": 8,
+    "radius": 2.6,
+    "duration_ticks": 110,
+    "damage_per_sec": 24.0,
+    "friendly_fire": true,
+    "throw_sound_radius": 9.0,
+    "land_sound_radius": 13.0
+  },
+  "grenade": {
+    "enabled": false,
+    "start_count": 1,
+    "max_count": 1,
+    "range": 10.5,
+    "flight_speed": 16.0,
+    "min_flight_ticks": 8,
+    "fuse_ticks": 9,
+    "radius": 2.8,
+    "damage": 78.0,
+    "knockback": 2.6,
+    "friendly_fire": true,
+    "drops_battery": true,
+    "throw_sound_radius": 9.0,
+    "explode_sound_radius": 15.0
+  },
+  "supplies": {
+    "enabled": false,
+    "respawn_ticks": 240,
+    "pickup_radius": 1.15
+  },
+  "drone": {
+    "max_hp": 70.0,
+    "move_speed": 5.2,
+    "vision_radius": 7.5,
+    "cooldown_ticks": 200,
+    "radius": 0.35,
+    "wall_hover_max_ticks": 10,
+    "sound_radius": 9.0,
+    "sound_interval_ticks": 12
+  },
+  "cart": {
+    "progress_per_sec": 1.50,
+    "drain_per_sec": 5.0,
+    "pull_enemy_ticks": 16,
+    "pull_speed_mult": 0.55,
+    "pull_interrupt_damage": 20.0,
+    "interact_radius": 1.6,
+    "start_delay_ticks": 20
+  },
+  "battery": {
+    "max_charge": 100.0,
+    "pickup_radius": 1.2,
+    "throw_range": 3.5,
+    "charge_per_sec": 7.0,
+    "station_radius": 1.8,
+    "interact_debounce_ticks": 12,
+    "throw_check_steps": 14,
+    "throw_check_radius": 0.28,
+    "carry_pulse_interval": 30,
+    "carry_sound_radius": 9.5,
+    "charger_steal_ticks": 16,
+    "charger_protect_ticks": 40
+  },
+  "nav": {
+    "direct_near_dist": 1.1,
+    "direct_max_dist": 24.0,
+    "line_sample_step": 0.35,
+    "line_clearance": 0.32
+  },
+  "team_board": {
+    "bits_per_seat": 24
+  },
+  "intel": {
+    "footprint_ttl_ticks": 90,
+    "footprint_interval_ticks": 8,
+    "move_sound_radius": 7.5,
+    "move_sound_interval_ticks": 12,
+    "sound_ttl_ticks": 16
+  },
+  "scoring": {
+    "rank_points": [30.0, 15.0, 0.0]
+  },
+  "console": {
+    "default_port": 8820
+  },
+  "invariants": {
+    "_internal": true,
+    "_comment": "Internal read-only runtime invariant thresholds (never mutate simulation state or determinism).",
+    "enabled": true,
+    "max_overlap_ticks": 20,
+    "overlap_radius_mult": 1.0,
+    "overlap_require_blocked_move": true,
+    "max_stuck_ticks": 20,
+    "stuck_move_eps": 0.0001,
+    "max_recorded_violations": 64
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "astra",
+    "name": "Astra",
+    "version": "GPT 队 · 1号位队长",
+    "team": "GPT",
+    "slot": 0,
+    "sha256": "06a82fffbdc4db7fa15e3ffd1e133e8eb9e35b7d9d83c80b78938b94002b4494"
+  },
+  {
+    "id": "sol",
+    "name": "Sol",
+    "version": "GPT 队 · 2号位",
+    "team": "GPT",
+    "slot": 1,
+    "sha256": "684986e629da55b5929e72d44d03321c5c3a1b0cd9fbdc9e5edd7a50a4403b0e"
+  },
+  {
+    "id": "stepfun",
+    "name": "Step",
+    "version": "GPT 队 · 3号位",
+    "team": "GPT",
+    "slot": 2,
+    "sha256": "538dfb034688ff73cbdf50ff8bda629edcfbddc999e26544442a6fd6eab8e716"
+  },
+  {
+    "id": "glm",
+    "name": "GLM",
+    "version": "GPT 队 · 4号位",
+    "team": "GPT",
+    "slot": 3,
+    "sha256": "51c0a7c21486e7e51dcc9eb6291b624ac960d76708c7041c661e1bf914d62a4f"
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "version": "Gemini 队 · 1号位队长",
+    "team": "Gemini",
+    "slot": 0,
+    "sha256": "fe511cb3c58e43df9bebad26a66b2edfaeb837b72100b62e87f8e4c804b5f8ec"
+  },
+  {
+    "id": "carbon",
+    "name": "Carbon",
+    "version": "Gemini 队 · 2号位",
+    "team": "Gemini",
+    "slot": 1,
+    "sha256": "89331e9ed615454ae3ddf81b2d627887b0a9efeab3a9617e7eac8cfb632423e5"
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "version": "Gemini 队 · 3号位",
+    "team": "Gemini",
+    "slot": 2,
+    "sha256": "0ce59b378bac7c0cda27fda608ee000c5771bb6488e07689e10fd747784f1960"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "version": "Gemini 队 · 4号位",
+    "team": "Gemini",
+    "slot": 3,
+    "sha256": "d02db6b353d5f8123b5a0fa242130d00536f46d9ae91a2865239e39e952b1dc1"
+  },
+  {
+    "id": "fable",
+    "name": "Fable",
+    "version": "Claude 队 · 1号位队长",
+    "team": "Claude",
+    "slot": 0,
+    "sha256": "144a82f27628e4cf825169c27cd5a0c24b98e3ebcae7b63c42cf323d52e40fb2"
+  },
+  {
+    "id": "opus",
+    "name": "Opus",
+    "version": "Claude 队 · 2号位",
+    "team": "Claude",
+    "slot": 1,
+    "sha256": "89ef410f8bc06b8581bbbfc783466206519a8ea50591f66509e815cdfb1d2262"
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "version": "Claude 队 · 3号位",
+    "team": "Claude",
+    "slot": 2,
+    "sha256": "285bbbb55743021cca266e63fe6114606dbd5f38e7362ef2496a640f18b6f919"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "version": "Claude 队 · 4号位",
+    "team": "Claude",
+    "slot": 3,
+    "sha256": "62f8bd41a1bcc590ee1e8248bde2aa4da692791268b9ba53dc347aa342e20fa6"
+  }
+]

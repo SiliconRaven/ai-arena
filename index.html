@@ -59,6 +59,19 @@ tbody tr:first-child td { font-weight: 700; color: #127667; }
 .match a { color: #147d6c; font-weight: 700; white-space: nowrap; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; font-size: 13px; }
 .pagination button { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+.presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 14px; }
+.presets button { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 600; background: #edf3f6; color: #176d61; border-radius: 8px; }
+.presets button:hover { background: #dceae8; }
+.presets button:disabled { background: #e8eeed; color: #8b9a9c; }
+.escort-teams { display: grid; gap: 12px; margin-top: 10px; }
+.team-box { border: 1px solid #d9e2e7; border-left: 4px solid var(--tc, #147d6c); border-radius: 10px; padding: 12px; background: #fafcfb; }
+.team-box-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.team-box-head span { font-size: 12px; font-weight: 700; color: #52657b; white-space: nowrap; }
+.team-box-head input { padding: 7px 10px; font-size: 14px; font-weight: 700; }
+.seat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seat-cell label { display: block; font-size: 11px; font-weight: 700; color: #5b6e84; margin-bottom: 4px; }
+.seat-cell select { padding: 8px 9px; font-size: 13px; }
+.team-sub { display: block; font-size: 11px; font-weight: 400; color: #6c7e92; margin-top: 2px; }
 .error { color: #a53535; white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 @media (max-width: 800px) {
@@ -67,7 +80,7 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
   header { padding: 22px 18px; }
   h1 { font-size: 25px; }
 }
-@media (max-width: 400px) { .roster { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .roster, .seat-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -77,6 +90,7 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 <form id="form">
 <label class="legend" for="game">游戏</label><select id="game" disabled></select>
 <p class="hint help-links" id="help-links" hidden><a id="package" download>下载选手包</a> · <a id="prompt" target="_blank" rel="noopener">查看 AI 提示词</a></p>
+<div id="ffa-fields">
 <label class="bot-toggle"><input id="include-bot" type="checkbox" disabled> 加入自己的程序</label>
 <div id="bot-fields" hidden>
   <label class="legend" for="bot">你的程序文件夹</label><input id="bot" type="text" required disabled><p class="hint">填写含 bot.cpp 的文件夹路径。</p>
@@ -88,6 +102,17 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 </div>
 <div class="roster-head"><p id="roster-label"><b>选择内置选手</b> <span id="count" class="badge"></span></p><button class="practice" id="practice" type="button" hidden disabled>用自己的程序和陪练打</button></div>
 <div id="roster" class="roster" role="group" aria-labelledby="roster-label"></div>
+</div>
+<div id="escort-fields" hidden>
+  <label class="legend" for="escort-map">地图</label>
+  <select id="escort-map"></select>
+  <label class="legend" for="escort-bot">你的程序文件夹</label>
+  <input id="escort-bot" type="text">
+  <p class="hint">任意席位选「我的程序」时，会编译此目录中的 bot.cpp。</p>
+  <label class="legend">快捷阵容（可先选预设，再自由改动任意席位）</label>
+  <div id="escort-presets" class="presets"></div>
+  <div id="escort-teams" class="escort-teams"></div>
+</div>
 <div class="controls"><div><label class="legend" for="games">对战场数</label><input id="games" type="number" min="1" max="100000" step="1" value="2" required></div><div><label class="legend" for="seed">起始种子</label><input id="seed" type="number" min="0" max="2147483647" step="1" value="1" required></div></div><p class="hint">每局种子依次加 1。场数越多，等待时间越长。</p><button id="start" type="submit" disabled>开始对战 →</button></form><footer>程序直接在本机编译和运行，能够访问本机资源。请只运行你信任的代码。</footer></section>
 <section class="panel"><div class="head"><h2>比赛结果</h2><span class="badge" id="state">等待开始</span></div><div id="results"><div class="empty">选好程序和对手，开始第一场对战。<br>比分汇总和每局回放会出现在这里。</div></div></section>
 </main>
@@ -131,17 +156,110 @@ function previewCharacter() {
   }
 }
 
+function buildEscortOptionHtml() {
+  let html = '<optgroup label="我的程序"><option value="self">我的程序 (my-bot)</option></optgroup>';
+  if (game.competitors?.length) {
+    html += '<optgroup label="EP1 正式选手">' + game.competitors.map(p =>
+      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}（${escapeHtml(p.version || '')}）</option>`
+    ).join('') + '</optgroup>';
+  }
+  html += '<optgroup label="官方内置陪练">' + game.practice.map(p =>
+    `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
+  ).join('') + '</optgroup>';
+  return html;
+}
+
+function applyEscortPreset(teams, names) {
+  for (let t = 0; t < 3; t++) {
+    const nameEl = $(`escort-tname-${t}`);
+    if (nameEl) nameEl.value = names[t] || `队伍 ${t + 1}`;
+    for (let s = 0; s < 4; s++) {
+      const sel = $(`escort-seat-${t}-${s}`);
+      if (sel) sel.value = teams[t][s];
+    }
+  }
+}
+
+function setupEscort() {
+  $('escort-bot').value = game.default_bot;
+  const mapSel = $('escort-map');
+  mapSel.replaceChildren(new Option('6 张正式图轮换 (all)', 'all'));
+  for (const mp of game.maps || []) mapSel.add(new Option(`${mp.name} (${mp.id})`, mp.id));
+  const hasEntrants = (game.competitors?.length || 0) > 0;
+  const presets = [];
+  if (hasEntrants) {
+    presets.push({
+      label: 'EP1 原班三队',
+      names: ['GPT 队', 'Gemini 队', 'Claude 队'],
+      teams: [['astra', 'sol', 'stepfun', 'glm'], ['neon', 'carbon', 'kimi', 'deepseek'], ['fable', 'opus', 'qwen', 'minimax']],
+    });
+    presets.push({
+      label: '我加入 GPT 队',
+      names: ['我的 GPT 队', 'Gemini 队', 'Claude 队'],
+      teams: [['self', 'sol', 'stepfun', 'glm'], ['neon', 'carbon', 'kimi', 'deepseek'], ['fable', 'opus', 'qwen', 'minimax']],
+    });
+  }
+  presets.push({
+    label: '我带 3 陪练 vs 双 T4',
+    names: ['我的战队', '4档大师 A', '4档大师 B'],
+    teams: [['self', 'tier2_mid', 'tier2_mid', 'tier2_mid'], ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master'], ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master']],
+  });
+  presets.push({
+    label: '4 席全用我的程序 vs 双 T4',
+    names: ['我的四排', '4档大师 A', '4档大师 B'],
+    teams: [['self', 'self', 'self', 'self'], ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master'], ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master']],
+  });
+  presets.push({
+    label: '纯陪练 (T2 vs T3 vs T4)',
+    names: ['2档正规队', '3档猎人队', '4档大师队'],
+    teams: [['tier2_mid', 'tier2_mid', 'tier2_mid', 'tier2_mid'], ['tier3_strong', 'tier3_strong', 'tier3_strong', 'tier3_strong'], ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master']],
+  });
+  $('escort-presets').replaceChildren(...presets.map(preset => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = preset.label;
+    btn.addEventListener('click', () => applyEscortPreset(preset.teams, preset.names));
+    return btn;
+  }));
+
+  const optHtml = buildEscortOptionHtml();
+  const teamColors = ['#22c55e', '#9b5cff', '#ff7a1a'];
+  const slotLabels = ['1号位 · 队长 ★（控无人机）', '2号位 · 队员', '3号位 · 队员', '4号位 · 队员'];
+  $('escort-teams').innerHTML = [0, 1, 2].map(t => `
+    <div class="team-box" style="--tc:${teamColors[t]}">
+      <div class="team-box-head">
+        <span>队伍 ${t + 1}</span>
+        <input id="escort-tname-${t}" type="text" placeholder="队伍 ${t + 1}">
+      </div>
+      <div class="seat-grid">${[0, 1, 2, 3].map(s => `
+        <div class="seat-cell">
+          <label for="escort-seat-${t}-${s}">${slotLabels[s]}</label>
+          <select id="escort-seat-${t}-${s}">${optHtml}</select>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+  applyEscortPreset(game.default_teams, game.default_team_names);
+}
+
 function chooseGame() {
   game = games.get($('game').value);
+  $('package').href = `/player-package.zip?game=${encodeURIComponent(game.id)}`;
+  $('package').download = `${game.id}-player-package.zip`;
+  $('prompt').href = `/prompt.txt?game=${encodeURIComponent(game.id)}`;
+  $('help-links').hidden = false;
+  const isEscort = game.mode === 'team_escort';
+  $('ffa-fields').hidden = isEscort;
+  $('escort-fields').hidden = !isEscort;
+  if (isEscort) {
+    $('bot').disabled = true;
+    setupEscort();
+    return;
+  }
   $('include-bot').checked = game.include_bot;
   $('bot').value = game.default_bot;
   $('character').replaceChildren(new Option('默认圆球', ''));
   for (const [key, label] of Object.entries(game.characters)) $('character').add(new Option(label, key));
   previewCharacter();
-  $('package').href = `/player-package.zip?game=${encodeURIComponent(game.id)}`;
-  $('package').download = `${game.id}-player-package.zip`;
-  $('prompt').href = `/prompt.txt?game=${encodeURIComponent(game.id)}`;
-  $('help-links').hidden = false;
   $('practice').hidden = game.practice_ids.length === 0;
   const [min] = playerLimits();
   $('roster').innerHTML = game.roster.map((player, index) => `
@@ -167,6 +285,7 @@ function setBusy(busy) {
   $('include-bot').disabled = busy;
   $('practice').disabled = busy;
   $('character').disabled = busy;
+  for (const el of $('escort-fields').querySelectorAll('input, select, button')) el.disabled = busy;
 }
 
 async function init() {
@@ -195,16 +314,26 @@ function render(job) {
     <div class="progress"><span style="width:${100 * job.completed / job.games}%"></span></div>`;
   if (job.error) out += `<p class="error">${escapeHtml(job.error)}</p>`;
   if (job.totals?.length) {
-    const sorted = [...job.totals].sort((a, b) => b.score - a.score);
-    out += `<table><thead><tr><th>选手</th><th>总分</th><th>第一名</th><th>击杀</th></tr></thead>
-      <tbody>${sorted.map(player => `<tr><td>${escapeHtml(player.name)}</td><td>${player.score}</td>
-        <td>${player.wins}</td><td>${player.kills}</td></tr>`).join('')}</tbody></table>`;
+    const sorted = [...job.totals].sort((a, b) => b.score - a.score || (b.avg_progress || 0) - (a.avg_progress || 0));
+    if (job.mode === 'team_escort') {
+      out += `<table><thead><tr><th>队伍</th><th>总分</th><th>胜场</th><th>均进度</th><th>击杀</th><th>偷电</th></tr></thead>
+        <tbody>${sorted.map(team => `<tr><td>${escapeHtml(team.name)}<span class="team-sub">${escapeHtml((team.members || []).join(' / '))}</span></td>
+          <td>${team.score}</td><td>${team.wins}</td><td>${team.avg_progress ?? 0}%</td><td>${team.kills}</td><td>${team.steals ?? 0}</td></tr>`).join('')}</tbody></table>`;
+    } else {
+      out += `<table><thead><tr><th>选手</th><th>总分</th><th>第一名</th><th>击杀</th></tr></thead>
+        <tbody>${sorted.map(player => `<tr><td>${escapeHtml(player.name)}</td><td>${player.score}</td>
+          <td>${player.wins}</td><td>${player.kills}</td></tr>`).join('')}</tbody></table>`;
+    }
   }
   if (job.matches?.length) {
-    out += `<div class="matches">${job.matches.map(match => `<div class="match">
-      <div><b>第 ${match.number} 局</b> <span>· 种子 ${match.seed}</span></div>
-      <a href="${escapeHtml(match.replay)}" target="_blank" rel="noopener">观看回放 ↗</a>
-      </div>`).join('')}</div>
+    out += `<div class="matches">${job.matches.map(match => {
+      const detail = job.mode === 'team_escort'
+        ? `· ${escapeHtml(match.map_name || match.map || '')} · 种子 ${match.seed} · 胜：${escapeHtml(match.winner || '')}（${(match.progress || []).map(p => `${p}%`).join(' / ')}）`
+        : `· 种子 ${match.seed}`;
+      const label = job.mode === 'team_escort' ? '观看 3D 回放 ↗' : '观看回放 ↗';
+      return `<div class="match"><div><b>第 ${match.number} 局</b> <span>${detail}</span></div>
+        <a href="${escapeHtml(match.replay)}" target="_blank" rel="noopener">${label}</a></div>`;
+    }).join('')}</div>
       <div class="pagination"><button type="button" data-page="${job.page - 1}" ${job.page <= 1 ? 'disabled' : ''}>上一页</button>
       <span>第 ${job.page} / ${job.pages} 页</span>
       <button type="button" data-page="${job.page + 1}" ${job.page >= job.pages ? 'disabled' : ''}>下一页</button></div>`;
@@ -240,21 +369,42 @@ $('results').addEventListener('click', event => {
 $('form').addEventListener('submit', async event => {
   event.preventDefault();
   if ($('start').disabled) return;
-  const opponents = [...document.querySelectorAll('#roster input:checked')].map(input => input.value);
-  const [min, max] = playerLimits();
-  if (opponents.length < min || opponents.length > max) {
-    alert(`请选择 ${min === max ? min : `${min}–${max}`} 位内置选手`);
-    return;
+  let payload;
+  if (game.mode === 'team_escort') {
+    const teams = [0, 1, 2].map(t => [0, 1, 2, 3].map(s => $(`escort-seat-${t}-${s}`).value));
+    const team_names = [0, 1, 2].map(t => $(`escort-tname-${t}`).value.trim());
+    payload = {
+      game: game.id,
+      bot: $('escort-bot').value.trim() || null,
+      map: $('escort-map').value,
+      teams,
+      team_names,
+      games: Number($('games').value),
+      seed: Number($('seed').value),
+    };
+  } else {
+    const opponents = [...document.querySelectorAll('#roster input:checked')].map(input => input.value);
+    const [min, max] = playerLimits();
+    if (opponents.length < min || opponents.length > max) {
+      alert(`请选择 ${min === max ? min : `${min}–${max}`} 位内置选手`);
+      return;
+    }
+    const own = $('include-bot').checked;
+    payload = {
+      game: game.id,
+      bot: own ? $('bot').value : null,
+      character: own ? $('character').value || null : null,
+      opponents,
+      games: Number($('games').value),
+      seed: Number($('seed').value),
+    };
   }
   setBusy(true);
   $('state').textContent = '准备中';
   try {
-    const own = $('include-bot').checked;
     const response = await fetch('/api/jobs', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({game: game.id, bot: own ? $('bot').value : null,
-                            character: own ? $('character').value || null : null,
-                            opponents, games: Number($('games').value), seed: Number($('seed').value)})
+      body: JSON.stringify(payload)
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.error);

@@ -1,0 +1,136 @@
+.cast-only { display: none; }
+body.broadcast #hud, body.broadcast #controls,
+body.broadcast #scoreboard { display: none; }
+body.broadcast #feed {
+  top: 16px; right: 14px; width: 310px; z-index: 4; gap: 6px;
+}
+body.broadcast #feed:not(:empty)::before {
+  content: "实时战报 · 击杀 / 偷电 / 充电";
+  display: block; font: 800 11px/1.3 "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.08em; color: var(--cast-gold);
+  background: rgba(23, 38, 53, 0.94); border-left: 4px solid var(--cast-gold);
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 3px 12px #11233738;
+}
+body.broadcast .ev-item {
+  background: rgba(23, 38, 53, 0.90); color: #f1f5f9;
+  box-shadow: 0 3px 12px #11233738; border-radius: 6px;
+  padding: 6px 10px; font-size: 13px;
+}
+body.broadcast .ev-item b { color: #94a3b8; font-variant-numeric: tabular-nums; margin-right: 4px; }
+body.broadcast .ev-badge { color: #fff; }
+body.broadcast .ev-item.ev-kill { background: rgba(45, 18, 28, 0.92); }
+body.broadcast .ev-item.ev-steal { background: rgba(48, 34, 14, 0.94); }
+body.broadcast .ev-item.ev-charge { background: rgba(14, 38, 56, 0.92); }
+body.broadcast .ev-item.ev-drone { background: rgba(38, 22, 54, 0.92); }
+body.broadcast { --cast-ink: #172635; --cast-gold: #ffd05c; --cast-rule: #3e4c59; }
+body.broadcast .cast-only { display: block; }
+body.broadcast #cast-score {
+  position: absolute; z-index: 4; left: 50%; top: 16px; transform: translateX(-50%);
+  width: min(840px, calc(100% - 48px)); display: grid;
+  grid-template-columns: minmax(110px,.9fr) repeat(3,minmax(0,1fr)) 84px;
+  align-items: stretch; background: var(--cast-ink); color: #fff;
+  box-shadow: 0 3px 12px #11233738; border-radius: 6px; overflow: hidden;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.cast-map, .cast-clock { display: grid; align-content: center; padding: 8px 14px; }
+.cast-map { border-left: 4px solid var(--cast-gold); }
+.cast-map small { font: 800 10px/1.5 "Segoe UI",sans-serif; letter-spacing: .13em; color: var(--cast-gold); }
+.cast-map b { font-size: 15px; line-height: 1.3; }
+.cast-clock { text-align: center; border-left: 1px solid var(--cast-rule); padding: 6px; }
+.cast-clock small,.cast-team small { color: #c1cdd5; font-size: 10px; }
+.cast-clock b { font: 700 22px/1.15 Bahnschrift,"Segoe UI",sans-serif; }
+.cast-team { min-width: 0; border-left: 1px solid var(--cast-rule); padding: 7px 12px 8px; position: relative; }
+.cast-team header { display: flex; align-items: center; gap: 5px; }
+.cast-dot { width: 7px; height: 7px; background: var(--team); border-radius: 50%; flex-shrink: 0; }
+.cast-team strong { font-size: 13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cast-team .pct { font: 700 22px/1 Bahnschrift,"Segoe UI",sans-serif; }
+.cast-team small { margin-left: 6px; }
+.cast-team .bar { position:absolute; bottom:0; left:0; right:0; height:3px; background:#ffffff14; }
+.cast-team .bar i { display:block; height:100%; width:100%; background:var(--team); transform-origin:left; }
+#cast-caption { position:absolute; left:clamp(16px,3vw,54px); bottom:clamp(16px,3.8vh,44px);
+  z-index:3; max-width:min(430px,65%); pointer-events:none; color:white; }
+.cast-caption-body { background:rgba(20,35,48,.95); border-left:5px solid var(--accent,var(--cast-gold));
+  padding:10px 20px 11px 15px; border-radius:1px 5px 5px 1px; box-shadow:0 3px 12px #0e233127; }
+#cast-caption small { display:block; color:var(--accent,var(--cast-gold)); font-size:11px; font-weight:700; letter-spacing:.06em; }
+#cast-title { display:block; font-size:clamp(20px,2.4vw,36px); line-height:1.26; margin:3px 0; }
+#cast-detail { display:block; color:#e4edf1; font-size:clamp(12px,1.2vw,17px); line-height:1.4; }
+#cast-bubble { position:absolute; z-index:3; text-align:left; pointer-events:none;
+  background:#fffefa; color:#162635; padding:6px 12px 8px; max-width:min(280px,48vw);
+  border:2px solid #253548; border-radius:12px; box-shadow:0 3px 0 #23334738; overflow-wrap:anywhere; }
+#cast-bubble small { display:block; font-size:10px; font-weight:750; color:#546174; }
+#cast-bubble b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  font-size:clamp(15px,1.45vw,22px); line-height:1.28; }
+#cast-bubble.pointed::after { content:""; position:absolute; width:10px; height:10px; bottom:-7px;
+  left:var(--tail,50%); background:#fffefa; border:solid #253548; border-width:0 2px 2px 0; transform:rotate(45deg); }
+body.broadcast [hidden] { display:none !important; }
+body.broadcast #cast-dock { z-index:5; display:flex; align-items:center; gap:8px; padding:8px 14px;
+  color:#e2ebef; background:#172635; font-variant-numeric:tabular-nums; }
+#cast-dock button,#cast-dock select,#cast-exit,#cast-radio button {
+  font:600 13px "Segoe UI","Microsoft YaHei",sans-serif; color:inherit; border:1px solid #637483; border-radius:5px;
+  background:#263a49; padding:6px 10px; cursor:pointer; white-space:nowrap; }
+#cast-dock button:hover,#cast-dock select:hover,#cast-radio button:hover { background:#3c5363; }
+#cast-dock #cast-play { min-width:55px; background:#ffd05c; color:#162533; border-color:#ffd05c; }
+#cast-scrub { min-width:45px; flex:1; accent-color:#ffd05c; }
+#cast-dock output { font:600 12px Bahnschrift,"Segoe UI",sans-serif; white-space:nowrap; }
+#cast-radio { position:absolute; z-index:5; right:14px; bottom:12px; width:min(390px,calc(100% - 28px));
+  padding:12px; color:#ecf2f6; background:#172635f5; border-radius:6px; box-shadow:0 8px 25px #0d243344; }
+#cast-radio header { display:flex; align-items:center; justify-content:space-between; }
+#cast-radio[hidden],#cast-radio [hidden],#cast-bubble[hidden],body.hide-ui #cast-radio,body.hide-ui #cast-bubble { display:none !important; }
+#cast-bubble.team-bubble { display:block; }
+#cast-radio .radio-tabs { display:flex; gap:5px; margin:9px 0 5px; }
+#cast-radio [data-channel] { font-size:12px; padding:4px 12px; color:#b6c8d3; }
+#cast-radio [data-channel][aria-pressed="true"] { border-color:var(--radio-team); color:var(--radio-team); }
+#cast-radio li strong { color:var(--radio-team); margin-right:8px; }
+#cast-radio li p { margin:2px 0; line-height:1.45; }
+#radio-empty { font-size:13px; color:#b6c8d3; padding:8px 0; }
+#cast-radio ol { list-style:none; max-height:min(38vh,330px); overflow:auto; margin:6px 0 0; }
+#cast-radio li { font-size:13px; border-top:1px solid #455363; padding:5px 1px; overflow-wrap:anywhere; }
+#cast-radio li small { color:#b3c2cd; margin-right:6px; font-variant-numeric:tabular-nums; }
+#cast-exit { position:absolute; right:12px; bottom:12px; z-index:6; color:white; opacity:0; }
+#cast-exit:hover,#cast-exit:focus-visible { opacity:1; }
+body.broadcast.recording #cast-dock,body.broadcast.recording #cast-radio { display:none; }
+@media (max-width:760px) {
+  body.broadcast #cast-score { top:8px; width:calc(100% - 16px); grid-template-columns:repeat(3,minmax(0,1fr)) 56px; }
+  .cast-map { display:none; } .cast-team { padding:5px 7px 6px; }
+  .cast-team .pct,.cast-clock b { font-size:18px; } .cast-team small { margin-left:3px; }
+  body.broadcast #cast-dock { gap:4px; padding:5px; flex-wrap:wrap; } #cast-dock button,#cast-dock select { padding:5px 7px; }
+  #cast-title { font-size:21px; } #cast-caption { bottom:14px; left:12px; max-width:76%; }
+}
+
+/* Esports Director mode for clean scripted video capture (no dev HUD or auto-broadcast dock/captions) */
+body.director { --cast-ink: #172635; --cast-gold: #ffd05c; --cast-rule: #3e4c59; }
+body.director #hud, body.director #controls, body.director #cast-dock,
+body.director #cast-caption, body.director #cast-bubble, body.director #cast-radio,
+body.director #cast-exit, body.director #scoreboard { display: none !important; }
+body.director #cast-score { display: none !important; }
+body.director.dir-score #cast-score {
+  position: absolute; z-index: 4; left: 50%; top: 16px; transform: translateX(-50%);
+  width: min(840px, calc(100% - 48px)); display: grid !important;
+  grid-template-columns: minmax(110px,.9fr) repeat(3,minmax(0,1fr)) 84px;
+  align-items: stretch; background: var(--cast-ink); color: #fff;
+  box-shadow: 0 3px 12px #11233738; border-radius: 6px; overflow: hidden;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+body.director.dir-no-roster #roster { display: none !important; }
+body.director.dir-no-feed #feed { display: none !important; }
+body.director.dir-no-minimap #minimap { display: none !important; }
+body.director #feed { top: 16px; right: 14px; width: 310px; z-index: 4; gap: 6px; }
+body.director #feed:not(:empty)::before {
+  content: "实时战报 · 击杀 / 偷电 / 充电";
+  display: block; font: 800 11px/1.3 "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.08em; color: var(--cast-gold);
+  background: rgba(23, 38, 53, 0.94); border-left: 4px solid var(--cast-gold);
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 3px 12px #11233738;
+}
+body.director .ev-item {
+  background: rgba(23, 38, 53, 0.90); color: #f1f5f9;
+  box-shadow: 0 3px 12px #11233738; border-radius: 6px; padding: 6px 10px; font-size: 13px;
+}
+body.director .ev-item b { color: #94a3b8; font-variant-numeric: tabular-nums; margin-right: 4px; }
+body.director .ev-item.ev-kill { background: rgba(45, 18, 28, 0.92); }
+body.director .ev-item.ev-steal { background: rgba(48, 34, 14, 0.94); }
+body.director .ev-item.ev-charge { background: rgba(14, 38, 56, 0.92); }
+body.director .ev-item.ev-drone { background: rgba(38, 22, 54, 0.92); }
+body.director .rteam { background: rgba(23, 38, 53, 0.9); color: #fff; box-shadow: 0 3px 12px #11233738; }
+body.director .rrow .hp { background: rgba(255, 255, 255, 0.14); }
+body.director #minimap { background: rgba(23, 38, 53, 0.86); border-color: #3e4c59; }

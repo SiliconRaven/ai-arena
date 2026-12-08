@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Escort · 3D 滑步弓回放台</title>
+<link rel="stylesheet" href="./broadcast.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.min.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --panel: rgba(255, 255, 255, 0.92);
+    --ink: #162436;
+    --border: rgba(22, 36, 54, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #bce6fa;
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--panel);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(20, 40, 70, 0.08);
+    z-index: 20;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 15px; color: #16324f; letter-spacing: 0.4px; }
+  .brand span { color: #e85d2c; }
+  .teams-bar { display: flex; gap: 10px; flex: 1; min-width: 420px; }
+  .team-card {
+    flex: 1;
+    min-width: 0;
+    background: #f5f9fd;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .team-card:hover { background: #eef6ff; }
+  .team-card.focused { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22); background: #eff6ff; }
+  .scrub-wrap { flex: 1; min-width: 180px; position: relative; display: flex; flex-direction: column; gap: 2px; }
+  .event-track { position: relative; height: 10px; width: 100%; border-radius: 4px; background: rgba(15, 23, 42, 0.08); overflow: visible; }
+  .ev-mark {
+    position: absolute; top: 0; width: 4px; height: 10px; margin-left: -2px;
+    border-radius: 2px; cursor: pointer; opacity: 0.88; transition: transform 0.1s;
+  }
+  .ev-mark:hover { transform: scaleY(1.45) scaleX(1.5); opacity: 1; z-index: 5; }
+  .kbd-hint { font-size: 11px; color: #64748b; }
+  .team-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+  .team-name { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.45); }
+  .bat-badge {
+    font-size: 11px; background: #fff3cf; color: #9a5b00;
+    padding: 1px 6px; border-radius: 99px; border: 1px solid #f2cf78;
+  }
+  .prog-track { height: 7px; background: #dbe6f0; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; transition: width 0.08s linear; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.3); }
+  .meta-pill {
+    font-size: 12px; font-weight: 700; padding: 4px 10px;
+    border-radius: 8px; background: #e8f1fa; color: #223f5c;
+  }
+  #stage-wrap { flex: 1; position: relative; overflow: hidden; }
+  #gl { display: block; width: 100%; height: 100%; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+  #feed {
+    position: absolute; top: 12px; right: 14px; width: 270px; z-index: 4;
+    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+  }
+  .ev-item {
+    background: rgba(255, 255, 255, 0.92);
+    border-left: 4px solid #64748b;
+    padding: 4px 8px; border-radius: 6px; font-size: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+  }
+  #controls {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--panel); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border); z-index: 20; flex-wrap: wrap;
+  }
+  button, select {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #eef5fc; }
+  button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  #scrub { flex: 1; min-width: 150px; accent-color: #2563eb; }
+  .time-lbl { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; min-width: 92px; }
+  body.hide-ui #hud, body.hide-ui #controls, body.hide-ui #feed, body.hide-ui #scoreboard, body.hide-ui #minimap, body.hide-ui #roster { display: none; }
+  .ev-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; line-height: 1.55; }
+  .ev-badge {
+    font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+    background: #475569; color: #fff; letter-spacing: 0.04em; margin-right: 2px;
+  }
+  .ev-kill .ev-badge { background: #ef4444; }
+  .ev-steal .ev-badge { background: #f59e0b; color: #111827; }
+  .ev-charge .ev-badge { background: #0284c7; }
+  .ev-drone .ev-badge { background: #9333ea; }
+  .ev-molotov .ev-badge { background: #ea580c; }
+  .ev-item .who { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+  .ev-item .who img, #scoreboard td img {
+    width: 18px; height: 18px; border-radius: 50%; object-fit: cover; background: #e2e8f0;
+    box-shadow: 0 0 0 2px var(--c, #64748b);
+  }
+  .ev-item .team { font-weight: 800; }
+  #roster {
+    position: absolute; left: 12px; top: 12px; z-index: 4; width: 172px; pointer-events: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .rteam {
+    background: rgba(255, 255, 255, 0.9); border-left: 4px solid var(--c); border-radius: 8px;
+    padding: 4px 7px 5px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  .rteam h4 { font-size: 11px; font-weight: 800; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: 15px 4px; column-gap: 6px; align-items: center; margin: 3px 0; }
+  .rrow img { grid-row: 1 / 3; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #e2e8f0; box-shadow: 0 0 0 2px var(--c); }
+  .rrow .nm { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow .bat { font-size: 11px; }
+  .rrow .hp { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: rgba(15, 23, 42, 0.14); overflow: hidden; }
+  .rrow .hp i { display: block; height: 100%; width: 100%; }
+  .rrow.dead { opacity: 0.38; filter: grayscale(1); }
+  .rrow.unknown .hp { visibility: hidden; }
+  body.broadcast .rteam { background: rgba(23, 38, 53, 0.9); color: #fff; box-shadow: 0 3px 12px #11233738; }
+  body.broadcast .rrow .hp { background: rgba(255, 255, 255, 0.14); }
+  #scoreboard td img { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+  /* Minimap: bottom right of the stage, in the tactical view and the broadcast alike. */
+  #minimap {
+    position: absolute; right: 14px; bottom: 14px; z-index: 4; pointer-events: none;
+    width: clamp(150px, 17vw, 240px); aspect-ratio: 1; border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+  }
+  body.broadcast #minimap { background: rgba(23, 38, 53, 0.86); border-color: #3e4c59; }
+  body.broadcast #cast-radio:not([hidden]) ~ #minimap { display: none; }
+  #scoreboard {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    width: min(760px, calc(100% - 32px)); max-height: calc(100% - 36px); overflow: auto;
+    background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(10px); display: none; z-index: 20;
+  }
+  #scoreboard.open { display: block; }
+  #scoreboard h3 { margin: 0 0 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  #scoreboard table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #scoreboard th, #scoreboard td { padding: 4px 6px; border-bottom: 1px solid rgba(15,23,42,0.08); text-align: right; }
+  #scoreboard th:first-child, #scoreboard td:first-child { text-align: left; }
+  #scoreboard th { color: var(--muted); font-weight: 700; font-size: 11px; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="brand">AI <span>ESCORT</span> · 滑步弓 3D</div>
+  <div class="meta-pill" id="map-pill">加载 3D 场景中…</div>
+  <div class="teams-bar" id="teams-bar"></div>
+  <select id="replay-select" title="切换地图回放"></select>
+</div>
+
+<div id="stage-wrap">
+  <canvas id="gl"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="feed"></div>
+  <div id="scoreboard"></div>
+  <div id="cast-score" class="cast-only" aria-label="三队推车进度">
+    <div class="cast-map"><small>AI ESCORT</small><b id="cast-map"></b></div>
+    <div class="cast-clock"><small>比赛时间</small><b id="cast-clock">00:00</b></div>
+  </div>
+  <div id="cast-caption" class="cast-only"><div class="cast-caption-body">
+    <small id="cast-kind"></small><strong id="cast-title"></strong><span id="cast-detail"></span>
+  </div></div>
+  <div id="cast-bubble" class="cast-only" hidden><small></small><b></b></div>
+  <section id="cast-radio" aria-label="队内聊天记录" hidden>
+    <header><b>队内聊天</b><button type="button" id="cast-radio-close">关闭</button></header>
+    <div class="radio-tabs" role="group" aria-label="队聊频道">
+      <button type="button" data-channel="0">橙队</button><button type="button" data-channel="1">白队</button><button type="button" data-channel="2">紫队</button>
+    </div>
+    <ol aria-label="截至当前时刻的发信记录"></ol><p id="radio-empty" hidden></p>
+  </section>
+  <button type="button" id="cast-exit" class="cast-only" hidden>退出录屏 H</button>
+  <canvas id="minimap" aria-label="小地图"></canvas>
+  <aside id="roster" aria-label="选手名单"></aside>
+</div>
+<nav id="cast-dock" class="cast-only" aria-label="转播控制">
+  <button id="cast-play" type="button">暂停</button>
+  <button id="cast-prev" type="button" aria-label="上一镜" title="上一镜 [">上一镜</button>
+  <button id="cast-next" type="button" aria-label="下一镜" title="下一镜 ]">下一镜</button>
+  <input id="cast-scrub" type="range" min="0" max="1" step="0.05" value="0" aria-label="回放时间">
+  <output id="cast-time">00:00 / 00:00</output>
+  <select id="cast-speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <button id="cast-radio-toggle" type="button" aria-expanded="false" aria-controls="cast-radio">队聊</button>
+  <button id="cast-record" type="button" title="隐藏控制栏，按 H 返回">录屏画面</button>
+  <button id="cast-analysis" type="button">战术视图</button>
+</nav>
+
+<div id="controls">
+  <button id="cast-enter" type="button">自动转播</button>
+  <button type="button" aria-expanded="false" aria-controls="cast-radio">队聊</button>
+  <button id="btn-play" title="快捷键 Space">暂停</button>
+  <button data-speed="0.25">0.25x</button>
+  <button data-speed="0.5">0.5x</button>
+  <button data-speed="1" class="active">1x</button>
+  <button data-speed="2">2x</button>
+  <button data-speed="4">4x</button>
+  <div class="scrub-wrap">
+    <div id="event-track" class="event-track" title="高能事件书签：红=击杀 / 金=偷电 / 紫=龙矢或终局（点击跳转，快捷键 [ / ]）"></div>
+    <input id="scrub" type="range" min="0" max="100" value="0" step="1" style="width:100%" />
+  </div>
+  <span class="time-lbl" id="time-lbl">00:00 / 00:00</span>
+  <select id="view-mode" title="快捷键 0=上帝 / 1=橙队 / 2=白队 / 3=紫队">
+    <option value="god">上帝视角（全亮）</option>
+    <option value="0">橙队视角 (1)</option>
+    <option value="1">白队视角 (2)</option>
+    <option value="2">紫队视角 (3)</option>
+  </select>
+  <button id="btn-fog-style" class="active" title="快捷键 M：切换单队视角下的迷雾模式">迷雾:解说半透</button>
+  <select id="follow-mode" title="快捷键 F 开关载电者跟随">
+    <option value="free">自由镜头</option>
+    <option value="carrier">跟随载电者</option>
+    <option value="team">跟随当前队重心</option>
+    <option value="p0">特写: 橙1号位</option>
+    <option value="p1">特写: 橙2号位</option>
+    <option value="p2">特写: 橙3号位</option>
+    <option value="p3">特写: 橙4号位</option>
+    <option value="p4">特写: 白1号位</option>
+    <option value="p5">特写: 白2号位</option>
+    <option value="p6">特写: 白3号位</option>
+    <option value="p7">特写: 白4号位</option>
+    <option value="p8">特写: 紫1号位</option>
+    <option value="p9">特写: 紫2号位</option>
+    <option value="p10">特写: 紫3号位</option>
+    <option value="p11">特写: 紫4号位</option>
+  </select>
+  <button data-pitch="45" class="active">45°</button>
+  <button data-pitch="65">65°</button>
+  <button data-pitch="88">正俯视</button>
+  <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;" title="拖动调整俯视角度，也可鼠标左键自由旋转视角">
+    俯角
+    <input id="pitch-slider" type="range" min="15" max="89" value="45" step="1" style="width:74px;accent-color:#2563eb;" />
+    <span id="pitch-val" style="min-width:28px;">45°</span>
+  </label>
+  <button id="btn-intel" class="active" title="降噪切换：精简高光 / 全量情报 / 关闭">情报:精简高光</button>
+  <button id="btn-names" class="active" title="显示头顶席位名牌">名牌</button>
+  <button id="btn-board" title="快捷键 Tab：查看本局 12 人 K/D/A 战绩板">战绩</button>
+  <button id="btn-reset">重置镜头</button>
+  <span class="kbd-hint" title="Space 播放 | 0-3 切视角 | M 迷雾 | F 跟随 | [/] 跳高光 | Tab 战绩 | H 纯画面录屏">快捷键: 0-3/M/F/Tab/H</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/three/OrbitControls.js';
+import { strictFrame } from './replay_fog.js';
+import { buildBroadcast, broadcastAt } from './broadcast_shots.js';
+import { CastOverlay } from './broadcast_overlay.js';
+import { BotRig, BOT_CLIPS, BOT_RELEASE, makeBadgeSvgDataUrl } from './bot_rig.js';
+import { lineupFor, poseFor, SPARRING } from './char_pose.js';
+import { FireFx } from './fire_fx.js';
+import { BowDashFx } from './bow_dash_fx.js';
+import { teamStyles, seatNames, eventParts } from './team_style.js';
+import { Minimap } from './minimap.js';
+import { buildTerrain, buildTrack } from './terrain.js';
+
+// Team colours follow the team (user, 2026-12-05): GPT green, Claude orange, Gemini purple; replays with no
+// AI team keep orange, white, purple by index (team_style.js). TEAM_TEXT is the label colour on a team fill.
+let teamStyle = teamStyles(null);
+let TEAM_HEX = teamStyle.map((s) => s.hex), TEAM_TEXT = teamStyle.map((s) => s.text), TEAM_NAMES = teamStyle.map((s) => s.name);
+let seatNameList = seatNames(null);
+// A team colour as an edge on a white panel (white itself would vanish).
+const edgeHex = (t) => (TEAM_HEX[t] && new THREE.Color(TEAM_HEX[t]).getHSL({}).l < 0.85 ? TEAM_HEX[t] : '#94a3b8');
+const avatarUrl = (i) => makeBadgeSvgDataUrl(seatNameList[i] || `P${i}`, edgeHex(Math.floor(i / 4)), lineup[i] === SPARRING);
+
+function applyTeams() {
+  teamStyle = teamStyles(replay);
+  TEAM_HEX = teamStyle.map((s) => s.hex); TEAM_TEXT = teamStyle.map((s) => s.text); TEAM_NAMES = teamStyle.map((s) => s.name);
+  seatNameList = seatNames(replay.seats, teamStyle);
+  for (let t = 0; t < 3; t++) viewSelect.options[t + 1].textContent = `${TEAM_NAMES[t]}视角 (${t + 1})`;
+  viewSelect.title = `快捷键 0=上帝 / ${TEAM_NAMES.map((n, t) => `${t + 1}=${n}`).join(' / ')}`;
+  for (let i = 0; i < 12; i++) {
+    const o = followSelect.querySelector(`option[value="p${i}"]`);
+    if (o) o.textContent = `特写: ${seatNameList[i]}`;
+  }
+}
+// Coating / supply legend: 1=Power, 2=Blast, 3=Para, 4=Close, 5=Medkit, 6=Molotov, 7=Grenade
+const COAT_LABELS = ['', '强', '爆', '麻', '近', '✚', '火', '雷'];
+const COAT_COLORS = ['#fbbf24', '#ef4444', '#f97316', '#eab308', '#10b981', '#22c55e', '#ff3d00', '#8b5cf6'];
+const CHARGE_COLORS = ['', '#f8fafc', '#facc15', '#ff3b30'];
+
+let lineup = [], fireFx = null;
+const bowDashFx = new BowDashFx();
+const minimap = new Minimap(document.getElementById('minimap'));
+const mm = { players: [], carts: [], batteries: [] };
+
+const glCanvas = document.getElementById('gl');
+const ovCanvas = document.getElementById('overlay');
+const ovCtx = ovCanvas.getContext('2d');
+const scrub = document.getElementById('scrub');
+const timeLbl = document.getElementById('time-lbl');
+const feedEl = document.getElementById('feed');
+const teamsBar = document.getElementById('teams-bar');
+const mapPill = document.getElementById('map-pill');
+const viewSelect = document.getElementById('view-mode');
+const followSelect = document.getElementById('follow-mode');
+const fogStyleBtn = document.getElementById('btn-fog-style');
+const intelBtn = document.getElementById('btn-intel');
+const namesBtn = document.getElementById('btn-names');
+const eventTrack = document.getElementById('event-track');
+const replaySelect = document.getElementById('replay-select');
+const pitchSlider = document.getElementById('pitch-slider');
+const pitchVal = document.getElementById('pitch-val');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#bce6fa');
+scene.fog = new THREE.Fog('#bce6fa', 120, 300);
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 420);
+const controls = new OrbitControls(camera, glCanvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.enableRotate = true;
+controls.enablePan = true;
+controls.minPolarAngle = 0.02;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 12;
+controls.maxDistance = 190;
+
+const hemiLight = new THREE.HemisphereLight('#ffffff', '#94b8d6', 1.15);
+scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight('#fff7e8', 1.55);
+sunLight.position.set(50, 62, 62);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -45; sunLight.shadow.camera.right = 45;
+sunLight.shadow.camera.top = 45;  sunLight.shadow.camera.bottom = -45;
+sunLight.shadow.camera.near = 10; sunLight.shadow.camera.far = 160;
+sunLight.shadow.bias = -0.0006;
+scene.add(sunLight);
+scene.add(sunLight.target);
+const fillLight = new THREE.DirectionalLight('#bfe3ff', 0.45);
+fillLight.position.set(-22, 20, -18);
+scene.add(fillLight);
+
+let replay = null, worldGroup = null, fxGroup = null, fogMesh = null;
+let seatLabels = new Map();
+let playing = true, speed = 1.0, curTime = 0.0, viewMode = 'god', fogStyle = 'commentary', followMode = 'free';
+let intelMode = 'highlight', showNames = true, pitchDeg = 45, lastTs = 0;
+let highlightEvents = [];
+let castPlan = null, castShot = null, broadcast = false;
+let director = false;
+let directorCfg = { showScore: false, showRoster: false, showFeed: false, showMinimap: false, wallScale: 0.58 };
+let directorHighlights = [];
+let directorVectors = [];
+let terrainView = null;
+const castOverlay = new CastOverlay();
+let rigs = [], cartMeshes = [], batMeshes = [], chargerRings = [], droneMeshes = [], supplyMeshes = [], cloudMeshes = [];
+
+const arrowGeo = new THREE.CylinderGeometry(0.05, 0.08, 1.05, 6);
+arrowGeo.rotateX(Math.PI / 2);
+const dragonArrowGeo = new THREE.CylinderGeometry(0.16, 0.24, 2.4, 8);
+// Melee stab: a thicker spear held in front, and a ground fan showing the reach (rebuilt per replay)
+const spearGeo = new THREE.CylinderGeometry(0.06, 0.13, 1.25, 6);
+spearGeo.rotateX(Math.PI / 2);
+let stabFanGeo = null;
+function stabFan() {
+  if (stabFanGeo) return stabFanGeo;
+  const r = (replay && replay.melee_range) || 1.5;
+  const half = Math.acos(Math.max(-1, Math.min(1, (replay && replay.melee_cone_cos) ?? 0.5)));
+  stabFanGeo = new THREE.CircleGeometry(r, 24, Math.PI / 2 - half, 2 * half);
+  stabFanGeo.rotateX(Math.PI / 2);  // fan centred on +Z, like the arrow meshes
+  return stabFanGeo;
+}
+dragonArrowGeo.rotateX(Math.PI / 2);
+const ringGeo = new THREE.RingGeometry(0.84, 1.0, 28);
+ringGeo.rotateX(-Math.PI / 2);
+const chargeAuraGeo = new THREE.RingGeometry(0.68, 0.86, 32);
+chargeAuraGeo.rotateX(-Math.PI / 2);
+const fpGeo = new THREE.CircleGeometry(0.18, 10);
+fpGeo.rotateX(-Math.PI / 2);
+const afterGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.95, 10);
+const burstSphereGeo = new THREE.SphereGeometry(1, 14, 10);
+
+function fmtSec(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function resize() {
+  const rect = glCanvas.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width)), h = Math.max(240, Math.floor(rect.height));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ovCanvas.width = Math.floor(w * dpr); ovCanvas.height = Math.floor(h * dpr);
+  ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+// The stage also changes size without a window resize (e.g. `ui=0` hides the HUD): keep the
+// drawing buffer and camera aspect in step, otherwise the scene is stretched.
+if (window.ResizeObserver) new ResizeObserver(() => { resize(); needsRender = true; }).observe(glCanvas.parentElement);
+resize();
+
+function syncPitchUI(deg) {
+  const d = Math.round(Math.max(15, Math.min(89, deg)));
+  pitchDeg = d;
+  pitchSlider.value = String(d);
+  pitchVal.textContent = `${d}°`;
+  document.querySelectorAll('button[data-pitch]').forEach((b) => {
+    b.classList.toggle('active', Math.abs(parseInt(b.dataset.pitch, 10) - d) <= 2);
+  });
+}
+
+function mapCenter() {
+  const m = replay?.map;
+  return m ? [m.width / 2, m.height / 2, Math.max(m.width, m.height)] : [30, 30, 60];
+}
+
+function setCameraPreset(deg, cx = null, cz = null, zoom = 1.0, keepYaw = false) {
+  const [dcx, dcz, span] = mapCenter();
+  if (cx === null) cx = dcx;
+  if (cz === null) cz = dcz;
+  const clamped = Math.max(15, Math.min(89, deg));
+  let yaw = 0;
+  const scale = span / 42.0;
+  let dist = ((clamped >= 80 ? 70 : (clamped >= 60 ? 64 : 61)) * scale) / zoom;
+  if (keepYaw) {
+    const off = camera.position.clone().sub(controls.target);
+    dist = Math.max(14, Math.min(185, off.length()));
+    yaw = Math.atan2(off.x, off.z);
+    cx = controls.target.x; cz = controls.target.z;
+  }
+  const rad = (clamped * Math.PI) / 180;
+  const horiz = Math.cos(rad) * dist;
+  controls.target.set(cx, 0.4, cz);
+  camera.position.set(cx + Math.sin(yaw) * horiz, Math.sin(rad) * dist, cz + Math.cos(yaw) * horiz);
+  controls.update();
+  syncPitchUI(clamped);
+}
+
+controls.addEventListener('change', () => {
+  const off = camera.position.clone().sub(controls.target);
+  const horiz = Math.hypot(off.x, off.z);
+  syncPitchUI((Math.atan2(off.y, Math.max(1e-4, horiz)) * 180) / Math.PI);
+});
+
+function makeCartMesh(teamIdx) {
+  const grp = new THREE.Group();
+  const col = TEAM_HEX[teamIdx];
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.56, 0.96), new THREE.MeshLambertMaterial({ color: col }));
+  body.position.y = 0.44; body.castShadow = true; body.receiveShadow = true;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.14, 1.02), new THREE.MeshLambertMaterial({ color: '#ffffff' }));
+  trim.position.y = 0.22;
+  const cradle = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.24, 16), new THREE.MeshLambertMaterial({ color: '#1e293b' }));
+  cradle.position.y = 0.78;
+  const wGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12); wGeo.rotateX(Math.PI / 2);
+  const wMat = new THREE.MeshLambertMaterial({ color: '#334155' });
+  for (const [wx, wz] of [[-0.45, -0.5], [0.45, -0.5], [-0.45, 0.5], [0.45, 0.5]]) {
+    const w = new THREE.Mesh(wGeo, wMat); w.position.set(wx, 0.18, wz); grp.add(w);
+  }
+  const glow = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.12, 32),
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
+  );
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.04;
+  grp.add(body, trim, cradle, glow);
+  grp.userData.glow = glow;
+  return grp;
+}
+
+function makeBatteryMesh() {
+  const grp = new THREE.Group();
+  const cyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.62, 16),
+    new THREE.MeshLambertMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.45 })
+  );
+  cyl.position.y = 0.34; cyl.castShadow = true;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 12), new THREE.MeshLambertMaterial({ color: '#ffffff' }));
+  cap.position.y = 0.68;
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(0.34, 0.48, 24),
+    new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+  );
+  aura.rotation.x = -Math.PI / 2; aura.position.y = 0.04;
+  grp.add(cyl, cap, aura);
+  grp.userData.cyl = cyl;
+  grp.userData.aura = aura;
+  return grp;
+}
+
+function makeDroneMesh(teamIdx) {
+  const grp = new THREE.Group();
+  const col = TEAM_HEX[teamIdx];
+  const core = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.34, 0),
+    new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: col, emissiveIntensity: 0.35 })
+  );
+  core.castShadow = true;
+  const arms = new THREE.Group();
+  const barGeo = new THREE.BoxGeometry(1.05, 0.06, 0.1);
+  const barMat = new THREE.MeshLambertMaterial({ color: col });
+  const b1 = new THREE.Mesh(barGeo, barMat); b1.rotation.y = Math.PI / 4;
+  const b2 = new THREE.Mesh(barGeo, barMat); b2.rotation.y = -Math.PI / 4;
+  arms.add(b1, b2);
+  const scanRing = new THREE.Mesh(
+    new THREE.RingGeometry(replay.drone_vision - 0.14, replay.drone_vision, 48),
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+  );
+  scanRing.rotation.x = -Math.PI / 2; scanRing.position.y = -2.45;
+  grp.add(core, arms, scanRing);
+  grp.userData.arms = arms;
+  grp.userData.scanRing = scanRing;
+  return grp;
+}
+
+function buildWorld() {
+  if (worldGroup) scene.remove(worldGroup);
+  worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+  rigs = []; cartMeshes = []; batMeshes = []; chargerRings = [];
+  droneMeshes = []; supplyMeshes = []; cloudMeshes = [];
+
+  const m = replay.map;
+  const W = m.width, H = m.height;
+  terrainView = buildTerrain(m, { tracks: m.tracks, bases: m.bases, chargers: m.chargers, center: m.center_battery || [W / 2, H / 2] });
+  replay.outside = terrainView.outside;
+  const light = terrainView.theme.light;
+  scene.background = new THREE.Color(light.sky);
+  scene.fog.color.set(light.sky);
+  document.body.style.background = light.sky;
+  hemiLight.color.set(light.hemiSky); hemiLight.groundColor.set(light.hemiGround); hemiLight.intensity = light.hemi;
+  sunLight.color.set(light.sun); sunLight.intensity = light.sunI;
+  const halfSpan = Math.max(W, H) * 0.72;
+  sunLight.position.set(W / 2 + 22, 62, H / 2 + 32);
+  sunLight.target.position.set(W / 2, 0, H / 2);
+  sunLight.shadow.camera.left = -halfSpan; sunLight.shadow.camera.right = halfSpan;
+  sunLight.shadow.camera.top = halfSpan;  sunLight.shadow.camera.bottom = -halfSpan;
+  sunLight.shadow.camera.updateProjectionMatrix();
+  worldGroup.add(terrainView.root);
+  terrainView.setWallScale(broadcast ? .62 : 1);
+
+  const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#e0f2fe', emissiveIntensity: 0.25 });
+  for (let i = 0; i < 14; i++) {
+    const cg = new THREE.Group();
+    const ang = (i / 14) * Math.PI * 2, d = Math.max(W, H) * 0.65 + (i % 3) * 7;
+    cg.position.set(W / 2 + Math.cos(ang) * d, -3.5 - (i % 3) * 1.4, H / 2 + Math.sin(ang) * d);
+    for (let k = 0; k < 3; k++) {
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (k === 1 ? 1.0 : 0), 10, 8), cloudMat);
+      sp.position.set((k - 1) * 2.4, k === 1 ? 0.5 : 0, (k % 2) * 0.6); sp.scale.set(1.2, 0.6, 1.0);
+      cg.add(sp);
+    }
+    worldGroup.add(cg);
+    cloudMeshes.push({ grp: cg, origin: cg.position.x, speed: 0.25 + (i % 4) * 0.08 });
+  }
+
+  // Centre battery plaza: the paving is painted on the ground; the rim is battery yellow (orange is a team colour)
+  const [pcx, pcz] = m.center_battery || [W / 2, H / 2];
+  const plazaRim = new THREE.Mesh(new THREE.RingGeometry(3.72, 3.9, 48), new THREE.MeshBasicMaterial({ color: '#facc15', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+  plazaRim.rotation.x = -Math.PI / 2; plazaRim.position.set(pcx, 0.03, pcz);
+  worldGroup.add(plazaRim);
+
+  for (let t = 0; t < 3; t++) {
+    const ms = replay.seat_map[t];
+    const base = m.bases[ms];
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), new THREE.MeshBasicMaterial({ color: TEAM_HEX[t], transparent: true, opacity: 0.22, depthWrite: false }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set(base[0], 0.025, base[1]);
+    const padRim = new THREE.Mesh(new THREE.RingGeometry(2.42, 2.62, 48), new THREE.MeshBasicMaterial({ color: TEAM_HEX[t], transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    padRim.rotation.x = -Math.PI / 2; padRim.position.set(base[0], 0.03, base[1]);
+    // thin dark edges so every team colour (white included) reads on light ground
+    const padEdge = new THREE.Mesh(new THREE.RingGeometry(2.36, 2.68, 48), new THREE.MeshBasicMaterial({ color: '#1e293b', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    padEdge.rotation.x = -Math.PI / 2; padEdge.position.set(base[0], 0.028, base[1]);
+    worldGroup.add(pad, padEdge, padRim, buildTrack(m.tracks[ms], TEAM_HEX[t]));
+  }
+
+  for (let i = 0; i < m.chargers.length; i++) {
+    const [cx, cz] = m.chargers[i];
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.7, 0.12, 28), new THREE.MeshLambertMaterial({ color: '#bae6fd', emissive: '#0284c7', emissiveIntensity: 0.22 }));
+    pad.position.set(cx, 0.06, cz);
+    const pulseRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.09, 10, 32), new THREE.MeshBasicMaterial({ color: '#00d8ff', transparent: true, opacity: 0.7 }));
+    pulseRing.rotation.x = Math.PI / 2; pulseRing.position.set(cx, 0.25, cz);
+    worldGroup.add(pad, pulseRing); chargerRings.push(pulseRing);
+  }
+
+  // 3 rotating supply pads
+  for (const sp of m.supplies || []) {
+    const grp = new THREE.Group();
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.76, 0.08, 20), new THREE.MeshLambertMaterial({ color: '#fef3c7' }));
+    pad.position.y = 0.04;
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.56, 12), new THREE.MeshLambertMaterial({ color: '#ef4444', emissive: '#7f1d1d', emissiveIntensity: 0.35 }));
+    bottle.position.y = 0.55; bottle.castShadow = true;
+    grp.position.set(sp[0], 0, sp[1]);
+    grp.add(pad, bottle);
+    grp.userData.bottle = bottle;
+    worldGroup.add(grp);
+    supplyMeshes.push(grp);
+  }
+
+  for (let t = 0; t < 3; t++) {
+    const cm = makeCartMesh(t); worldGroup.add(cm); cartMeshes.push(cm);
+    const dm = makeDroneMesh(t); dm.visible = false; worldGroup.add(dm); droneMeshes.push(dm);
+  }
+  for (let i = 0; i < 4; i++) { const bm = makeBatteryMesh(); worldGroup.add(bm); batMeshes.push(bm); }
+  for (let i = 0; i < 12; i++) {
+    const t = Math.floor(i / 4), slot = i % 4;
+    rigs.push(new BotRig(worldGroup, TEAM_HEX[t], slot === 0, { isSparring: lineup[i] === SPARRING, slot }));
+  }
+  fireFx = new FireFx(worldGroup);
+
+  fogMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.02, 1.02), new THREE.MeshBasicMaterial({ color: '#0f172a', transparent: true, opacity: 0.62, depthWrite: false }), W * H);
+  fogMesh.visible = false;
+  worldGroup.add(fogMesh);
+  fxGroup = new THREE.Group();
+  worldGroup.add(fxGroup);
+}
+
+function tileAt(ix, iy) {
+  const m = replay.map;
+  if (ix < 0 || iy < 0 || ix >= m.width || iy >= m.height) return '#';
+  return m.rows[iy][ix];
+}
+function hasLos(x0, y0, x1, y1) {
+  const d = Math.hypot(x1 - x0, y1 - y0);
+  const steps = Math.max(1, Math.ceil(d / 0.25));
+  for (let i = 1; i < steps; i++) {
+    const f = i / steps;
+    if (tileAt(Math.floor(x0 + (x1 - x0) * f), Math.floor(y0 + (y1 - y0) * f)) === '#') return false;
+  }
+  return true;
+}
+// Players see any point with no solid wall in the way. Replays recorded before 2026-12-02 carry the old
+// `vision_radius` and keep it; newer ones have no such field.
+function teamSees(team, x, y, f0) {
+  const vr2 = replay.vision_radius == null ? Infinity : replay.vision_radius * replay.vision_radius;
+  for (let s = 0; s < 4; s++) {
+    const p = f0.p[team * 4 + s];
+    if (!p[5]) continue;
+    if ((p[0] - x) ** 2 + (p[1] - y) ** 2 <= vr2 && hasLos(p[0], p[1], x, y)) return true;
+  }
+  const dr = f0.d[team];
+  return !!(dr[0] && (dr[5] ?? true) && (dr[1] - x) ** 2 + (dr[2] - y) ** 2 <= replay.drone_vision ** 2);
+}
+
+// Which cells a team sees in one recorded frame (commentary fog). Computed once per frame, not per rendered image.
+const seenCellsCache = new WeakMap();
+function seenCells(team, f0) {
+  let perTeam = seenCellsCache.get(f0);
+  if (!perTeam) { perTeam = []; seenCellsCache.set(f0, perTeam); }
+  if (perTeam[team]) return perTeam[team];
+  const m = replay.map, cells = new Uint8Array(m.width * m.height);
+  let idx = 0;
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++, idx++) {
+    if (!replay.outside[idx] && teamSees(team, x + 0.5, y + 0.5, f0)) cells[idx] = 1;
+  }
+  return (perTeam[team] = cells);
+}
+
+function getFrameAt(sec) {
+  const frames = replay.frames;
+  const tick = sec * replay.tick_rate;
+  const last = frames.length - 1;
+  const idx = tick >= frames[last].t ? last : Math.max(0, Math.min(last, Math.floor(tick / replay.decision_ticks)));
+  const nxt = Math.min(frames.length - 1, idx + 1);
+  const t0 = frames[idx].t, t1 = frames[nxt].t;
+  const alpha = t1 > t0 ? Math.max(0, Math.min(1, (tick - t0) / (t1 - t0))) : 0;
+  return { f0: frames[idx], f1: frames[nxt], alpha, idx };
+}
+
+const projVec = new THREE.Vector3();
+function worldToScreen(wx, wy, wz) {
+  projVec.set(wx, wy, wz).project(camera);
+  return { x: (projVec.x * 0.5 + 0.5) * glCanvas.clientWidth, y: (-projVec.y * 0.5 + 0.5) * glCanvas.clientHeight, visible: projVec.z < 1 };
+}
+
+function syncScene() {
+  if (!replay || !worldGroup) return;
+  const frame = getFrameAt(curTime);
+  const { alpha } = frame;
+  const fogTeam = viewMode === 'god' ? -1 : parseInt(viewMode, 10);
+  const strictFog = fogTeam >= 0 && fogStyle === 'strict';
+  const f0 = strictFog ? strictFrame(frame.f0, fogTeam) : frame.f0;
+  const f1 = strictFog ? strictFrame(frame.f1, fogTeam) : frame.f1;
+  const rawPrev = frame.idx > 0 ? replay.frames[frame.idx - 1] : frame.f0;
+  const fPrev = strictFog ? strictFrame(rawPrev, fogTeam) : rawPrev;
+
+  const mapW = replay.map.width;
+  for (const cl of cloudMeshes) cl.grp.position.x = -24 + ((cl.origin + 24 + cl.speed * .6 * curTime) % (mapW + 52));
+
+  for (let i = 0; i < chargerRings.length; i++) {
+    const activeBat = f0.b.find((b) => b[3] === 3 && b[4] === i);
+    const ring = chargerRings[i];
+    if (activeBat) {
+      ring.position.y = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(curTime * 5.0));
+      ring.scale.setScalar(1.0 + 0.14 * Math.sin(curTime * 7.0));
+      ring.material.opacity = 0.95;
+    } else {
+      ring.position.y = 0.2; ring.scale.setScalar(1.0); ring.material.opacity = 0.35;
+    }
+  }
+
+  for (let i = 0; i < supplyMeshes.length; i++) {
+    const st = f0.sp[i];
+    const b = supplyMeshes[i].userData.bottle;
+    if (!st) { b.visible = false; continue; }
+    b.visible = !!st[0];
+    if (st[0]) {
+      b.material.color.set(COAT_COLORS[st[1]] || '#f59e0b');
+      b.rotation.y = curTime * 2.4 + i;
+      b.position.y = 0.55 + 0.1 * Math.sin(curTime * 3.8 + i);
+    }
+  }
+
+  for (let t = 0; t < 3; t++) {
+    const c0 = f0.c[t], c1 = f1.c[t];
+    const cx = lerp(c0[0], c1[0], alpha), cz = lerp(c0[1], c1[1], alpha);
+    const cm = cartMeshes[t];
+    const dx = c1[0] - c0[0], dz = c1[1] - c0[1];
+    cm.position.set(cx, 0, cz);
+    if (Math.hypot(dx, dz) > 1e-4) cm.rotation.y = Math.atan2(dx, dz);
+    cm.userData.glow.material.opacity = c0[4] ? (0.65 + 0.3 * Math.sin(curTime * 10)) : 0.25;
+    mm.carts[t] = { team: t, x: cx, y: cz };
+  }
+
+  mm.batteries.length = 0;
+  for (let i = 0; i < 4; i++) {
+    const b0 = f0.b[i], b1 = f1.b[i][0] === null ? b0 : f1.b[i];
+    const bx = lerp(b0[0], b1[0], alpha), bz = lerp(b0[1], b1[1], alpha);
+    const bm = batMeshes[i];
+    const vis = strictFog ? b0[0] !== null : !(fogTeam >= 0 && b0[3] === 0 && !teamSees(fogTeam, bx, bz, f0));
+    bm.visible = vis;
+    if (!vis) continue;
+    if (b0[3] === 0 || b0[3] === 3) mm.batteries.push({ x: bx, y: bz });
+    bm.scale.setScalar(1); bm.userData.aura.visible = true;
+    if (b0[3] === 1 && rigs[b0[4]]?.cellWorld) continue;   // held in the carrier's arms, placed below
+    let by = 0.08 + 0.08 * Math.sin(curTime * 4 + i);
+    if (b0[3] === 2) by = 0.85;
+    else if (b0[3] === 1) by = 1.72;
+    else if (b0[3] === 3) by = 0.45 + 0.14 * Math.sin(curTime * 6);
+    bm.position.set(bx, by, bz); bm.rotation.y = curTime * 1.8;
+    bm.userData.cyl.material.color.set(b0[2] / 100 > 0.25 ? '#facc15' : '#ef4444');
+  }
+
+  while (fxGroup.children.length) fxGroup.remove(fxGroup.children[0]);
+
+  // 12 Chibi Characters + Charge Auras + Battery Carrier Halo
+  for (let i = 0; i < 12; i++) {
+    const p0 = f0.p[i], p1 = f1.p[i][0] === null ? p0 : f1.p[i];
+    const t = Math.floor(i / 4);
+    const px = lerp(p0[0], p1[0], alpha), pz = lerp(p0[1], p1[1], alpha);
+    const alive = !!p0[5];
+    const inVision = (strictFog || fogTeam < 0 || t === fogTeam || teamSees(fogTeam, px, pz, f0));
+    const vis = alive && (inVision || !strictFog);
+    const spd = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 3.0;
+    // p0: [x,y,aimx,aimy,hp,alive,stamina,lv,charge,coat,medkit,bat,stun,dp_stage,dp_ax,dp_ay,exhausted,
+    //      steal_ticks,steal_target,melee]  melee: 1 while winding up a stab (missing in older replays)
+    mm.players[i] = { seat: i, x: px, y: pz, show: vis, dim: !inVision, carrying: p0[11] >= 0 };
+    const pose = vis ? seatPose(frame.idx, i) : null;
+    const dragon = p0[13] > 0 && Math.hypot(p0[14], p0[15]) > 1e-6;
+    rigs[i].update(px, pz, dragon ? p0[14] : p0[2], dragon ? p0[15] : p0[3], spd, curTime, {
+      visible: vis, carrying: p0[11] >= 0, aiming: p0[7] > 0 || p0[13] > 0 || p0[19] > 0,
+      stunned: !!p0[12], rooted: !!p0[16], lowHp: p0[4] < 35, pose, dt: playing ? frameDt : 1,
+    });
+    // The battery a player carries sits in their arms, a little smaller, in its charge colour.
+    if (vis && p0[11] >= 0 && rigs[i].cellWorld && batMeshes[p0[11]]?.visible) {
+      const bm = batMeshes[p0[11]];
+      rigs[i].cellWorld(bm.position);
+      bm.scale.setScalar(0.62);
+      bm.position.y -= 0.36 * 0.62;
+      bm.userData.aura.visible = false;
+    }
+    // Strong pulsing golden halo for battery carriers so the key actor always pops!
+    if (vis && p0[11] >= 0) {
+      const halo = new THREE.Mesh(
+        ringGeo,
+        new THREE.MeshBasicMaterial({
+          color: '#fde047', transparent: true, opacity: inVision ? (0.72 + 0.25 * Math.sin(curTime * 12)) : 0.35,
+          side: THREE.DoubleSide, depthWrite: false,
+        })
+      );
+      halo.scale.setScalar(1.25 + 0.14 * Math.sin(curTime * 10));
+      halo.position.set(px, 0.055, pz);
+      fxGroup.add(halo);
+    }
+    if (vis && p0[7] > 0) {
+      bowDashFx.addChargeVisual(fxGroup, {
+        px, pz, ax: p0[2], az: p0[3], lv: p0[7], teamHex: TEAM_HEX[t] || '#ffffff',
+        map: replay.map, curTime, inVision, camera,
+      });
+    }
+    if (vis && p0[19] > 0) {
+      // Melee stab windup: the reach shows as a pulsing fan on the ground and the arrow is held point-forward,
+      // drawn back, ready to jab (the strike itself shows as a white flash at the tip)
+      const yaw = Math.atan2(p0[2], p0[3]);
+      const fan = new THREE.Mesh(stabFan(), new THREE.MeshBasicMaterial({
+        color: TEAM_HEX[t] || '#ffffff', transparent: true, opacity: (inVision ? 0.38 : 0.15) + 0.12 * Math.sin(curTime * 22),
+        side: THREE.DoubleSide, depthWrite: false,
+      }));
+      fan.position.set(px, 0.06, pz);
+      fan.rotation.y = yaw;
+      fxGroup.add(fan);
+      const spear = new THREE.Mesh(spearGeo, new THREE.MeshBasicMaterial({ color: '#fff7ed', transparent: true, opacity: inVision ? 1.0 : 0.4 }));
+      const back = 0.62 + 0.1 * Math.sin(curTime * 30);
+      spear.position.set(px + p0[2] * back, 0.85, pz + p0[3] * back);
+      spear.rotation.y = yaw;
+      fxGroup.add(spear);
+    }
+  }
+
+  // A redline may cross team vision while its caster remains hidden.
+  for (const p0 of f0.redlines ?? f0.p) {
+    if (p0[5] && p0[13] === 2) {
+      const px = p0[0], pz = p0[1];
+      const len = Math.hypot(replay.map.width, replay.map.height);
+      const beam = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.08, len),
+        new THREE.MeshBasicMaterial({ color: '#ff1744', transparent: true, opacity: 0.75 + 0.2 * Math.sin(curTime * 25) })
+      );
+      beam.position.set(px + p0[14] * (len / 2), 0.75, pz + p0[15] * (len / 2));
+      beam.rotation.y = Math.atan2(p0[14], p0[15]);
+      fxGroup.add(beam);
+    }
+  }
+
+  // Captain Drones
+  for (let t = 0; t < 3; t++) {
+    const d0 = f0.d[t], d1 = f1.d[t][1] === null || (strictFog && !f1.d[t][0]) ? d0 : f1.d[t];
+    const dm = droneMeshes[t];
+    const dx = lerp(d0[1], d1[1], alpha), dz = lerp(d0[2], d1[2], alpha);
+    const inVis = (strictFog || fogTeam < 0 || t === fogTeam || teamSees(fogTeam, dx, dz, f0));
+    const vis = !!d0[0] && (inVis || !strictFog);
+    dm.visible = vis;
+    dm.userData.scanRing.visible = !!(d0[5] ?? true);
+    if (vis) { dm.position.set(dx, 2.5 + 0.14 * Math.sin(curTime * 6 + t), dz); dm.userData.arms.rotation.y = curTime * 14; }
+  }
+
+  // High-visibility interpolated arrows, charge trails, release flashes & slide-step speed ribbons
+  bowDashFx.addArrows(fxGroup, {
+    f0, f1, fPrev, alpha, map: replay.map, teamHexList: TEAM_HEX, coatColors: COAT_COLORS, curTime, camera,
+  });
+  bowDashFx.addDashVisuals(fxGroup, {
+    f0, f1, fPrev, alpha, teamHexList: TEAM_HEX, lerp,
+  });
+
+  // Blast / Para / Overcharge / melee-stab 3D bursts
+  for (const bf of f0.bf || []) {
+    // kind 5 = melee stab flash at the tip, in the stabber's team colour so it reads on the pale floor
+    const col = bf[1] === 1 ? '#f97316' : (bf[1] === 2 ? '#facc15' : (bf[1] === 5 ? (TEAM_HEX[bf[0]] || '#ffffff') : '#475569'));
+    const age = 1 - bf[5] / (bf[1] === 5 ? 8 : 14);
+    const bm = new THREE.Mesh(burstSphereGeo, new THREE.MeshBasicMaterial({
+      color: col, transparent: true, opacity: Math.max(0.08, (1 - age) * 0.55), depthWrite: false,
+    }));
+    bm.scale.set(bf[4] * (0.4 + 0.6 * age), bf[4] * 0.45, bf[4] * (0.4 + 0.6 * age));
+    bm.position.set(bf[2], 0.4, bf[3]);
+    fxGroup.add(bm);
+  }
+
+  // Molotovs: the bottle flies with a burning rag; where it lands the ground burns with real flames.
+  fireFx.update(f0.fire || [], f0.mf || [], curTime);
+  for (const mf of f0.mf || []) {
+    const tgt = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+      color: '#ff6d00', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    tgt.scale.setScalar(1.1); tgt.position.set(mf[3], 0.05, mf[4]);
+    fxGroup.add(tgt);
+  }
+
+  // Wall-arcing Grenades (high parabola over walls + flashing landing telegraph ring!)
+  for (const gr of f0.gr || []) {
+    const inFlight = gr[5] < gr[6];
+    const frac = Math.max(0, Math.min(1, gr[5] / Math.max(1, gr[6])));
+    const gx = inFlight ? lerp(gr[1], gr[3], frac) : gr[3];
+    const gz = inFlight ? lerp(gr[2], gr[4], frac) : gr[4];
+    const gy = inFlight ? (0.85 + Math.sin(Math.PI * frac) * 4.0) : 0.25;
+    const orb = new THREE.Mesh(burstSphereGeo, new THREE.MeshBasicMaterial({
+      color: inFlight ? '#8b5cf6' : ((gr[7] % 2 === 0) ? '#ff1744' : '#ffffff'),
+    }));
+    orb.scale.setScalar(inFlight ? 0.26 : 0.34);
+    orb.position.set(gx, gy, gz);
+    fxGroup.add(orb);
+    const warn = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+      color: '#ff1744', transparent: true, opacity: inFlight ? 0.35 : 0.85, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    warn.scale.setScalar(inFlight ? 1.2 : 2.8);
+    warn.position.set(gr[3], 0.06, gr[4]);
+    fxGroup.add(warn);
+  }
+
+  // Footprints & Sound ripples (noise-reduced by default in 'highlight' mode!)
+  if (!broadcast && intelMode !== 'off') {
+    const hiOnly = (intelMode === 'highlight');
+    for (const fp of f0.fp || []) {
+      if (hiOnly && !fp[3]) continue; // in highlight mode, show ONLY glowing battery-carrier footprints!
+      if (!strictFog && fogTeam >= 0 && fp[0] !== fogTeam && !teamSees(fogTeam, fp[1], fp[2], f0)) continue;
+      const fm = new THREE.Mesh(fpGeo, new THREE.MeshBasicMaterial({
+        color: fp[3] ? '#f59e0b' : TEAM_HEX[fp[0]], transparent: true, opacity: Math.min(0.6, (fp[4] / 90) * 0.65), depthWrite: false,
+      }));
+      fm.scale.setScalar(fp[3] ? 1.5 : 0.9); fm.position.set(fp[1], 0.035, fp[2]);
+      fxGroup.add(fm);
+    }
+    for (const sr of f0.sr || []) {
+      if (hiOnly && sr[5] !== 'dragon_windup' && sr[5] !== 'battery' && sr[5] !== 'grenade_explode') continue;
+      const age = 1 - sr[4] / 16;
+      const r = 0.6 + age * sr[3] * 0.45;
+      const sm = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+        color: sr[5] === 'dragon_windup' ? '#ff1744' : (sr[5] === 'battery' ? '#f59e0b' : TEAM_HEX[sr[0]]),
+        transparent: true, opacity: Math.max(0.05, (1 - age) * 0.58), side: THREE.DoubleSide, depthWrite: false,
+      }));
+      sm.scale.setScalar(r); sm.position.set(sr[1], 0.06, sr[2]);
+      fxGroup.add(sm);
+    }
+  }
+
+  // Fog-of-war instanced mask (softer translucent overlay in 'commentary' mode, darker in 'strict' mode)
+  if (fogTeam >= 0) {
+    fogMesh.visible = true;
+    fogMesh.material.opacity = (fogStyle === 'strict') ? 0.78 : 0.48;
+    const m = replay.map, dummy = new THREE.Object3D();
+    const cells = strictFog ? f0.visibleCells : seenCells(fogTeam, f0);
+    let idx = 0;
+    for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+      const seen = cells[idx];
+      if (!replay.outside[idx] && !seen) {
+        dummy.position.set(x + 0.5, 1.82, y + 0.5); dummy.rotation.x = -Math.PI / 2; dummy.scale.set(1, 1, 1);
+      } else dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix(); fogMesh.setMatrixAt(idx++, dummy.matrix);
+    }
+    fogMesh.instanceMatrix.needsUpdate = true;
+  } else fogMesh.visible = false;
+
+  if (broadcast) {
+    castShot = broadcastAt(castPlan, curTime);
+    const zoom = castShot.zoom * Math.min(1, Math.max(.45, camera.aspect / 1.3));
+    setCameraPreset(51, castShot.x, castShot.y, zoom);
+  } else {
+    updateFollowCamera(f0, f1, alpha, fogTeam);
+  }
+  renderer.render(scene, camera);
+  minimap.draw(mm.players, mm.carts, mm.batteries, viewOnGround());
+  castOverlay.setScope(fogTeam);
+  if (broadcast) castOverlay.render(f0, castShot, curTime, playing, worldToScreen);
+  else if (director) {
+    if (directorCfg.showScore) castOverlay.updateScore(f0, curTime);
+    castOverlay.bubble.hidden = true;
+  } else {
+    castOverlay.showLog(curTime * replay.tick_rate);
+    if (fogTeam >= 0) castOverlay.showBubble(f0, {pid:-1, team:fogTeam}, curTime * replay.tick_rate, worldToScreen);
+    else castOverlay.bubble.hidden = true;
+  }
+  drawOverlay(f0, f1, alpha, fogTeam);
+  updateRoster(f0);
+  if (!broadcast && !director) updateHud(f0);
+  updateFeed();
+}
+
+// Where the corners of the screen meet the ground, for the view outline on the minimap.
+const ndc = new THREE.Vector3();
+function viewOnGround() {
+  const [cx, cz, span] = mapCenter();
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => {
+    ndc.set(x, y, 0.5).unproject(camera).sub(camera.position);
+    const k = ndc.y < -1e-4 ? -camera.position.y / ndc.y : 1e4;
+    const gx = camera.position.x + ndc.x * k, gz = camera.position.z + ndc.z * k;
+    const lim = span;   // a corner above the horizon is pulled back to the map's surroundings
+    return [Math.max(cx - lim, Math.min(cx + lim, gx)), Math.max(cz - lim, Math.min(cz + lim, gz))];
+  });
+}
+
+function updateFollowCamera(f0, f1, alpha, fogTeam) {
+  if (followMode === 'free') return;
+  let tx = null, tz = null;
+  if (followMode.startsWith('p')) {
+    const pid = parseInt(followMode.slice(1), 10);
+    const p0 = f0.p[pid], p1 = f1.p[pid]?.[0] === null ? p0 : f1.p[pid];
+    if (p0 && p0[5]) { tx = lerp(p0[0], p1[0], alpha); tz = lerp(p0[1], p1[1], alpha); }
+  } else if (followMode === 'carrier') {
+    // Prefer focused team's carrier, else any alive carrier, else focused team's cart
+    let pick = -1;
+    for (let i = 0; i < 12; i++) {
+      if (f0.p[i][5] && f0.p[i][11] >= 0) {
+        if (fogTeam < 0 || Math.floor(i / 4) === fogTeam) { pick = i; break; }
+        if (pick < 0) pick = i;
+      }
+    }
+    if (pick >= 0) {
+      const p0 = f0.p[pick], p1 = f1.p[pick][0] === null ? p0 : f1.p[pick];
+      tx = lerp(p0[0], p1[0], alpha);
+      tz = lerp(p0[1], p1[1], alpha);
+    } else if (fogTeam >= 0) {
+      tx = lerp(f0.c[fogTeam][0], f1.c[fogTeam][0], alpha);
+      tz = lerp(f0.c[fogTeam][1], f1.c[fogTeam][1], alpha);
+    }
+  } else if (followMode === 'team') {
+    const t = fogTeam >= 0 ? fogTeam : 0;
+    let sx = 0, sz = 0, cnt = 0;
+    for (let s = 0; s < 4; s++) {
+      const i = t * 4 + s;
+      if (f0.p[i][5]) {
+        const p0 = f0.p[i], p1 = f1.p[i][0] === null ? p0 : f1.p[i];
+        sx += lerp(p0[0], p1[0], alpha); sz += lerp(p0[1], p1[1], alpha); cnt++;
+      }
+    }
+    if (cnt > 0) { tx = sx / cnt; tz = sz / cnt; }
+  }
+  if (tx === null || tz === null) return;
+  const off = camera.position.clone().sub(controls.target);
+  const nx = lerp(controls.target.x, tx, 0.14);
+  const nz = lerp(controls.target.z, tz, 0.14);
+  controls.target.set(nx, 0.4, nz);
+  camera.position.set(nx + off.x, off.y, nz + off.z);
+  controls.update();
+}
+
+function drawOverlay(f0, f1, alpha, fogTeam) {
+  ovCtx.clearRect(0, 0, glCanvas.clientWidth, glCanvas.clientHeight);
+  if (broadcast && castShot) {
+    // Keep broadcast site callouts (e.g. steal location), then draw all 12 nameplates, HP/stamina, carts & chargers.
+    if (castShot.site && curTime >= castShot.at && curTime < castShot.at + 2.6) {
+      const site = castShot.site, p = worldToScreen(site.x, .15, site.y);
+      if (p.visible) {
+        ovCtx.save();
+        const x = p.x - 58, y = p.y + 24;
+        ovCtx.strokeStyle = '#172635'; ovCtx.lineWidth = 2;
+        ovCtx.beginPath(); ovCtx.moveTo(x, y); ovCtx.lineTo(p.x, p.y); ovCtx.stroke();
+        ovCtx.beginPath(); ovCtx.arc(p.x, p.y, 3.5, 0, Math.PI*2); ovCtx.fillStyle = '#ffd05c'; ovCtx.fill(); ovCtx.stroke();
+        ovCtx.font = '700 12px "Microsoft YaHei",sans-serif';
+        const width = ovCtx.measureText(site.label).width + 12;
+        ovCtx.fillStyle = '#fff3bf'; ovCtx.beginPath(); ovCtx.roundRect(x-width/2, y-8, width, 18, 3); ovCtx.fill();
+        ovCtx.fillStyle = '#172635'; ovCtx.textAlign = 'center'; ovCtx.fillText(site.label, x, y+5);
+        ovCtx.restore();
+      }
+    }
+  }
+  const hiPids = new Set(directorHighlights.filter((h) => h.kind === 'player' && Number.isInteger(h.id) && f0.p[h.id]?.[5]).map((h) => h.id));
+  const dimOthers = director && directorHighlights.some((h) => h.dimOthers && (h.kind !== 'player' || f0.p[h.id]?.[5]));
+  const strictFog = (fogTeam >= 0 && fogStyle === 'strict');
+  const nameFont = (broadcast || director) ? '700 12px "Microsoft YaHei",sans-serif' : '700 10.5px "Microsoft YaHei",sans-serif';
+  const pillH = (broadcast || director) ? 17 : 14;
+  const bw = (broadcast || director) ? 44 : 36;
+  for (let i = 0; i < 12; i++) {
+    const p0 = f0.p[i], p1 = f1.p[i][0] === null ? p0 : f1.p[i];
+    if (!p0[5]) continue;
+    const t = Math.floor(i / 4), slot = i % 4;
+    const px = lerp(p0[0], p1[0], alpha), pz = lerp(p0[1], p1[1], alpha);
+    const inVision = (strictFog || fogTeam < 0 || t === fogTeam || teamSees(fogTeam, px, pz, f0));
+    const s = worldToScreen(px, rigs[i].top ? rigs[i].top + 0.25 : (p0[11] >= 0 ? 2.4 : 1.9), pz);
+    if (!s.visible) continue;
+    const isHi = hiPids.has(i);
+    ovCtx.save();
+    if (!inVision) ovCtx.globalAlpha = 0.48;
+    if (dimOthers && !isHi) ovCtx.globalAlpha *= 0.28;
+    // Overhead slot/nameplate pill (shown in tactical, broadcast, and director views)
+    if (showNames || broadcast || director) {
+      const label = seatLabels.get(i) || `${TEAM_NAMES[t][0]}${slot + 1}`;
+      const tag = `${label}${slot === 0 ? '★' : ''}${p0[11] >= 0 ? '🔋' : ''}`;
+      ovCtx.font = isHi ? '900 14px "Microsoft YaHei",sans-serif' : nameFont;
+      ovCtx.textAlign = 'center';
+      const curPillH = isHi ? 21 : pillH;
+      const tw = Math.max((broadcast || director) ? 42 : 28, ovCtx.measureText(tag).width + (isHi ? 16 : (broadcast || director) ? 12 : 8));
+      const py = s.y - 10 - curPillH;
+      ovCtx.fillStyle = inVision ? TEAM_HEX[t] : '#475569';
+      ovCtx.beginPath(); ovCtx.roundRect(s.x - tw / 2, py, tw, curPillH, 5); ovCtx.fill();
+      ovCtx.strokeStyle = isHi ? '#fef08a' : 'rgba(15,23,42,0.75)';
+      ovCtx.lineWidth = isHi ? 2.4 : 1.2; ovCtx.stroke();
+      ovCtx.fillStyle = inVision ? TEAM_TEXT[t] : '#ffffff';
+      ovCtx.fillText(tag, s.x, py + curPillH - (isHi ? 5 : (broadcast || director) ? 4 : 3));
+    }
+    // HP bar
+    ovCtx.fillStyle = 'rgba(15,23,42,0.8)';
+    ovCtx.fillRect(s.x - bw / 2, s.y - 8, bw, 5);
+    ovCtx.fillStyle = p0[4] > 45 ? '#22c55e' : '#f97316';
+    ovCtx.fillRect(s.x - bw / 2, s.y - 8, bw * Math.max(0, p0[4] / 100), 5);
+    // Stamina bar right beneath HP
+    if (p0[6] !== null) {
+      ovCtx.fillStyle = 'rgba(15,23,42,0.62)';
+      ovCtx.fillRect(s.x - bw / 2, s.y - 2.5, bw, 3);
+      ovCtx.fillStyle = p0[16] ? '#94a3b8' : '#facc15';
+      ovCtx.fillRect(s.x - bw / 2, s.y - 2.5, bw * Math.max(0, p0[6] / 100), 3);
+    }
+    // Active coating / charge Lv / medkit label
+    const lbl = (p0[7] > 0 ? `L${p0[7]}` : '') + (p0[9] > 0 ? COAT_LABELS[p0[9]] : '') + (p0[10] ? '✚' : '');
+    if (lbl) {
+      ovCtx.font = (broadcast || director) ? '900 12px sans-serif' : 'bold 11px sans-serif';
+      ovCtx.textAlign = 'center';
+      const ly = (showNames || broadcast || director) ? (s.y - 14 - (isHi ? 21 : pillH)) : (s.y - 12);
+      ovCtx.lineWidth = 3; ovCtx.strokeStyle = '#0f172a'; ovCtx.strokeText(lbl, s.x, ly);
+      ovCtx.fillStyle = p0[7] === 3 ? '#ff4d4f' : (p0[7] === 2 ? '#fde047' : '#ffffff');
+      ovCtx.fillText(lbl, s.x, ly);
+    }
+    ovCtx.restore();
+  }
+  if (director && (directorVectors.length || directorHighlights.length)) {
+    drawDirectorGraphics(f0, f1, alpha);
+  }
+  for (let t = 0; t < 3; t++) {
+    const c0 = f0.c[t], c1 = f1.c[t];
+    const s = worldToScreen(lerp(c0[0], c1[0], alpha), 1.45, lerp(c0[1], c1[1], alpha));
+    if (!s.visible) continue;
+    ovCtx.fillStyle = TEAM_HEX[t];
+    ovCtx.beginPath(); ovCtx.roundRect(s.x - 20, s.y - 10, 40, 18, 6); ovCtx.fill();
+    ovCtx.strokeStyle = 'rgba(15,23,42,0.55)'; ovCtx.lineWidth = 1; ovCtx.stroke();
+    ovCtx.fillStyle = TEAM_TEXT[t]; ovCtx.font = 'bold 11px sans-serif'; ovCtx.textAlign = 'center';
+    ovCtx.fillText(`${Math.round(c0[2])}%`, s.x, s.y + 3);
+  }
+  for (let i = 0; i < replay.map.chargers.length; i++) {
+    const activeBat = f0.b.find((b) => b[3] === 3 && b[4] === i);
+    if (!activeBat) continue;
+    const ch = replay.map.chargers[i];
+    const s = worldToScreen(ch[0], 1.7, ch[1]);
+    if (!s.visible) continue;
+    ovCtx.fillStyle = 'rgba(2,132,199,0.92)';
+    ovCtx.beginPath(); ovCtx.roundRect(s.x - 24, s.y - 10, 48, 19, 7); ovCtx.fill();
+    ovCtx.fillStyle = '#fff'; ovCtx.font = 'bold 11px sans-serif'; ovCtx.textAlign = 'center';
+    ovCtx.fillText(`⚡${Math.round(activeBat[2])}%`, s.x, s.y + 3);
+  }
+  for (let i = 0; i < (replay.map.supplies || []).length; i++) {
+    const st = f0.sp[i];
+    if (!st || !st[0]) continue;
+    const sp = replay.map.supplies[i];
+    const s = worldToScreen(sp[0], 1.15, sp[1]);
+    if (!s.visible) continue;
+    ovCtx.fillStyle = COAT_COLORS[st[1]] || '#f59e0b';
+    ovCtx.beginPath(); ovCtx.roundRect(s.x - 11, s.y - 9, 22, 17, 6); ovCtx.fill();
+    ovCtx.fillStyle = '#fff'; ovCtx.font = 'bold 11px sans-serif'; ovCtx.textAlign = 'center';
+    ovCtx.fillText(COAT_LABELS[st[1]] || '?', s.x, s.y + 3);
+  }
+}
+
+function updateHud(f0) {
+  const totalSec = replay.ticks / replay.tick_rate;
+  scrub.max = Math.max(1, Math.floor(totalSec * 10));
+  scrub.value = Math.floor(curTime * 10);
+  timeLbl.textContent = `${fmtSec(curTime)} / ${fmtSec(totalSec)}`;
+  const batCounts = [0, 0, 0];
+  for (const b of f0.b) {
+    if (b[3] === 2 && b[4] >= 0) batCounts[b[4]]++;
+    else if (b[3] === 1 && b[4] >= 0) batCounts[Math.floor(b[4] / 4)]++;
+    else if (b[3] === 3 && f0.ch?.[b[4]]?.[1] >= 0) batCounts[f0.ch[b[4]][1]]++;
+  }
+  for (let t = 0; t < 3; t++) {
+    const fill = document.getElementById(`pf-${t}`), pct = document.getElementById(`pp-${t}`), bc = document.getElementById(`bc-${t}`);
+    if (fill) fill.style.width = `${f0.c[t][2].toFixed(1)}%`;
+    if (pct) pct.textContent = `${f0.c[t][2].toFixed(1)}%`;
+    if (bc) bc.textContent = `🔋×${batCounts[t]}`;
+  }
+}
+
+function updateFeed() {
+  const curTick = curTime * replay.tick_rate;
+  // Seat observations contain the public kill feed; private spectator events never appear in strict mode.
+  const strict = viewMode !== 'god' && fogStyle === 'strict';
+  const recent = replay.events.filter((e) => e.t <= curTick && e.t >= curTick - 260
+      && (!strict || ['kill', 'ff_kill', 'suicide', 'match_end'].includes(e.k ?? e.kind))).slice(-6).reverse();
+  // Rebuilt only when the list changes: names and avatars instead of the engine's T0P1 codes.
+  const key = recent.map((e) => `${e.t}|${e.msg}`).join('#');
+  if (key !== feedKey) {
+    feedKey = key;
+    feedEl.replaceChildren(...recent.map(feedItem));
+  }
+}
+
+// Side roster: every player's head, name and health, team by team. Only what changed is written.
+let feedKey = '', rosterRows = [];
+function buildRoster() {
+  const el = document.getElementById('roster');
+  el.replaceChildren();
+  rosterRows = [];
+  for (let t = 0; t < 3; t++) {
+    const box = document.createElement('section');
+    box.className = 'rteam';
+    box.style.setProperty('--c', edgeHex(t));
+    const h = document.createElement('h4');
+    const ai = replay.teams?.[t]?.name;
+    h.textContent = TEAM_NAMES[t] + (ai && !/^(starter|tier\d_|style:|round:|batch:)/i.test(ai) ? ' · ' + ai : '');
+    box.append(h);
+    for (let s = 0; s < 4; s++) {
+      const i = t * 4 + s, row = document.createElement('div');
+      row.className = 'rrow';
+      row.style.setProperty('--c', edgeHex(t));
+      const img = document.createElement('img');
+      img.src = avatarUrl(i); img.alt = '';
+      const name = document.createElement('span');
+      name.className = 'nm';
+      name.textContent = seatNameList[i] + (s === 0 ? ' ★' : '');
+      const bat = document.createElement('b');
+      bat.className = 'bat'; bat.textContent = '🔋'; bat.hidden = true;
+      const hp = document.createElement('span');
+      hp.className = 'hp';
+      const fill = document.createElement('i');
+      hp.append(fill);
+      row.append(img, name, bat, hp);
+      box.append(row);
+      rosterRows.push({ row, fill, bat, state: '' });
+    }
+    el.append(box);
+  }
+}
+function updateRoster(f0) {
+  for (let i = 0; i < 12 && i < rosterRows.length; i++) {
+    const p = f0.p[i], r = rosterRows[i];
+    const known = p && p[4] !== null && p[4] !== undefined;
+    const alive = !!p?.[5];
+    const hp = known ? Math.max(0, Math.round(p[4])) : -1;
+    const state = `${alive}|${hp}|${p?.[11] >= 0}`;
+    if (state === r.state) continue;
+    r.state = state;
+    r.row.classList.toggle('dead', !alive);
+    r.row.classList.toggle('unknown', !known);
+    r.fill.style.width = `${Math.max(0, hp)}%`;
+    r.fill.style.background = hp > 45 ? '#22c55e' : '#f97316';
+    r.bat.hidden = !(alive && p[11] >= 0);
+  }
+}
+function playerChip(i, tag = 'span') {
+  const el = document.createElement(tag);
+  el.className = 'who';
+  el.style.setProperty('--c', edgeHex(Math.floor(i / 4)));
+  const img = document.createElement('img');
+  img.src = avatarUrl(i); img.alt = '';
+  el.append(img, seatNameList[i]);
+  el.title = `${TEAM_NAMES[Math.floor(i / 4)]} · ${seatNameList[i]}`;
+  return el;
+}
+function feedItem(e) {
+  const kind = e.k ?? e.kind ?? '';
+  const msg = e.msg || '';
+  const div = document.createElement('div');
+  let catCls = '', badgeTxt = '', borderCol = e.team >= 0 ? edgeHex(e.team) : '#64748b';
+  if (kind === 'kill' || kind === 'ff_kill' || kind === 'suicide') {
+    catCls = 'ev-kill'; badgeTxt = kind === 'ff_kill' ? '友伤' : (kind === 'suicide' ? '自伤' : '击杀');
+    borderCol = '#ef4444';
+  } else if (kind === 'battery_steal' || /偷电|steal/i.test(msg)) {
+    catCls = 'ev-steal'; badgeTxt = '偷电'; borderCol = '#f59e0b';
+  } else if (kind === 'charge_start' || kind === 'charge_done' || /充电|charge/i.test(msg)) {
+    catCls = 'ev-charge'; badgeTxt = '充电'; borderCol = '#38bdf8';
+  } else if (kind === 'drone_down' || /无人机|drone/i.test(msg)) {
+    catCls = 'ev-drone'; badgeTxt = '无人机'; borderCol = '#a855f7';
+  } else if (kind === 'molotov' || /燃烧瓶|molotov/i.test(msg)) {
+    catCls = 'ev-molotov'; badgeTxt = '火瓶'; borderCol = '#f97316';
+  }
+  div.className = catCls ? `ev-item ${catCls}` : 'ev-item';
+  div.style.borderLeftColor = borderCol;
+  const time = document.createElement('b');
+  time.textContent = fmtSec(e.t / replay.tick_rate);
+  div.append(time);
+  if (badgeTxt) {
+    const b = document.createElement('span');
+    b.className = 'ev-badge';
+    b.textContent = badgeTxt;
+    div.append(b);
+  }
+  for (const part of eventParts(e)) {
+    if (typeof part === 'string') div.append(part);
+    else if (part.pid !== undefined && part.pid < 12) div.append(playerChip(part.pid));
+    else if (part.team !== undefined) {
+      const b = document.createElement('span');
+      b.className = 'team';
+      b.style.color = edgeHex(part.team);
+      b.textContent = TEAM_NAMES[part.team] ?? `T${part.team}`;
+      div.append(b);
+    }
+  }
+  return div;
+}
+
+function setViewMode(mode) {
+  if (broadcast && String(mode) !== 'god') setBroadcast(false);
+  viewMode = String(mode);
+  viewSelect.value = viewMode;
+  document.querySelectorAll('.team-card').forEach((el, idx) => {
+    el.classList.toggle('focused', viewMode === String(idx));
+  });
+  refreshFogControls();
+  syncScene();
+}
+
+function buildEventBookmarks() {
+  eventTrack.innerHTML = '';
+  highlightEvents = [];
+  if (!replay?.events || (fogStyle === 'strict' && viewMode !== 'god')) return;
+  const totalTicks = Math.max(1, replay.ticks);
+  for (const ev of replay.events) {
+    const kind = ev.k ?? ev.kind;
+    let col = null;
+    if (kind === 'battery_steal') col = '#f59e0b';
+    else if (kind === 'match_end') col = '#a855f7';
+    else if (kind === 'kill' && (ev.msg || '').includes('dragon_piercer')) col = '#a855f7';
+    else if (kind === 'kill') col = '#ef4444';
+    else if (kind === 'drone_down') col = '#0ea5e9';
+    if (!col) continue;
+    highlightEvents.push(ev);
+    const pct = Math.max(0, Math.min(100, (ev.t / totalTicks) * 100));
+    const el = document.createElement('div');
+    el.className = 'ev-mark';
+    el.style.left = `${pct.toFixed(2)}%`;
+    el.style.background = col;
+    el.title = `${fmtSec(ev.t / replay.tick_rate)} · ${ev.msg || ev.kind}（点击跳转前 1.5s）`;
+    el.onclick = () => {
+      curTime = Math.max(0, ev.t / replay.tick_rate - 1.5);
+      syncScene();
+    };
+    eventTrack.appendChild(el);
+  }
+}
+
+function jumpHighlight(dir) {
+  if (!highlightEvents.length || !replay) return;
+  const curTick = curTime * replay.tick_rate;
+  const target = dir > 0
+    ? highlightEvents.find((e) => e.t > curTick + replay.tick_rate * 2.0)
+    : [...highlightEvents].reverse().find((e) => e.t < curTick - replay.tick_rate * 0.5);
+  if (target) {
+    curTime = Math.max(0, target.t / replay.tick_rate - 1.5);
+    syncScene();
+  }
+}
+
+function buildTeamCards() {
+  teamsBar.innerHTML = replay.teams.map((tm, t) => `
+    <div class="team-card" data-team="${t}" title="点击切换至 ${TEAM_NAMES[t]} 迷雾视角（再点一次切回上帝视角）">
+      <div class="team-top">
+        <span class="team-name"><span class="dot" style="background:${TEAM_HEX[t]}"></span><span class="side-label"></span></span>
+        <span><span class="bat-badge" id="bc-${t}">🔋×1</span> <span id="pp-${t}">0.0%</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="pf-${t}" style="background:${TEAM_HEX[t]}"></div></div>
+    </div>
+  `).join('');
+  buildRoster();
+  document.querySelectorAll('.team-card').forEach((el, i) => {
+    el.querySelector('.side-label').textContent = TEAM_NAMES[i] + ' · ' + replay.teams[i].name;
+    el.onclick = () => {
+      const t = el.dataset.team;
+      setViewMode(viewMode === t ? 'god' : t);
+    };
+  });
+  mapPill.textContent = `${replay.map.name} (${replay.map.id}) · seed ${replay.seed}`;
+}
+
+function parseHash() {
+  const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (params.get('ui') === '0') document.body.classList.add('hide-ui');
+  if (params.has('tick')) {
+    const rate = (replay && replay.tick_rate) || 20;
+    curTime = (parseFloat(params.get('tick')) || 0) / rate;
+    playing = false;
+  } else if (params.has('t')) { curTime = parseFloat(params.get('t')) || 0; playing = false; }
+  if (params.has('view')) { viewMode = params.get('view'); viewSelect.value = viewMode; }
+  const deg = params.has('pitch') ? parseInt(params.get('pitch'), 10) : 45;
+  const z = params.has('z') ? parseFloat(params.get('z')) : 1.0;
+  let [cx, cz] = mapCenter();
+  if (params.has('c')) {
+    const [a, b] = params.get('c').split(',').map(Number);
+    if (Number.isFinite(a) && Number.isFinite(b)) { cx = a; cz = b; }
+  }
+  setCameraPreset(deg, cx, cz, z);
+}
+
+function setDirectorMode(opts = {}) {
+  if (!replay) return;
+  const enabled = opts.enabled !== false;
+  if (enabled && broadcast) setBroadcast(false);
+  director = enabled;
+  directorCfg = {
+    showScore: !!opts.showScore,
+    showRoster: !!opts.showRoster,
+    showFeed: !!opts.showFeed,
+    showMinimap: !!opts.showMinimap,
+    wallScale: typeof opts.wallScale === 'number' ? opts.wallScale : 0.58,
+  };
+  document.body.classList.remove('hide-ui');
+  document.body.classList.toggle('director', director);
+  document.body.classList.toggle('dir-score', director && directorCfg.showScore);
+  document.body.classList.toggle('dir-no-roster', director && !directorCfg.showRoster);
+  document.body.classList.toggle('dir-no-feed', director && !directorCfg.showFeed);
+  document.body.classList.toggle('dir-no-minimap', director && !directorCfg.showMinimap);
+  if (terrainView) terrainView.setWallScale(director ? directorCfg.wallScale : 1);
+  controls.enableDamping = !director;
+  if (!director) { directorHighlights = []; directorVectors = []; }
+  resize();
+  syncScene();
+}
+
+function setDirectorCam(cfg = {}) {
+  if (!replay) return;
+  const [dcx, dcz] = mapCenter();
+  const cx = typeof cfg.x === 'number' ? cfg.x : dcx;
+  const cz = typeof cfg.z === 'number' ? cfg.z : dcz;
+  const dist = Math.max(10, Math.min(120, typeof cfg.dist === 'number' ? cfg.dist : 24));
+  const clamped = Math.max(15, Math.min(89, typeof cfg.pitch === 'number' ? cfg.pitch : 48));
+  const yaw = typeof cfg.yaw === 'number' ? cfg.yaw : 0;
+  followMode = 'free';
+  const rad = (clamped * Math.PI) / 180;
+  const horiz = Math.cos(rad) * dist;
+  controls.target.set(cx, 0.4, cz);
+  camera.position.set(cx + Math.sin(yaw) * horiz, Math.sin(rad) * dist, cz + Math.cos(yaw) * horiz);
+  camera.updateMatrixWorld();
+  controls.update();
+  syncPitchUI(clamped);
+  needsRender = true;
+}
+
+function drawDirectorGraphics(f0, f1, alpha) {
+  const W = glCanvas.clientWidth, H = glCanvas.clientHeight;
+  const pulse = 0.5 + 0.5 * Math.sin(curTime * 9.0);
+  // Trajectory vectors (e.g., throw battery relay, drone sightline)
+  for (const v of directorVectors) {
+    const a = worldToScreen(v.fromX, 0.28, v.fromZ);
+    const b = worldToScreen(v.toX, 0.28, v.toZ);
+    if (!a.visible || !b.visible) continue;
+    const col = v.color || '#facc15';
+    ovCtx.save();
+    ovCtx.setLineDash([10, 7]);
+    ovCtx.lineDashOffset = -(curTime * 48);
+    ovCtx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+    ovCtx.lineWidth = 6.5;
+    ovCtx.beginPath(); ovCtx.moveTo(a.x, a.y); ovCtx.lineTo(b.x, b.y); ovCtx.stroke();
+    ovCtx.strokeStyle = col;
+    ovCtx.lineWidth = 3.5;
+    ovCtx.beginPath(); ovCtx.moveTo(a.x, a.y); ovCtx.lineTo(b.x, b.y); ovCtx.stroke();
+    ovCtx.setLineDash([]);
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ovCtx.fillStyle = col;
+    ovCtx.beginPath();
+    ovCtx.moveTo(b.x, b.y);
+    ovCtx.lineTo(b.x - 14 * Math.cos(ang - 0.42), b.y - 14 * Math.sin(ang - 0.42));
+    ovCtx.lineTo(b.x - 14 * Math.cos(ang + 0.42), b.y - 14 * Math.sin(ang + 0.42));
+    ovCtx.closePath(); ovCtx.fill();
+    if (v.label) {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 14;
+      ovCtx.font = '800 15px "Microsoft YaHei",sans-serif';
+      const tw = ovCtx.measureText(v.label).width + 18;
+      ovCtx.fillStyle = 'rgba(9, 13, 28, 0.92)';
+      ovCtx.beginPath(); ovCtx.roundRect(mx - tw / 2, my - 13, tw, 26, 7); ovCtx.fill();
+      ovCtx.strokeStyle = col; ovCtx.lineWidth = 2; ovCtx.stroke();
+      ovCtx.fillStyle = '#fff'; ovCtx.textAlign = 'center'; ovCtx.fillText(v.label, mx, my + 5);
+    }
+    ovCtx.restore();
+  }
+  // Spotlight rings & curved callout arrows
+  for (const h of directorHighlights) {
+    let wx = h.x, wz = h.z, wyHead = h.kind === 'cart' ? 1.8 : 2.35;
+    if (h.kind === 'player' && Number.isInteger(h.id)) {
+      const p0 = f0.p[h.id], p1 = f1.p[h.id]?.[0] === null ? p0 : f1.p[h.id];
+      if (!p0 || !p0[5]) continue;
+      wx = lerp(p0[0], p1[0], alpha); wz = lerp(p0[1], p1[1], alpha);
+      wyHead = (rigs[h.id]?.top || 1.9) + 0.45;
+    } else if (h.kind === 'cart' && Number.isInteger(h.id)) {
+      const c0 = f0.c[h.id], c1 = f1.c[h.id];
+      if (!c0) continue;
+      wx = lerp(c0[0], c1[0], alpha); wz = lerp(c0[1], c1[1], alpha);
+    } else if (h.kind === 'battery' && Number.isInteger(h.id)) {
+      const b0 = f0.b[h.id];
+      if (!b0 || b0[0] === null) continue;
+      wx = b0[0]; wz = b0[1]; wyHead = 1.05;
+    } else if (h.kind === 'charger' && Number.isInteger(h.id)) {
+      const ch = replay.map.chargers[h.id];
+      if (!ch) continue;
+      wx = ch[0]; wz = ch[1]; wyHead = 1.3;
+    } else if (h.kind === 'drone' && Number.isInteger(h.id)) {
+      const d0 = (f0.d || [])[h.id];
+      if (!d0 || !d0[0]) continue;
+      wx = d0[1]; wz = d0[2]; wyHead = 2.6;
+    }
+    if (typeof wx !== 'number' || typeof wz !== 'number') continue;
+    const col = h.color || '#facc15';
+    if (h.ring !== false) {
+      const baseR = h.radius || (h.kind === 'cart' ? 1.65 : 1.15);
+      const r1 = baseR + pulse * 0.25;
+      ovCtx.save();
+      ovCtx.beginPath();
+      let started = false;
+      for (let k = 0; k <= 24; k++) {
+        const ang = (k / 24) * Math.PI * 2;
+        const pt = worldToScreen(wx + Math.cos(ang) * r1, 0.08, wz + Math.sin(ang) * r1);
+        if (!pt.visible) continue;
+        if (!started) { ovCtx.moveTo(pt.x, pt.y); started = true; }
+        else ovCtx.lineTo(pt.x, pt.y);
+      }
+      if (started) {
+        ovCtx.closePath();
+        ovCtx.fillStyle = `${col}26`;
+        ovCtx.fill();
+        ovCtx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+        ovCtx.lineWidth = 6.5; ovCtx.stroke();
+        ovCtx.strokeStyle = col;
+        ovCtx.lineWidth = 3.2; ovCtx.stroke();
+      }
+      ovCtx.restore();
+    }
+    if (h.label) {
+      const head = worldToScreen(wx, wyHead, wz);
+      if (!head.visible) continue;
+      const tipX = head.x;
+      const tipY = head.y - 26;
+      const dx = typeof h.arrowDx === 'number' ? h.arrowDx : 0;
+      const dy = typeof h.arrowDy === 'number' ? h.arrowDy : -92;
+      ovCtx.save();
+      ovCtx.font = '800 18px "Microsoft YaHei",sans-serif';
+      const tw = ovCtx.measureText(h.label).width + 26;
+      const bh = 36;
+      const cx = Math.max(16 + tw / 2, Math.min(W - 16 - tw / 2, tipX + dx));
+      const cy = Math.max(66 + bh / 2, Math.min(H - 138 - bh / 2, tipY + dy));
+      const bx = cx - tw / 2, by = cy - bh / 2;
+      if (h.arrow !== false) {
+        const startX = cx;
+        const startY = dy < 0 ? cy + bh / 2 + 2 : cy - bh / 2 - 2;
+        const ctrlX = (startX + tipX) / 2 + (dx >= 0 ? -18 : 18);
+        const ctrlY = (startY + tipY) / 2;
+        ovCtx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+        ovCtx.lineWidth = 6.5;
+        ovCtx.lineCap = 'round';
+        ovCtx.beginPath(); ovCtx.moveTo(startX, startY); ovCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY); ovCtx.stroke();
+        ovCtx.strokeStyle = col;
+        ovCtx.lineWidth = 3.5;
+        ovCtx.beginPath(); ovCtx.moveTo(startX, startY); ovCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY); ovCtx.stroke();
+        const ang = Math.atan2(tipY - ctrlY, tipX - ctrlX);
+        ovCtx.fillStyle = col;
+        ovCtx.strokeStyle = 'rgba(2, 6, 23, 0.95)';
+        ovCtx.lineWidth = 2.2;
+        ovCtx.beginPath();
+        ovCtx.moveTo(tipX, tipY + 2);
+        ovCtx.lineTo(tipX - 15 * Math.cos(ang - 0.45), tipY - 15 * Math.sin(ang - 0.45));
+        ovCtx.lineTo(tipX - 15 * Math.cos(ang + 0.45), tipY - 15 * Math.sin(ang + 0.45));
+        ovCtx.closePath(); ovCtx.fill(); ovCtx.stroke();
+      }
+      ovCtx.fillStyle = 'rgba(9, 13, 28, 0.94)';
+      ovCtx.beginPath(); ovCtx.roundRect(bx, by, tw, bh, 9); ovCtx.fill();
+      ovCtx.strokeStyle = col; ovCtx.lineWidth = 2; ovCtx.stroke();
+      ovCtx.fillStyle = col;
+      ovCtx.beginPath(); ovCtx.roundRect(bx + 2, by + 2, 6, bh - 4, [7, 0, 0, 7]); ovCtx.fill();
+      ovCtx.fillStyle = '#f8fafc';
+      ovCtx.textAlign = 'left'; ovCtx.textBaseline = 'middle';
+      ovCtx.fillText(h.label, bx + 16, cy + 1);
+      ovCtx.restore();
+    }
+  }
+}
+
+let manualCamera = null;
+function setRecording(value) {
+  document.body.classList.toggle('recording', value && broadcast);
+  document.getElementById('cast-exit').hidden = !(value && broadcast);
+  castOverlay.hideRadio();
+}
+
+function setBroadcast(value) {
+  if (!replay || value === broadcast) return;
+  if (value) {
+    manualCamera = {position:camera.position.clone(), target:controls.target.clone(), view:viewMode};
+    document.getElementById('cast-speed').value = String(speed);
+    setViewMode('god');
+    document.body.classList.remove('hide-ui');
+  }
+  broadcast = value;
+  terrainView.setWallScale(value ? .62 : 1);
+  document.body.classList.toggle('broadcast', value);
+  controls.enabled = !value;
+  controls.enableDamping = !value;
+  setRecording(false);
+  if (!value && manualCamera) {
+    camera.position.copy(manualCamera.position);
+    controls.target.copy(manualCamera.target);
+    controls.update();
+    setViewMode(manualCamera.view);
+  }
+  resize();
+  syncScene();
+}
+
+function jumpShot(delta) {
+  if (!castPlan?.shots.length) return;
+  const index = broadcastAt(castPlan, curTime).index;
+  const next = index + delta;
+  curTime = next >= castPlan.shots.length ? castPlan.duration : castPlan.shots[Math.max(0, next)].start;
+  syncScene();
+}
+
+function seatPose(idx, i) {
+  return poseFor(replay, idx, curTime, i, BOT_CLIPS, BOT_RELEASE);
+}
+
+async function loadReplay(url) {
+  mapPill.textContent = '加载回放中…';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const first = !replay;
+  replay = await res.json();
+  lineup = lineupFor(replay.seats, replay.teams);
+  applyTeams();
+  feedKey = '';
+  seatLabels = new Map((replay.seats || []).map(s => [s.seat, s.label]));
+  castPlan = buildBroadcast(replay);
+  castOverlay.load(replay, castPlan.shots);
+  stabFanGeo = null;
+  curTime = 0;
+  buildWorld();
+  minimap.load(replay, TEAM_HEX, seatNameList, lineup.map((k) => k === SPARRING)).then(() => { needsRender = true; });
+  buildTeamCards();
+  parseHash();
+  refreshFogControls();
+  if (first) {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const manual = ['view','z','c','pitch','ui'].some(k => hash.has(k));
+    setBroadcast(hash.has('mode') ? hash.get('mode') === 'broadcast' : !manual);
+    if (broadcast && hash.get('record') === '1') setRecording(true);
+    if (!document.body.classList.contains('recording') && /^[012]$/.test(hash.get('chat') ?? '')) {
+      castOverlay.selectChannel(viewMode === 'god' ? Number(hash.get('chat')) : Number(viewMode));
+      castOverlay.toggleRadio();
+    }
+  }
+  document.getElementById('btn-play').textContent = playing ? '暂停' : '播放';
+  syncScene();
+}
+
+// A paused replay with a still camera is not redrawn, so an open viewer costs next to nothing.
+let frameDt = 0, needsRender = true;
+const FRAME_CAP = Math.max(10, Number(new URLSearchParams(location.hash.slice(1)).get('fps')) || 30);
+controls.addEventListener('change', () => { needsRender = true; });
+window.addEventListener('resize', () => { needsRender = true; });
+function loop(ts) {
+  requestAnimationFrame(loop);
+  // 30 frames a second is enough to watch and halves the cost; the recording view (H) runs at the display rate.
+  const gap = document.body.classList.contains('recording') ? 0 : 1000 / FRAME_CAP;
+  if (lastTs && ts - lastTs < gap - 2) return;
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  controls.update();
+  if (replay && (playing || needsRender)) {
+    if (playing) {
+      const maxSec = replay.ticks / replay.tick_rate;
+      curTime += dt * speed;
+      if (curTime >= maxSec) { curTime = maxSec; playing = false; document.getElementById('btn-play').textContent = '重播'; }
+    }
+    frameDt = playing ? dt : 1;
+    needsRender = false;
+    syncScene();
+  }
+}
+
+document.getElementById('btn-play').onclick = () => {
+  if (!replay) return;
+  if (curTime >= replay.ticks / replay.tick_rate) curTime = 0;
+  playing = !playing;
+  document.getElementById('btn-play').textContent = playing ? '暂停' : '播放';
+};
+document.querySelectorAll('button[data-speed]').forEach((btn) => {
+  btn.onclick = () => {
+    speed = parseFloat(btn.dataset.speed);
+    document.querySelectorAll('button[data-speed]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+document.querySelectorAll('button[data-pitch]').forEach((btn) => {
+  btn.onclick = () => setCameraPreset(parseInt(btn.dataset.pitch, 10), null, null, 1.0, true);
+});
+pitchSlider.oninput = () => { setCameraPreset(parseFloat(pitchSlider.value), null, null, 1.0, true); syncScene(); };
+scrub.oninput = () => { curTime = parseFloat(scrub.value) / 10; playing = false; document.getElementById('btn-play').textContent = '播放'; syncScene(); };
+document.getElementById('cast-enter').onclick = () => setBroadcast(true);
+document.getElementById('cast-analysis').onclick = () => setBroadcast(false);
+document.getElementById('cast-record').onclick = () => setRecording(true);
+document.getElementById('cast-exit').onclick = () => setRecording(false);
+document.getElementById('cast-play').onclick = () => { document.getElementById('btn-play').click(); syncScene(); };
+document.getElementById('cast-prev').onclick = () => jumpShot(-1);
+document.getElementById('cast-next').onclick = () => jumpShot(1);
+document.getElementById('cast-scrub').oninput = e => {
+  curTime = Number(e.target.value); playing = false; document.getElementById('btn-play').textContent = '播放'; syncScene();
+};
+document.getElementById('cast-speed').onchange = e => {
+  speed = Number(e.target.value);
+  document.querySelectorAll('button[data-speed]').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === speed));
+};
+document.querySelectorAll('[aria-controls="cast-radio"]').forEach(button => {
+  button.onclick = () => castOverlay.toggleRadio();
+});
+document.getElementById('cast-radio-close').onclick = () => castOverlay.hideRadio();
+viewSelect.onchange = () => setViewMode(viewSelect.value);
+followSelect.onchange = () => { followMode = followSelect.value; syncScene(); };
+function refreshFogControls() {
+  const hasMasks = !!replay?.frames?.[0]?.vis;
+  if (!hasMasks) fogStyle = 'commentary';
+  fogStyleBtn.disabled = !hasMasks;
+  fogStyleBtn.textContent = !hasMasks ? '迷雾:旧回放仅解说'
+      : fogStyle === 'strict' ? '迷雾:纯真视角' : '迷雾:解说半透';
+  fogStyleBtn.classList.toggle('active', fogStyle === 'commentary');
+  const strict = fogStyle === 'strict' && viewMode !== 'god';
+  boardBtn.disabled = strict;
+  if (strict) {
+    scoreboardEl.classList.remove('open');
+    boardBtn.classList.remove('active');
+  }
+  buildEventBookmarks();
+}
+function setFogStyle(style) {
+  fogStyle = style;
+  refreshFogControls();
+  syncScene();
+}
+fogStyleBtn.onclick = () => setFogStyle(fogStyle === 'commentary' ? 'strict' : 'commentary');
+intelBtn.onclick = () => {
+  const order = ['highlight', 'all', 'off'];
+  const labels = { highlight: '情报:精简高光', all: '情报:全量', off: '情报:关闭' };
+  intelMode = order[(order.indexOf(intelMode) + 1) % order.length];
+  intelBtn.textContent = labels[intelMode];
+  intelBtn.classList.toggle('active', intelMode !== 'off');
+  syncScene();
+};
+const boardBtn = document.getElementById('btn-board');
+const scoreboardEl = document.getElementById('scoreboard');
+
+function renderScoreboard() {
+  if (!replay || !Array.isArray(replay.stats)) { scoreboardEl.innerHTML = ''; return; }
+  const rows = replay.stats.map((s) => {
+    const col = TEAM_HEX[s.team] || '#64748b';
+    const a = s.assists != null ? s.assists : 0;
+    const role = s.slot === 0 ? '★1号队长' : `${s.slot + 1}号位`;
+    return `<tr>
+      <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};box-shadow:0 0 0 1px rgba(15,23,42,.45);margin-right:6px"></span><b></b> · ${role}</td>
+      <td><b>${s.kills || 0}</b></td>
+      <td>${s.deaths || 0}</td>
+      <td><b style="color:#0284c7">${a}</b></td>
+      <td>${Math.round(s.dmg || 0)}</td>
+      <td>${s.steals || 0}</td>
+      <td>${s.dashes || 0}</td>
+      <td>${s.ff_kills || 0}</td>
+    </tr>`;
+  }).join('');
+  scoreboardEl.innerHTML = `<h3><span>本局 12 人战绩总览（K / D / A）</span><span style="font-size:11px;color:var(--muted)">按 Tab 关闭</span></h3>
+    <table><thead><tr><th>队伍 · 席位</th><th>击杀 K</th><th>阵亡 D</th><th>助攻 A</th><th>伤害</th><th>偷电</th><th>滑步</th><th>友伤杀</th></tr></thead><tbody>${rows}</tbody></table>`;
+  scoreboardEl.querySelectorAll('tbody tr td:first-child b').forEach((el, i) => {
+    const s = replay.stats[i];
+    el.textContent = seatLabels.get(s.id) || replay.teams?.[s.team]?.name || TEAM_NAMES[s.team];
+    if (s.id >= 0 && s.id < 12) {
+      const img = document.createElement('img');
+      img.src = avatarUrl(s.id); img.alt = '';
+      img.style.setProperty('--c', edgeHex(s.team));
+      el.before(img);
+    }
+  });
+}
+
+namesBtn.onclick = () => { showNames = !showNames; namesBtn.classList.toggle('active', showNames); syncScene(); };
+boardBtn.onclick = () => {
+  renderScoreboard();
+  const open = scoreboardEl.classList.toggle('open');
+  boardBtn.classList.toggle('active', open);
+};
+document.getElementById('btn-reset').onclick = () => {
+  followMode = 'free'; followSelect.value = 'free';
+  setCameraPreset(45, null, null, 1.0, false);
+};
+replaySelect.onchange = () => loadReplay(replaySelect.value);
+
+window.addEventListener('keydown', (e) => {
+  if (broadcast && document.body.classList.contains('recording') && (e.key.toLowerCase() === 'h' || e.key === 'Escape')) {
+    setRecording(false); return;
+  }
+  if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (broadcast) {
+    if (e.key === '[' || e.key === ']') { jumpShot(e.key === '[' ? -1 : 1); return; }
+    if (e.key.toLowerCase() === 'h') { setRecording(!document.body.classList.contains('recording')); return; }
+    if (e.key === 'Escape') { setRecording(false); return; }
+    if (e.code === 'Tab') return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+  else if (e.code === 'Tab') { e.preventDefault(); boardBtn.click(); }
+  else if (e.key === '0') setViewMode('god');
+  else if (e.key === '1') setViewMode('0');
+  else if (e.key === '2') setViewMode('1');
+  else if (e.key === '3') setViewMode('2');
+  else if (e.key === 'm' || e.key === 'M') fogStyleBtn.click();
+  else if (e.key === 'f' || e.key === 'F') {
+    if (broadcast) setBroadcast(false);
+    followMode = (followMode === 'free') ? 'carrier' : 'free';
+    followSelect.value = followMode;
+    syncScene();
+  }
+  else if (e.key === '[') jumpHighlight(-1);
+  else if (e.key === ']') jumpHighlight(1);
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hide-ui');
+});
+
+// How often walls hide players, carts and batteries from the camera, over `samples` moments of the replay,
+// against the old flat walls (boxes 1.86 tall) seen from the same cameras. Only targets on screen count.
+function occlusionStats(samples = 60) {
+  if (!replay) return null;
+  const m = replay.map, cells = [], scaleY = broadcast ? .62 : 1;
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) if (m.rows[y][x] === '#' && !replay.outside[y * m.width + x]) cells.push([x, y]);
+  const old = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1.86, 1), new THREE.MeshBasicMaterial(), cells.length), d = new THREE.Object3D();
+  cells.forEach(([x, y], i) => { d.position.set(x + 0.5, 0.93 * scaleY, y + 0.5); d.scale.set(1, scaleY, 1); d.updateMatrix(); old.setMatrixAt(i, d.matrix); });
+  old.updateMatrixWorld(true); old.computeBoundingSphere();
+  const blockers = terrainView.blockers(), ray = new THREE.Raycaster(), dir = new THREE.Vector3(), tgt = new THREE.Vector3();
+  const out = { samples, targets: 0, hiddenNew: 0, hiddenOld: 0, newOnly: 0 };
+  const keep = curTime, keepPlay = playing, maxSec = replay.ticks / replay.tick_rate;
+  playing = false;
+  for (let s = 0; s < samples; s++) {
+    curTime = ((s + 0.5) / samples) * maxSec; syncScene(); camera.updateMatrixWorld();
+    const { f0 } = getFrameAt(curTime), pts = [];
+    f0.p.forEach((p) => { if (p[5] && p[0] !== null) pts.push([p[0], 0.9, p[1]]); });
+    f0.c.forEach((c) => pts.push([c[0], 0.6, c[1]]));
+    f0.b.forEach((b) => { if (b[0] !== null && b[3] !== 1) pts.push([b[0], b[3] === 2 ? 0.95 : 0.4, b[1]]); });
+    for (const [x, y, z] of pts) {
+      tgt.set(x, y, z);
+      const ndc = tgt.clone().project(camera);
+      if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1 || ndc.z > 1) continue;
+      const dist = camera.position.distanceTo(tgt);
+      dir.copy(tgt).sub(camera.position).normalize(); ray.set(camera.position, dir); ray.far = dist - 0.05;
+      const hn = ray.intersectObjects(blockers, false).length > 0, ho = ray.intersectObject(old, false).length > 0;
+      out.targets++; out.hiddenNew += hn; out.hiddenOld += ho; out.newOnly += hn && !ho;
+    }
+  }
+  curTime = keep; playing = keepPlay; syncScene();
+  out.rateNew = +(out.hiddenNew / Math.max(1, out.targets)).toFixed(4);
+  out.rateOld = +(out.hiddenOld / Math.max(1, out.targets)).toFixed(4);
+  return out;
+}
+
+window.__debug = {
+  ready: () => !!replay && rigs.length === 12,
+  models: () => true,
+  three: { camera, controls, scene, renderer },
+  lineup: () => [...lineup],
+  pose: (i) => seatPose(getFrameAt(curTime).idx, i),
+  terrainCheck: () => terrainView.check(),
+  occlusion: occlusionStats,
+  frameCount: () => replay ? replay.frames.length : 0,
+  tickRate: () => replay ? replay.tick_rate : 20,
+  totalTicks: () => replay ? replay.ticks : 0,
+  setTime: (sec) => { curTime = Math.max(0, sec); playing = false; syncScene(); },
+  setTick: (tick, dtSec) => {
+    if (!replay) return false;
+    const rate = replay.tick_rate || 20;
+    const maxSec = replay.ticks / rate;
+    curTime = Math.max(0, Math.min(maxSec, tick / rate));
+    playing = false;
+    frameDt = typeof dtSec === 'number' && dtSec > 0 ? dtSec : (1 / 30);
+    syncScene();
+    renderer.render(scene, camera);
+    needsRender = false;
+    return true;
+  },
+  setView: (v) => setViewMode(v),
+  setFogStyle,
+  setBroadcast, setRecording,
+  setDirectorMode,
+  setDirectorCam,
+  setDirectorHighlights: (items) => { directorHighlights = Array.isArray(items) ? items : []; needsRender = true; },
+  setDirectorVectors: (vecs) => { directorVectors = Array.isArray(vecs) ? vecs : []; needsRender = true; },
+  setFollow: (f) => { followMode = f; followSelect.value = f; syncScene(); },
+  setPitch: (deg) => { setCameraPreset(deg, null, null, 1.0, true); syncScene(); },
+  state: () => ({ curTime, viewMode, fogStyle, followMode, intelMode, pitchDeg, broadcast, director, shot: broadcast ? castShot?.kind : null, winner: replay?.winner, progress: replay?.progress }),
+};
+
+const qs = new URLSearchParams(location.search);
+const initUrl = qs.get('replay');
+if (initUrl) {
+  replaySelect.style.display = 'none';
+  loadReplay(initUrl).catch((err) => { mapPill.textContent = '加载失败: ' + err.message; });
+} else {
+  mapPill.textContent = '请通过本地控制台打开回放 (?replay=...)';
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

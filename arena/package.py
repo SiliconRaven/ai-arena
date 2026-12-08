@@ -12,13 +12,19 @@ from arena import ROOT, public_match, replay
 
 SHARED_FILES = (
     "LICENSE", "start.cmd", "server.py", "index.html",
-    "arena/__init__.py", "arena/native_match.py", "arena/public_match.py",
-    "arena/replay.py", "arena/package.py",
+    "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py",
+    "arena/public_match.py", "arena/replay.py", "arena/package.py",
 )
 GAME_FILES = (
     "workspace/RULES.md", "prompts/PROMPT.md", "PLAYER_PACKAGE.md", "rules.json",
     "native/step_referee.cpp", "native/step_supervisor.cpp", "native/step_boot.cpp",
     "workspace/practice/roster.json",
+)
+ESCORT_GAME_FILES = (
+    "workspace/RULES.md", "workspace/bench.cpp", "prompts/PROMPT.md",
+    "prompts/EP1_ORIGINAL_CAPTAIN.md", "prompts/EP1_ORIGINAL_MEMBER.md",
+    "PLAYER_PACKAGE.md", "rules.json", "game/rules.json", "game/maps.json",
+    "native/seat_referee.cpp", "native/seat_worker.cpp", "assets/CREDITS.md",
 )
 PROGRAM_SUFFIXES = {".cpp", ".h", ".hpp", ".hh", ".inc"}
 
@@ -26,6 +32,21 @@ PROGRAM_SUFFIXES = {".cpp", ".h", ".hpp", ".hh", ".inc"}
 def contents(game=public_match.DEFAULT_GAME) -> dict[str, bytes]:
     prefix = game.root.relative_to(ROOT).as_posix()
     files = {name: (ROOT / name).read_bytes() for name in SHARED_FILES}
+    if game.mode == "team_escort":
+        files.update({f"{prefix}/{name}": (game.root / name).read_bytes() for name in ESCORT_GAME_FILES})
+        files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
+        files[f"{prefix}/entrants/roster.json"] = b"[]\n"
+        for folder in (game.root / "native/include", game.root / "native/bots", game.root / "replay"):
+            for path in sorted(folder.rglob("*")):
+                if path.is_file() and path.suffix in {".hpp", ".html", ".css", ".js", ".json", ".md"}:
+                    files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
+        baseline = game.root / "workspace/baseline"
+        for source in sorted(baseline.rglob("*")):
+            if source.is_file() and source.suffix in PROGRAM_SUFFIXES:
+                name = source.relative_to(ROOT).as_posix()
+                files[name] = source.read_bytes()
+                files[f"{prefix}/workspace/my-bot/{source.relative_to(baseline).as_posix()}"] = files[name]
+        return files
     files.update({f"{prefix}/{name}": (game.root / name).read_bytes() for name in GAME_FILES})
     files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
     files[f"{prefix}/entrants/roster.json"] = b"[]\n"

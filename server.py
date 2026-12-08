@@ -6,7 +6,16 @@ import threading
 from urllib.parse import parse_qs, urlsplit
 import uuid
 
-from arena import ROOT, package, public_match
+from arena import ROOT, escort_match, package, public_match
+
+STATIC_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+}
 
 jobs = {}
 match_lock = threading.Lock()
@@ -74,6 +83,15 @@ class Handler(BaseHTTPRequestHandler):
             if image.is_relative_to(directory) and image.suffix == '.png' and image.is_file():
                 return self.respond(200, image.read_bytes(), 'image/png')
             return self.respond(404, {'error': '找不到角色图片'})
+        if url.path.startswith('/escort-replay/'):
+            escort = public_match.GAMES.get('escort')
+            if escort is not None:
+                directory = (escort.root / 'replay').resolve()
+                target = (directory / url.path.removeprefix('/escort-replay/')).resolve()
+                ctype = STATIC_TYPES.get(target.suffix.lower())
+                if ctype and target.is_relative_to(directory) and target.is_file():
+                    return self.respond(200, target.read_bytes(), ctype)
+            return self.respond(404, {'error': '找不到回放资源'})
         if url.path.startswith('/api/jobs/'):
             try:
                 page = int(parse_qs(url.query).get('page', ['1'])[0])
@@ -83,10 +101,11 @@ class Handler(BaseHTTPRequestHandler):
                 job = jobs.get(url.path.removeprefix('/api/jobs/'))
                 result = job_page(job, page) if job else None
             return self.respond(200 if result else 404, result or {'error': '任务不存在'})
-        if self.path.startswith('/output/'):
-            path = (ROOT / self.path.lstrip('/')).resolve()
-            if path.is_relative_to(ROOT / 'output') and path.suffix == '.html' and path.is_file():
-                return self.respond(200, path.read_bytes(), 'text/html; charset=utf-8')
+        if url.path.startswith('/output/'):
+            path = (ROOT / url.path.lstrip('/')).resolve()
+            if path.is_relative_to(ROOT / 'output') and path.suffix in ('.html', '.json') and path.is_file():
+                ctype = 'text/html; charset=utf-8' if path.suffix == '.html' else 'application/json; charset=utf-8'
+                return self.respond(200, path.read_bytes(), ctype)
         self.respond(404, {'error': '找不到页面'})
 
     def do_POST(self):
@@ -102,21 +121,32 @@ class Handler(BaseHTTPRequestHandler):
             game = public_match.GAMES.get(data.get('game', public_match.DEFAULT_GAME.id))
             if game is None:
                 raise ValueError('请选择有效的游戏')
-            bot, character = data.get('bot'), data.get('character')
-            if character is not None and (bot is None or character not in game.characters):
-                raise ValueError('请选择有效的小人形象')
-            bots = public_match.select(bot, data['opponents'], game=game)
             games, seed = data['games'], data['seed']
             if type(games) is not int or not 1 <= games <= 100000 or type(seed) is not int or seed < 0 or seed + games - 1 > 2**31 - 1:
                 raise ValueError('场数或种子不正确')
+            if game.mode == 'team_escort':
+                lineup = escort_match.resolve_lineup(
+                    game, data['teams'], bot_folder=data.get('bot'), team_names=data.get('team_names')
+                )
+                map_id = data.get('map', 'all')
+                valid_maps = {'all', *(m['id'] for m in escort_match.load_maps(game.root))}
+                if map_id not in valid_maps:
+                    raise ValueError('请选择有效的地图')
+                bots = character = None
+            else:
+                bot, character = data.get('bot'), data.get('character')
+                if character is not None and (bot is None or character not in game.characters):
+                    raise ValueError('请选择有效的小人形象')
+                bots = public_match.select(bot, data['opponents'], game=game)
+                lineup = map_id = None
         except (AttributeError, KeyError, TypeError, ValueError, OSError) as exc:
             return self.respond(400, {'error': str(exc)})
         if not match_lock.acquire(blocking=False):
             return self.respond(409, {'error': '已有对战正在进行，请等待完成'})
         job_id = uuid.uuid4().hex
         with jobs_guard:
-            jobs[job_id] = {'status': 'running', 'game': game.id, 'game_title': game.title, 'games': games,
-                            'completed': 0, 'matches': [], 'totals': []}
+            jobs[job_id] = {'status': 'running', 'mode': game.mode, 'game': game.id, 'game_title': game.title,
+                            'games': games, 'completed': 0, 'matches': [], 'totals': []}
 
         def run():
             def progress(state):
@@ -128,7 +158,10 @@ class Handler(BaseHTTPRequestHandler):
                     jobs[job_id]['matches'].append(match)
 
             try:
-                public_match.play(bots, games, seed, progress, on_match, game=game, character=character)
+                if game.mode == 'team_escort':
+                    escort_match.play(lineup, games, seed, progress, on_match, game=game, map_id=map_id)
+                else:
+                    public_match.play(bots, games, seed, progress, on_match, game=game, character=character)
             except (Exception, SystemExit) as exc:
                 with jobs_guard:
                     jobs[job_id].update(status='error', error=str(exc))

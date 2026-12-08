@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import uuid
 
-from arena import GAMES_DIR, ROOT, native_match, replay
+from arena import GAMES_DIR, ROOT, escort_match, native_match, replay
 
 CHARACTER_NAMES = {
     'astra': 'GPT Astra', 'claude': 'Claude', 'deepseek': 'DeepSeek', 'doubao': '豆包',
@@ -23,6 +23,7 @@ class Game:
     title: str
     include_bot: bool
     limit_workers: bool = False
+    mode: str = 'ffa'
 
     @property
     def root(self):
@@ -38,12 +39,16 @@ class Game:
 
     @cached_property
     def characters(self):
+        if self.mode == 'team_escort':
+            return {}
         return {key: CHARACTER_NAMES.get(key, key) for key in replay.character_ids(self.root / 'assets')}
 
     def competitors(self):
         return json.loads((self.root / 'entrants/roster.json').read_text(encoding='utf-8'))
 
     def practice(self):
+        if self.mode == 'team_escort':
+            return list(escort_match.BUILTIN_STYLES)
         return json.loads((self.practice_root / 'roster.json').read_text(encoding='utf-8'))
 
     def roster(self):
@@ -52,7 +57,25 @@ class Game:
     def options(self):
         competitors, practice = self.competitors(), self.practice()
         default_bot = (self.root / 'workspace/my-bot').relative_to(ROOT).as_posix()
-        return {'id': self.id, 'title': self.title, 'default_bot': default_bot,
+        if self.mode == 'team_escort':
+            has_entrants = len(competitors) > 0
+            default_teams = (
+                [['astra', 'sol', 'stepfun', 'glm'],
+                 ['neon', 'carbon', 'kimi', 'deepseek'],
+                 ['fable', 'opus', 'qwen', 'minimax']]
+                if has_entrants else
+                [['self', 'tier2_mid', 'tier2_mid', 'tier2_mid'],
+                 ['tier3_strong', 'tier3_strong', 'tier3_strong', 'tier3_strong'],
+                 ['tier4_master', 'tier4_master', 'tier4_master', 'tier4_master']]
+            )
+            default_names = ['GPT 队', 'Gemini 队', 'Claude 队'] if has_entrants else ['我的战队', '3档猎人队', '4档大师队']
+            return {
+                'id': self.id, 'title': self.title, 'mode': self.mode, 'default_bot': default_bot,
+                'competitors': competitors, 'practice': practice,
+                'maps': escort_match.load_maps(self.root),
+                'default_teams': default_teams, 'default_team_names': default_names,
+            }
+        return {'id': self.id, 'title': self.title, 'mode': self.mode, 'default_bot': default_bot,
                 'include_bot': self.include_bot or not competitors, 'roster': competitors + practice,
                 'characters': self.characters,
                 'practice_ids': [row['id'] for row in practice],
@@ -61,7 +84,8 @@ class Game:
 
 KNOCKBACK = Game('knockback', '擂台乱斗', include_bot=True)
 SMASH = Game('smash', 'AI Smash · 平台混战', include_bot=False, limit_workers=True)
-GAMES = {game.id: game for game in (KNOCKBACK, SMASH) if (game.root / 'rules.json').is_file()}
+ESCORT = Game('escort', 'AI Escort · 4v4v4 滑步弓', include_bot=False, mode='team_escort')
+GAMES = {game.id: game for game in (KNOCKBACK, SMASH, ESCORT) if (game.root / 'rules.json').is_file()}
 DEFAULT_GAME = next(iter(GAMES.values()))
 RULES = DEFAULT_GAME.rules
 
@@ -144,22 +168,54 @@ def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *,
     return final
 
 
+def _parse_escort_team(spec: str) -> list[str]:
+    parts = [part.strip() for part in spec.split(',') if part.strip()]
+    if len(parts) == 1:
+        return parts * 4
+    if len(parts) != 4:
+        raise ValueError(f'每支队伍需要 1 个（自动填满 4 席）或 4 个逗号分隔的席位 ID，收到：{spec}')
+    return parts
+
+
 def main():
     parser = argparse.ArgumentParser(description='运行本地 C++ 对战')
     parser.add_argument('--game', choices=GAMES, default=DEFAULT_GAME.id, help='游戏 ID')
-    parser.add_argument('--bot', help='你的 C++ 程序文件夹。省略则只使用内置选手')
-    parser.add_argument('--opponents', nargs='+', required=True, help='所选游戏的内置选手 ID')
+    parser.add_argument('--bot', help='你的 C++ 程序文件夹。省略则只使用内置选手（Escort 中供 self 席位使用）')
+    parser.add_argument('--opponents', nargs='+', help='所选游戏的内置选手 ID（擂台乱斗 / AI Smash）')
+    parser.add_argument('--team0', help='AI Escort 队伍 1 席位（1 个或逗号分隔 4 个，如 self,tier2_mid,tier2_mid,tier2_mid）')
+    parser.add_argument('--team1', help='AI Escort 队伍 2 席位（1 个或逗号分隔 4 个，如 tier3_strong 或 neon,carbon,kimi,deepseek）')
+    parser.add_argument('--team2', help='AI Escort 队伍 3 席位（1 个或逗号分隔 4 个，如 tier4_master）')
+    parser.add_argument('--names', help='AI Escort 三支队伍名（逗号分隔，可选）')
+    parser.add_argument('--map', default='all', help='AI Escort 地图 ID（vortex/orbit/clover/bastion/hive/prism 或 all）')
     parser.add_argument('--games', type=int, default=2)
     parser.add_argument('--seed', type=int, default=1)
     args = parser.parse_args()
     try:
         game = GAMES[args.game]
-        bots = select(args.bot, args.opponents, game=game)
-        result = play(bots, args.games, args.seed,
-                      lambda state: print(f"\r已完成 {state['completed']}/{state['games']}", end='', flush=True),
-                      game=game)
+        if game.mode == 'team_escort':
+            opts = game.options()
+            defaults = opts['default_teams']
+            teams = [
+                _parse_escort_team(args.team0) if args.team0 else defaults[0],
+                _parse_escort_team(args.team1) if args.team1 else defaults[1],
+                _parse_escort_team(args.team2) if args.team2 else defaults[2],
+            ]
+            team_names = [n.strip() for n in args.names.split(',')] if args.names else None
+            lineup = escort_match.resolve_lineup(game, teams, bot_folder=args.bot, team_names=team_names)
+            result = escort_match.play(
+                lineup, args.games, args.seed,
+                lambda state: print(f"\r已完成 {state['completed']}/{state['games']}", end='', flush=True),
+                game=game, map_id=args.map,
+            )
+        else:
+            if not args.opponents:
+                parser.error('--opponents is required for this game')
+            bots = select(args.bot, args.opponents, game=game)
+            result = play(bots, args.games, args.seed,
+                          lambda state: print(f"\r已完成 {state['completed']}/{state['games']}", end='', flush=True),
+                          game=game)
         print('\n' + json.dumps(result, ensure_ascii=False, indent=2))
-    except (ValueError, OSError, native_match.CompileError) as exc:
+    except (ValueError, OSError, native_match.CompileError, RuntimeError) as exc:
         parser.exit(1, f'\n出错：{exc}\n')
 
 
