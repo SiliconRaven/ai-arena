@@ -9,7 +9,9 @@
 我的B站空间：https://space.bilibili.com/3691002512541717?
 
 
-擂台乱斗与 AI Smash 的 HTML 回放内嵌素材，可离线播放；AI Escort 的回放保存为 JSON，通过本地控制台的 3D 回放台观看。源码采用 [MIT 许可证](LICENSE)。
+擂台乱斗与 AI Smash 的 HTML 回放内嵌素材，可离线播放；AI Escort 的回放保存为 JSON，通过本地控制台的 3D 回放台观看。
+
+- **许可证范围**：仓库源代码采用 [MIT 许可证](LICENSE)；作者原创生成的美术素材采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)（可商用，需署名）；前两期部分角色立绘及参考其生成的角色小人源自 B 站用户 **ZipZipPipe**，沿用原作者的**不可商用**许可，具体清单见 [擂台乱斗美术说明](games/ai-knockback/assets/CREDITS.md) 与 [AI Smash 美术说明](games/ai-smash/assets/CREDITS.md)。AI Escort 不含外部 3D 模型，全部由代码程序化生成。
 
 三款游戏分别位于 `games/ai-knockback/`、`games/ai-smash/` 和 `games/ai-escort/`。每个游戏的 `workspace/` 存放规则说明、基准、自己的程序和陪练，`prompts/` 存放 AI 提示词。三款游戏共用 `arena/` 的编译与对战代码。
 

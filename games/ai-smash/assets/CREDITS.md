@@ -1,5 +1,17 @@
-# AI Smash 美术
+# AI Smash · 美术署名与许可说明
 
-回放使用 AI Smash 的角色头像、站姿、动作、舞台和特效，取自上游提交 `1eddbe3849a6f367867aa7b1f92128ec2ca6e531` 的 `console/web/assets/`。
+> **注意**：本仓库根目录的 [MIT 许可证](../../../LICENSE) 仅适用于源代码，不适用于下方标注为第三方来源的不可商用美术素材。
 
-舞台、特效及大部分角色动作由作者使用 Codex 的图像生成工具制作。部分角色的早期头像和小人沿用 AI-RPG 与 dungeon-lab 的美术。上游的 `console/web/assets/ASSETS.md` 记录了各批素材的来源。
+## 1. 源自 ZipZipPipe 立绘及衍生素材（不可商用）
+
+- **涉及角色**：`astra`、`claude`、`deepseek`、`doubao`、`gemini`、`glm`、`grok`、`hy`、`kimi`
+- **对应文件**：上述角色的 `avatars/<id>.png`、`figures/<id>.png` 与 `figures/<id>/*.png`
+- **来源与制作说明**：上述角色的头像立绘来自 B 站用户 **ZipZipPipe**；游戏内的角色小人与动作动画由作者参考对应立绘自行生成（取自上游提交 `1eddbe3849a6f367867aa7b1f92128ec2ca6e531`），并非直接照搬原图。
+- **许可条款**：不适用本仓库的 MIT 或 CC BY 4.0 协议，**沿用原作者 ZipZipPipe 的许可条款（仅限非商业用途，不可商用，需保留原作者署名）**。
+
+## 2. 作者原创生成素材（CC BY 4.0，可商用）
+
+- **涉及角色**：`sol`、`fable`（`avatars/<id>.png`、`figures/<id>.png` 与 `figures/<id>/*.png`）
+- **场景与特效**：全部 `stage/*.png`（`bg_far.png`、`bg_sky.png`、`island.png`、`platform.png`）与 `fx/*.png`（`hit_big.png`、`hit_small.png`、`hook.png`、`ko.png`、`wave.png`）
+- **来源**：由仓库作者（SiliconRaven）自行使用 AI 图像生成工具原创制作。
+- **许可条款**：采用 **[CC BY 4.0（知识共享 署名 4.0 国际许可协议）](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)** 发布——允许自由复制、修改、分发及**商业使用**，只需保留原作者署名（SiliconRaven）并标明是否做了修改。
