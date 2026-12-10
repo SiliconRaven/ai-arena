@@ -1,4 +1,4 @@
-# 擂台击退 · 本地选手包
+# 击退擂台（ai-knockback）· 本地选手包
 
 解压后进入 `ai-arena-player/`。自己的程序在 `games/ai-knockback/workspace/my-bot/bot.cpp`，已放好能直接运行的基准实现及头文件。
 

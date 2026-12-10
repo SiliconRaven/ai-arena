@@ -1,4 +1,4 @@
-# AI Smash · 本地选手包
+# 全明星大乱斗（ai-smash）· 本地选手包
 
 解压后进入 `ai-arena-player/`。你的程序在 `games/ai-smash/workspace/my-bot/bot.cpp`，其中已经放好可直接参赛的基准实现。
 

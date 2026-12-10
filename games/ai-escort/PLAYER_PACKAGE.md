@@ -1,4 +1,4 @@
-# AI Escort · 本地选手包
+# 推车护送（ai-escort）· 本地选手包
 
 解压后进入 `ai-arena-player/`。你的程序在 `games/ai-escort/workspace/my-bot/bot.cpp`，里面放着与 EP1 正式赛一致的起手代码、规则书 `RULES.md`、本地压测器 `bench.cpp`、完整地图与数值表以及 C++17 游戏引擎。
 
