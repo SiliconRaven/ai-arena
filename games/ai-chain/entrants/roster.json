@@ -1,0 +1,82 @@
+[
+  {
+    "id": "astra",
+    "name": "Astra",
+    "version": "GPT-6.3"
+  },
+  {
+    "id": "sol",
+    "name": "Sol",
+    "version": "GPT-6.2"
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "version": "Gemini 4"
+  },
+  {
+    "id": "opus",
+    "name": "Opus",
+    "version": "Claude Opus 5.5"
+  },
+  {
+    "id": "fable",
+    "name": "Fable",
+    "version": "Claude Fable 5.2"
+  },
+  {
+    "id": "carbon",
+    "name": "Carbon",
+    "version": "Gemini 4"
+  },
+  {
+    "id": "step",
+    "name": "Step",
+    "version": "Step-5"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "version": "MiniMax M4"
+  },
+  {
+    "id": "glm",
+    "name": "GLM",
+    "version": "GLM 5.4"
+  },
+  {
+    "id": "muse",
+    "name": "Muse",
+    "version": "Muse Ember 1.1"
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "version": "Kimi K3.1 Pro"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "version": "DeepSeek Flash"
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "version": "Qwen4 Max"
+  },
+  {
+    "id": "hunyuan",
+    "name": "混元",
+    "version": "Hunyuan 4"
+  },
+  {
+    "id": "mimo",
+    "name": "MiMo",
+    "version": "MiMo v2.6 Pro"
+  },
+  {
+    "id": "doubao",
+    "name": "豆包",
+    "version": "Doubao Seed Evolving"
+  }
+]

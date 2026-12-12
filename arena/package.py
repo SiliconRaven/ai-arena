@@ -12,7 +12,7 @@ from arena import ROOT, public_match, replay
 
 SHARED_FILES = (
     "LICENSE", "start.cmd", "server.py", "index.html",
-    "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py",
+    "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py", "arena/chain_match.py",
     "arena/public_match.py", "arena/replay.py", "arena/package.py",
 )
 GAME_FILES = (
@@ -26,12 +26,44 @@ ESCORT_GAME_FILES = (
     "PLAYER_PACKAGE.md", "rules.json", "game/rules.json", "game/maps.json",
     "native/seat_referee.cpp", "native/seat_worker.cpp", "assets/CREDITS.md",
 )
+CHAIN_GAME_FILES = (
+    "workspace/RULES.md", "workspace/baseline/bot.cpp", "prompts/PROMPT.md", "PLAYER_PACKAGE.md",
+    "rules.json", "game/maps.json", "native/referee.cpp", "native/bot_sparring.cpp",
+    "native/include/engine.hpp", "native/include/json.hpp", "assets/CREDITS.md",
+    "replay/viewer.html", "replay/replay.css", "replay/replay.js", "replay/three/LICENSE",
+    "replay/three/three.module.min.js", "replay/three/three.core.min.js", "replay/three/OrbitControls.js",
+)
 PROGRAM_SUFFIXES = {".cpp", ".h", ".hpp", ".hh", ".inc"}
 
 
-def contents(game=public_match.DEFAULT_GAME) -> dict[str, bytes]:
+def contents(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> dict[str, bytes]:
+    if with_entrants and game.mode != "chain":
+        raise ValueError("The audience package is supported for Chain Arena only")
     prefix = game.root.relative_to(ROOT).as_posix()
     files = {name: (ROOT / name).read_bytes() for name in SHARED_FILES}
+    if game.mode == "chain":
+        files.update({f"{prefix}/{name}": (game.root / name).read_bytes() for name in CHAIN_GAME_FILES})
+        files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
+        files[f"{prefix}/entrants/roster.json"] = b"[]\n"
+        files[f"{prefix}/workspace/my-bot/bot.cpp"] = files[f"{prefix}/workspace/baseline/bot.cpp"]
+        if with_entrants:
+            # Only the listed entry points are public. Never walk player directories.
+            entries = game.competitors()
+            if not entries:
+                raise ValueError("Run from the full repository to include the public roster")
+            for entry in entries:
+                key = entry["id"]
+                if not key.isascii() or not key.isalnum():
+                    raise ValueError("Invalid Chain Arena contestant ID")
+                path = game.root / "entrants" / key / "bot.cpp"
+                if path.resolve() != path:
+                    raise ValueError("Contestant sources cannot be symlinks")
+                files[f"{prefix}/entrants/{key}/bot.cpp"] = path.read_bytes()
+            files[f"{prefix}/entrants/roster.json"] = (game.root / "entrants/roster.json").read_bytes()
+            files[f"{prefix}/README.md"] = (game.root / "README.md").read_bytes()
+            files["README.md"] = (game.root / "AUDIENCE.md").read_bytes()
+            files[f"{prefix}/AUDIENCE.md"] = files["README.md"]
+        return files
     if game.mode == "team_escort":
         files.update({f"{prefix}/{name}": (game.root / name).read_bytes() for name in ESCORT_GAME_FILES})
         files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
@@ -71,11 +103,12 @@ def contents(game=public_match.DEFAULT_GAME) -> dict[str, bytes]:
     return files
 
 
-def bundle(game=public_match.DEFAULT_GAME) -> bytes:
+def bundle(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name, data in sorted(contents(game).items()):
-            entry = zipfile.ZipInfo("ai-arena-player/" + name, (2026, 1, 1, 0, 0, 0))
+        prefix = "ai-arena-chain/" if with_entrants else "ai-arena-player/"
+        for name, data in sorted(contents(game, with_entrants=with_entrants).items()):
+            entry = zipfile.ZipInfo(prefix + name, (2026, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data)
@@ -86,10 +119,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", choices=public_match.GAMES, default=public_match.DEFAULT_GAME.id)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--with-entrants", action="store_true", help="Include the public Chain Arena roster")
     args = parser.parse_args()
     name = "player-package.zip" if args.game == "knockback" else f"{args.game}-player-package.zip"
+    if args.with_entrants:
+        if args.game != "chain":
+            parser.error("--with-entrants requires --game chain")
+        name = "chain-audience.zip"
     out = args.out or ROOT / "output" / name
-    data = bundle(public_match.GAMES[args.game])
+    data = bundle(public_match.GAMES[args.game], with_entrants=args.with_entrants)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=out.parent, suffix=".zip", delete=False) as stream:
         temporary = Path(stream.name)
@@ -98,7 +136,7 @@ def main():
         os.replace(temporary, out)
     finally:
         temporary.unlink(missing_ok=True)
-    print(f"Player package: {out.resolve()}")
+    print(f"Package: {out.resolve()}")
 
 
 if __name__ == "__main__":

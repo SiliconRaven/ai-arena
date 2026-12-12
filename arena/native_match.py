@@ -82,16 +82,24 @@ def install(partial: Path, target: Path) -> None:
         partial.unlink(missing_ok=True)
 
 
-def build_program(folder: Path, cache: Path) -> Path:
+def build_program(folder: Path, cache: Path, *, include: Path | None = None,
+                  entry: str | None = None) -> Path:
     """Compile a program folder as an official submission would be, reusing an identical earlier build."""
     folder = folder.resolve(strict=True)
-    sources = sorted(folder.glob('*.cpp'))
-    if not (folder / 'bot.cpp').is_file():
-        raise CompileError('a program folder needs bot.cpp')
+    sources = [folder / entry] if entry else sorted(folder.glob('*.cpp'))
+    if not (folder / (entry or 'bot.cpp')).is_file():
+        raise CompileError(f'program folder needs {entry or "bot.cpp"}')
     stage = os.name == 'nt' and not str(folder).isascii()
     if stage and (folder == cache.resolve() or folder in cache.resolve().parents):
         raise CompileError('use a build cache outside the program folder')
-    out = cache / folder_digest(folder)[:16]
+    key = folder_digest(folder)
+    flags = list(COMPILER_FLAGS)
+    if include is not None:
+        flags.extend(['-I', str(include.resolve())])
+        key += ':' + folder_digest(include)
+    if entry or include:
+        key = hashlib.sha256(f'{key}:{entry}'.encode()).hexdigest()
+    out = cache / key[:16]
     binary = out / ('bot' + EXE)
     if binary.is_file():
         return binary
@@ -103,7 +111,7 @@ def build_program(folder: Path, cache: Path) -> Path:
             staged = Path(temporary) / 'source'
             shutil.copytree(folder, staged)
             folder = staged
-        compiled = subprocess.run([compiler(), *COMPILER_FLAGS, *(str(folder / p.name) for p in sources), '-o', str(partial)],
+        compiled = subprocess.run([compiler(), *flags, *(str(folder / p.name) for p in sources), '-o', str(partial)],
                                   cwd=folder, capture_output=True, text=True, errors='replace', timeout=300)
         if compiled.returncode:
             raise CompileError((compiled.stdout + compiled.stderr)[-65536:])

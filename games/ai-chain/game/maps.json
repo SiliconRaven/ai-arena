@@ -1,0 +1,1447 @@
+{
+  "maps": [
+    {
+      "id": "meadow_village",
+      "name": "草原小村",
+      "theme": "toon_grass",
+      "arena": {
+        "initial_radius": 14.6,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 4.0,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 11.7845,
+        "spawns": [
+          {
+            "x": 11.7692,
+            "y": -0.6
+          },
+          {
+            "x": -0.6,
+            "y": 10.2077
+          },
+          {
+            "x": -8.6385,
+            "y": 2.9846
+          },
+          {
+            "x": -1.1923,
+            "y": -9.2231
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 11.7692,
+            "y": -0.6
+          },
+          {
+            "x": -0.8462,
+            "y": 10.1923
+          },
+          {
+            "x": -1.1923,
+            "y": -9.2231
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 9.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 6.0,
+            "y": 4.2,
+            "r": 6.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -5.8,
+            "y": 3.4,
+            "r": 5.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -2.8,
+            "y": -6.2,
+            "r": 6.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.6,
+            "y": -5.2,
+            "r": 5.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.4,
+            "y": -0.6,
+            "r": 4.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -0.8,
+            "y": 9.2,
+            "r": 4.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -10.0,
+            "y": -2.6,
+            "r": 3.6
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": 4.6,
+            "y": 3.4,
+            "r": 1.9
+          },
+          {
+            "kind": "circle",
+            "x": -3.6,
+            "y": -4.4,
+            "r": 1.2
+          }
+        ],
+        "pillars": [
+          {
+            "x": 1.4,
+            "y": 6.6,
+            "r": 0.75,
+            "kind": "well"
+          },
+          {
+            "x": -5.8,
+            "y": -9.0,
+            "r": 0.8,
+            "kind": "tree"
+          },
+          {
+            "x": 10.6,
+            "y": 2.8,
+            "r": 0.8,
+            "kind": "tree"
+          },
+          {
+            "x": 3.4,
+            "y": -8.2,
+            "r": 0.7,
+            "kind": "tree"
+          },
+          {
+            "x": -11.2,
+            "y": -4.0,
+            "r": 1.4,
+            "kind": "hill"
+          },
+          {
+            "x": -8.8,
+            "y": 6.4,
+            "r": 0.75,
+            "kind": "tree"
+          }
+        ],
+        "walls": [
+          {
+            "x1": -5.4,
+            "y1": 4.9,
+            "x2": -2.8,
+            "y2": 6.6,
+            "r": 1.0,
+            "kind": "house"
+          },
+          {
+            "x1": 7.4,
+            "y1": -5.0,
+            "x2": 8.8,
+            "y2": -2.6,
+            "r": 0.95,
+            "kind": "house"
+          },
+          {
+            "x1": -7.2,
+            "y1": -1.4,
+            "x2": -5.8,
+            "y2": 0.8,
+            "r": 1.0,
+            "kind": "house"
+          },
+          {
+            "x1": 0.2,
+            "y1": -4.2,
+            "x2": 2.6,
+            "y2": -5.0,
+            "r": 0.5,
+            "kind": "ruin_wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lake_isles",
+      "name": "湖心群岛",
+      "theme": "toon_wetland",
+      "arena": {
+        "initial_radius": 13.8,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 3.8,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 10.2148,
+        "spawns": [
+          {
+            "x": -9.4,
+            "y": -1.7692
+          },
+          {
+            "x": 10.1846,
+            "y": 0.7846
+          },
+          {
+            "x": 2.0154,
+            "y": 9.3923
+          },
+          {
+            "x": -2.3846,
+            "y": -9.1923
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": -9.4,
+            "y": -1.7692
+          },
+          {
+            "x": 10.1846,
+            "y": 0.7846
+          },
+          {
+            "x": 2.0154,
+            "y": 9.3923
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 5.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 1.8,
+            "y": 2.6,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -10.0,
+            "y": 1.6,
+            "r": 3.3
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -9.4,
+            "y": -1.8,
+            "r": 2.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 8.8,
+            "y": -2.8,
+            "r": 3.7
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 10.2,
+            "y": 0.8,
+            "r": 2.5
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 1.4,
+            "y": 9.8,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -3.4,
+            "y": -9.8,
+            "r": 3.3
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": -5.8,
+            "y": 1.0,
+            "hx": 2.1369,
+            "hy": 1.25,
+            "ux": -0.9701,
+            "uy": 0.2425
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": 5.1,
+            "y": -1.65,
+            "hx": 1.459,
+            "hy": 1.25,
+            "ux": 0.8944,
+            "uy": -0.4472
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": 1.35,
+            "y": 6.05,
+            "hx": 2.0511,
+            "hy": 1.25,
+            "ux": -0.0434,
+            "uy": 0.9991
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": -2.0,
+            "y": -5.75,
+            "hx": 1.9404,
+            "hy": 1.25,
+            "ux": -0.5767,
+            "uy": -0.817
+          }
+        ],
+        "pits": [],
+        "pillars": [
+          {
+            "x": -11.2,
+            "y": 2.8,
+            "r": 0.95,
+            "kind": "hut"
+          },
+          {
+            "x": 9.6,
+            "y": -4.2,
+            "r": 0.8,
+            "kind": "tree"
+          },
+          {
+            "x": -0.4,
+            "y": 11.8,
+            "r": 0.75,
+            "kind": "tree"
+          },
+          {
+            "x": -5.6,
+            "y": -10.4,
+            "r": 0.85,
+            "kind": "rock"
+          },
+          {
+            "x": 3.4,
+            "y": 3.9,
+            "r": 0.7,
+            "kind": "tree"
+          }
+        ],
+        "walls": [
+          {
+            "x1": -1.6,
+            "y1": -3.0,
+            "x2": 1.4,
+            "y2": -3.6,
+            "r": 0.5,
+            "kind": "log"
+          }
+        ]
+      }
+    },
+    {
+      "id": "snow_peaks",
+      "name": "雪山索桥",
+      "theme": "toon_snow",
+      "arena": {
+        "initial_radius": 15.0,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 4.0,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 10.6226,
+        "spawns": [
+          {
+            "x": 8.0,
+            "y": 6.1923
+          },
+          {
+            "x": -9.1923,
+            "y": -1.9923
+          },
+          {
+            "x": 2.2,
+            "y": -10.3923
+          },
+          {
+            "x": 3.4692,
+            "y": 0.4
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 8.0,
+            "y": 6.1923
+          },
+          {
+            "x": -9.1923,
+            "y": -1.9923
+          },
+          {
+            "x": 2.2,
+            "y": -10.3923
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 6.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 3.2,
+            "y": -2.4,
+            "r": 5.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -2.4,
+            "y": 3.0,
+            "r": 4.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 8.8,
+            "y": 7.0,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -10.2,
+            "y": -3.0,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 2.2,
+            "y": -10.4,
+            "r": 2.9
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": 6.3,
+            "y": 4.2,
+            "hx": 1.963,
+            "hy": 0.95,
+            "ux": 0.6585,
+            "uy": 0.7526
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": -6.6,
+            "y": -1.4,
+            "hx": 1.6211,
+            "hy": 0.95,
+            "ux": -0.8321,
+            "uy": -0.5547
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": 2.6,
+            "y": -7.6,
+            "hx": 1.3472,
+            "hy": 0.95,
+            "ux": -0.4472,
+            "uy": -0.8944
+          }
+        ],
+        "pits": [],
+        "pillars": [
+          {
+            "x": -1.6,
+            "y": 5.4,
+            "r": 0.7,
+            "kind": "pine"
+          },
+          {
+            "x": 6.4,
+            "y": -3.4,
+            "r": 0.7,
+            "kind": "pine"
+          },
+          {
+            "x": 10.5,
+            "y": 8.6,
+            "r": 0.85,
+            "kind": "tower"
+          },
+          {
+            "x": -12.0,
+            "y": -4.2,
+            "r": 1.0,
+            "kind": "hill"
+          },
+          {
+            "x": -4.4,
+            "y": 1.0,
+            "r": 0.65,
+            "kind": "pine"
+          }
+        ],
+        "walls": [
+          {
+            "x1": 0.8,
+            "y1": -4.4,
+            "x2": 3.2,
+            "y2": -5.6,
+            "r": 0.95,
+            "kind": "house"
+          }
+        ]
+      }
+    },
+    {
+      "id": "frozen_lake",
+      "name": "冰湖破洞",
+      "theme": "toon_ice",
+      "arena": {
+        "initial_radius": 13.8,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 4.2,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 10.6371,
+        "spawns": [
+          {
+            "x": 10.0,
+            "y": 0.6
+          },
+          {
+            "x": -1.0,
+            "y": 9.8077
+          },
+          {
+            "x": -10.5692,
+            "y": -1.2
+          },
+          {
+            "x": 2.7923,
+            "y": -9.9923
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 10.0,
+            "y": 0.6
+          },
+          {
+            "x": -5.7846,
+            "y": 7.2077
+          },
+          {
+            "x": 2.7923,
+            "y": -9.9923
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 8.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.0,
+            "y": 5.0,
+            "r": 5.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -6.0,
+            "y": 4.0,
+            "r": 5.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -5.0,
+            "y": -6.0,
+            "r": 5.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 6.0,
+            "y": -6.0,
+            "r": 5.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.4,
+            "y": 0.6,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -1.0,
+            "y": 9.4,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -9.6,
+            "y": -1.2,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 2.6,
+            "y": -9.6,
+            "r": 3.2
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": 4.6,
+            "y": 1.8,
+            "r": 1.6
+          },
+          {
+            "kind": "circle",
+            "x": -2.6,
+            "y": 5.6,
+            "r": 1.3
+          },
+          {
+            "kind": "circle",
+            "x": -6.4,
+            "y": -2.2,
+            "r": 1.8
+          },
+          {
+            "kind": "circle",
+            "x": 1.2,
+            "y": -6.4,
+            "r": 1.15
+          },
+          {
+            "kind": "circle",
+            "x": 8.4,
+            "y": 4.4,
+            "r": 1.1
+          }
+        ],
+        "pillars": [
+          {
+            "x": 6.2,
+            "y": 7.6,
+            "r": 0.8,
+            "kind": "ice_spire"
+          },
+          {
+            "x": -8.4,
+            "y": 5.2,
+            "r": 0.7,
+            "kind": "ice_spire"
+          },
+          {
+            "x": -3.0,
+            "y": -4.6,
+            "r": 0.6,
+            "kind": "rock"
+          },
+          {
+            "x": 8.0,
+            "y": -4.4,
+            "r": 0.8,
+            "kind": "rock"
+          }
+        ],
+        "walls": [
+          {
+            "x1": -6.6,
+            "y1": -7.2,
+            "x2": -4.0,
+            "y2": -8.2,
+            "r": 0.85,
+            "kind": "house"
+          },
+          {
+            "x1": 2.6,
+            "y1": 5.4,
+            "x2": 0.4,
+            "y2": 6.8,
+            "r": 0.7,
+            "kind": "boat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "desert_ruins",
+      "name": "沙漠遗迹",
+      "theme": "toon_desert",
+      "arena": {
+        "initial_radius": 15.0,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 3.8,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 11.0312,
+        "spawns": [
+          {
+            "x": 10.6154,
+            "y": -3.0
+          },
+          {
+            "x": 2.0,
+            "y": 9.6385
+          },
+          {
+            "x": -8.4,
+            "y": -2.8308
+          },
+          {
+            "x": -2.5615,
+            "y": -7.6769
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 10.6154,
+            "y": -3.0
+          },
+          {
+            "x": -9.6,
+            "y": 6.4077
+          },
+          {
+            "x": -2.5615,
+            "y": -7.6769
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -6.0,
+            "y": 0.4,
+            "r": 7.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 4.0,
+            "y": 1.2,
+            "r": 7.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -1.0,
+            "y": -6.0,
+            "r": 5.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.2,
+            "y": -4.0,
+            "r": 4.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -9.4,
+            "y": 5.4,
+            "r": 4.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 2.0,
+            "y": 8.6,
+            "r": 4.0
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": -3.8,
+            "y": -3.4,
+            "r": 1.7
+          },
+          {
+            "kind": "circle",
+            "x": 6.2,
+            "y": 4.4,
+            "r": 1.5
+          }
+        ],
+        "pillars": [
+          {
+            "x": 1.2,
+            "y": -3.4,
+            "r": 0.65,
+            "kind": "column"
+          },
+          {
+            "x": 4.4,
+            "y": -4.2,
+            "r": 0.65,
+            "kind": "column"
+          },
+          {
+            "x": 7.4,
+            "y": -2.4,
+            "r": 0.65,
+            "kind": "column"
+          },
+          {
+            "x": -10.6,
+            "y": 1.6,
+            "r": 2.0,
+            "kind": "hill"
+          },
+          {
+            "x": -6.4,
+            "y": 5.6,
+            "r": 0.6,
+            "kind": "cactus"
+          },
+          {
+            "x": 9.8,
+            "y": -6.2,
+            "r": 0.6,
+            "kind": "cactus"
+          }
+        ],
+        "walls": [
+          {
+            "x1": -2.2,
+            "y1": 4.0,
+            "x2": 0.4,
+            "y2": 5.6,
+            "r": 0.55,
+            "kind": "ruin_wall"
+          },
+          {
+            "x1": 0.6,
+            "y1": -7.2,
+            "x2": 3.0,
+            "y2": -7.4,
+            "r": 0.55,
+            "kind": "ruin_wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forest_shrine",
+      "name": "林间古迹",
+      "theme": "toon_forest",
+      "arena": {
+        "initial_radius": 13.6,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 3.6,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 10.008,
+        "spawns": [
+          {
+            "x": 9.6154,
+            "y": 0.6
+          },
+          {
+            "x": -0.6,
+            "y": 9.8
+          },
+          {
+            "x": -9.8077,
+            "y": 1.9923
+          },
+          {
+            "x": 1.0,
+            "y": -9.8
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 9.6154,
+            "y": 0.6
+          },
+          {
+            "x": -9.8077,
+            "y": 1.9923
+          },
+          {
+            "x": 1.0,
+            "y": -9.8
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 8.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.4,
+            "y": 4.4,
+            "r": 5.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -5.6,
+            "y": 3.6,
+            "r": 5.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -3.4,
+            "y": -6.2,
+            "r": 5.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.8,
+            "y": -5.0,
+            "r": 5.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -9.2,
+            "y": -2.8,
+            "r": 3.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -0.6,
+            "y": 9.4,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.6,
+            "y": 0.2,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -9.8,
+            "y": 1.6,
+            "r": 3.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 1.0,
+            "y": -9.6,
+            "r": 3.2
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": -4.6,
+            "y": -3.6,
+            "r": 1.6
+          }
+        ],
+        "pillars": [
+          {
+            "x": 7.8,
+            "y": 6.6,
+            "r": 0.9,
+            "kind": "tree"
+          },
+          {
+            "x": -6.2,
+            "y": 6.0,
+            "r": 0.9,
+            "kind": "tree"
+          },
+          {
+            "x": 8.6,
+            "y": -4.0,
+            "r": 0.85,
+            "kind": "tree"
+          },
+          {
+            "x": -4.4,
+            "y": -10.0,
+            "r": 0.85,
+            "kind": "tree"
+          },
+          {
+            "x": 0.8,
+            "y": 4.2,
+            "r": 0.55,
+            "kind": "column"
+          },
+          {
+            "x": -9.6,
+            "y": -1.6,
+            "r": 0.9,
+            "kind": "rock"
+          },
+          {
+            "x": 4.4,
+            "y": -8.0,
+            "r": 0.8,
+            "kind": "tree"
+          }
+        ],
+        "walls": [
+          {
+            "x1": 3.0,
+            "y1": 6.6,
+            "x2": 4.6,
+            "y2": 4.4,
+            "r": 0.5,
+            "kind": "ruin_wall"
+          },
+          {
+            "x1": -3.0,
+            "y1": 2.8,
+            "x2": -5.4,
+            "y2": 1.0,
+            "r": 0.6,
+            "kind": "log"
+          },
+          {
+            "x1": 3.2,
+            "y1": -3.4,
+            "x2": 5.6,
+            "y2": -2.6,
+            "r": 0.55,
+            "kind": "log"
+          }
+        ]
+      }
+    },
+    {
+      "id": "volcano_crater",
+      "name": "火山熔坑",
+      "theme": "toon_volcano",
+      "arena": {
+        "initial_radius": 14.0,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 4.0,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 10.1984,
+        "spawns": [
+          {
+            "x": 10.1923,
+            "y": 0.3538
+          },
+          {
+            "x": 4.3077,
+            "y": 7.7
+          },
+          {
+            "x": -8.4769,
+            "y": 2.7077
+          },
+          {
+            "x": -2.5462,
+            "y": -8.4769
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 10.1923,
+            "y": 0.3538
+          },
+          {
+            "x": -2.8077,
+            "y": 9.7923
+          },
+          {
+            "x": -3.2308,
+            "y": -8.8462
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 8.8
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.8,
+            "y": 4.8,
+            "r": 5.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -6.2,
+            "y": 4.0,
+            "r": 5.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -4.2,
+            "y": -6.0,
+            "r": 6.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 6.2,
+            "y": -5.2,
+            "r": 5.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.6,
+            "y": 0.4,
+            "r": 3.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -2.6,
+            "y": 9.2,
+            "r": 3.4
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": -6.0,
+            "y": -2.4,
+            "r": 1.5
+          },
+          {
+            "kind": "circle",
+            "x": -4.4,
+            "y": 1.4,
+            "r": 1.1
+          },
+          {
+            "kind": "circle",
+            "x": 4.8,
+            "y": 3.6,
+            "r": 2.0
+          },
+          {
+            "kind": "circle",
+            "x": 3.4,
+            "y": -6.4,
+            "r": 1.4
+          },
+          {
+            "kind": "circle",
+            "x": -6.6,
+            "y": 6.4,
+            "r": 1.2
+          }
+        ],
+        "pillars": [
+          {
+            "x": 8.2,
+            "y": -3.4,
+            "r": 0.85,
+            "kind": "basalt"
+          },
+          {
+            "x": -1.6,
+            "y": 6.6,
+            "r": 0.8,
+            "kind": "basalt"
+          },
+          {
+            "x": -7.8,
+            "y": -6.4,
+            "r": 1.5,
+            "kind": "cinder_cone"
+          },
+          {
+            "x": 8.2,
+            "y": 4.2,
+            "r": 0.7,
+            "kind": "basalt"
+          }
+        ],
+        "walls": [
+          {
+            "x1": 0.4,
+            "y1": -4.2,
+            "x2": 2.6,
+            "y2": -3.2,
+            "r": 0.55,
+            "kind": "basalt_wall"
+          },
+          {
+            "x1": -3.4,
+            "y1": 3.6,
+            "x2": -5.4,
+            "y2": 4.0,
+            "r": 0.55,
+            "kind": "basalt_wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "harbor_town",
+      "name": "海港小镇",
+      "theme": "toon_coast",
+      "arena": {
+        "initial_radius": 14.2,
+        "shrink_start_tick": 160,
+        "shrink_start_seconds": 8,
+        "min_radius": 4.0,
+        "shrink_rate_per_sec": 0.44,
+        "spawn_radius": 9.9246,
+        "spawns": [
+          {
+            "x": 9.8308,
+            "y": 0.6154
+          },
+          {
+            "x": -1.6154,
+            "y": 9.7923
+          },
+          {
+            "x": -6.5,
+            "y": 1.6385
+          },
+          {
+            "x": 0.6,
+            "y": -9.8077
+          }
+        ],
+        "spawns_3": [
+          {
+            "x": 9.8308,
+            "y": 0.6154
+          },
+          {
+            "x": -6.1,
+            "y": 0.9
+          },
+          {
+            "x": 0.6,
+            "y": -9.8077
+          }
+        ],
+        "platforms": [
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.0,
+            "y": 0.0,
+            "r": 8.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -5.6,
+            "y": 4.6,
+            "r": 5.6
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.4,
+            "y": 4.0,
+            "r": 5.2
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -4.6,
+            "y": -5.8,
+            "r": 5.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 5.0,
+            "y": -5.6,
+            "r": 5.0
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -10.0,
+            "y": -1.0,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 9.4,
+            "y": 0.6,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": -2.4,
+            "y": 9.0,
+            "r": 3.4
+          },
+          {
+            "kind": "circle",
+            "role": "island",
+            "x": 0.4,
+            "y": -9.6,
+            "r": 3.4
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": 11.5,
+            "y": -2.3,
+            "hx": 1.7487,
+            "hy": 1.1,
+            "ux": 0.9487,
+            "uy": -0.3162
+          },
+          {
+            "kind": "rect",
+            "role": "bridge",
+            "x": -3.2,
+            "y": 12.1,
+            "hx": 1.1385,
+            "hy": 1.1,
+            "ux": -0.3714,
+            "uy": 0.9285
+          }
+        ],
+        "pits": [
+          {
+            "kind": "circle",
+            "x": 3.4,
+            "y": -6.6,
+            "r": 1.25
+          }
+        ],
+        "pillars": [
+          {
+            "x": -11.0,
+            "y": -1.6,
+            "r": 1.0,
+            "kind": "lighthouse"
+          },
+          {
+            "x": 8.0,
+            "y": 6.6,
+            "r": 0.7,
+            "kind": "barrels"
+          }
+        ],
+        "walls": [
+          {
+            "x1": -6.0,
+            "y1": 5.2,
+            "x2": -3.6,
+            "y2": 6.8,
+            "r": 1.0,
+            "kind": "house"
+          },
+          {
+            "x1": 3.6,
+            "y1": 5.8,
+            "x2": 6.4,
+            "y2": 3.0,
+            "r": 0.95,
+            "kind": "house"
+          },
+          {
+            "x1": -6.8,
+            "y1": -4.6,
+            "x2": -5.0,
+            "y2": -7.2,
+            "r": 0.95,
+            "kind": "house"
+          },
+          {
+            "x1": 6.4,
+            "y1": -3.2,
+            "x2": 7.4,
+            "y2": -5.6,
+            "r": 0.7,
+            "kind": "boat"
+          },
+          {
+            "x1": -1.0,
+            "y1": -3.4,
+            "x2": 1.4,
+            "y2": -4.2,
+            "r": 0.6,
+            "kind": "crates"
+          }
+        ]
+      }
+    }
+  ]
+}

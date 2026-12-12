@@ -6,7 +6,7 @@ import threading
 from urllib.parse import parse_qs, urlsplit
 import uuid
 
-from arena import ROOT, escort_match, package, public_match
+from arena import ROOT, chain_match, escort_match, package, public_match
 
 STATIC_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -54,7 +54,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.respond(403, {'error': '禁止跨站访问'})
-        if self.path == '/':
+        if urlsplit(self.path).path == '/':
             return self.respond(200, (ROOT / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         url = urlsplit(self.path)
         if url.path in ('/player-package.zip', '/prompt.txt'):
@@ -83,11 +83,12 @@ class Handler(BaseHTTPRequestHandler):
             if image.is_relative_to(directory) and image.suffix == '.png' and image.is_file():
                 return self.respond(200, image.read_bytes(), 'image/png')
             return self.respond(404, {'error': '找不到角色图片'})
-        if url.path.startswith('/escort-replay/'):
-            escort = public_match.GAMES.get('escort')
-            if escort is not None:
-                directory = (escort.root / 'replay').resolve()
-                target = (directory / url.path.removeprefix('/escort-replay/')).resolve()
+        if url.path.startswith(('/escort-replay/', '/chain-replay/')):
+            prefix, _, asset = url.path[1:].partition('/')
+            game = public_match.GAMES.get(prefix.removesuffix('-replay'))
+            if game is not None:
+                directory = (game.root / 'replay').resolve()
+                target = (directory / asset).resolve()
                 ctype = STATIC_TYPES.get(target.suffix.lower())
                 if ctype and target.is_relative_to(directory) and target.is_file():
                     return self.respond(200, target.read_bytes(), ctype)
@@ -138,7 +139,9 @@ class Handler(BaseHTTPRequestHandler):
                 if character is not None and (bot is None or character not in game.characters):
                     raise ValueError('请选择有效的小人形象')
                 bots = public_match.select(bot, data['opponents'], game=game)
-                lineup = map_id = None
+                map_id = data.get('map', 'all')
+                if game.mode == 'chain':
+                    chain_match.schedule(game.root, map_id)
         except (AttributeError, KeyError, TypeError, ValueError, OSError) as exc:
             return self.respond(400, {'error': str(exc)})
         if not match_lock.acquire(blocking=False):
@@ -161,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
                 if game.mode == 'team_escort':
                     escort_match.play(lineup, games, seed, progress, on_match, game=game, map_id=map_id)
                 else:
-                    public_match.play(bots, games, seed, progress, on_match, game=game, character=character)
+                    public_match.play(bots, games, seed, progress, on_match, game=game, character=character, map_id=map_id)
             except (Exception, SystemExit) as exc:
                 with jobs_guard:
                     jobs[job_id].update(status='error', error=str(exc))

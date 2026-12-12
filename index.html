@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Arena · 本地对战</title>
+<link rel="icon" href="data:,">
 <style>
 :root {
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
@@ -38,6 +39,11 @@ input:focus, select:focus { outline: 3px solid #a5d5ef; outline-offset: 1px; }
 .choice b { font-size: 14px; display: block; }
 .choice small { font-size: 11px; color: #718199; }
 .choice img { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; background: #f4f1eb; flex: none; }
+.roster.chain { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.roster.chain .choice { gap: 5px; padding: 6px; min-height: 47px; }
+.chain-results { overflow-x: auto; font-variant-numeric: tabular-nums; }
+.chain-results table { white-space: nowrap; margin-bottom: 8px; }
+.chain-results small { display: block; margin-top: 3px; color: #64758b; font-weight: normal; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 button { width: 100%; border: 0; background: #147d6c; color: white; border-radius: 10px; font: inherit; font-weight: 700; padding: 14px; cursor: pointer; margin-top: 22px; }
 button:hover { background: #10695a; }
@@ -91,13 +97,19 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 <label class="legend" for="game">游戏</label><select id="game" disabled></select>
 <p class="hint help-links" id="help-links" hidden><a id="package" download>下载选手包</a> · <a id="prompt" target="_blank" rel="noopener">查看 AI 提示词</a></p>
 <div id="ffa-fields">
+<div id="chain-fields" hidden>
+  <label class="legend" for="chain-map">地图</label>
+  <select id="chain-map"></select>
+  <p class="hint">每局 2–4 人，最后存活者获胜。回放用红、蓝、金、绿四种陪练小人区分席位。</p>
+</div>
 <label class="bot-toggle"><input id="include-bot" type="checkbox" disabled> 加入自己的程序</label>
 <div id="bot-fields" hidden>
   <label class="legend" for="bot">你的程序文件夹</label><input id="bot" type="text" required disabled><p class="hint">填写含 bot.cpp 的文件夹路径。</p>
-  <label class="legend" for="character">你的小人</label>
+  <div id="character-fields"><label class="legend" for="character">你的小人</label>
   <div class="character-controls">
     <select id="character"></select>
     <span class="character-preview"><img id="character-preview" alt="" hidden></span>
+  </div>
   </div>
 </div>
 <div class="roster-head"><p id="roster-label"><b>选择内置选手</b> <span id="count" class="badge"></span></p><button class="practice" id="practice" type="button" hidden disabled>用自己的程序和陪练打</button></div>
@@ -248,6 +260,14 @@ function chooseGame() {
   $('prompt').href = `/prompt.txt?game=${encodeURIComponent(game.id)}`;
   $('help-links').hidden = false;
   const isEscort = game.mode === 'team_escort';
+  const isChain = game.mode === 'chain';
+  $('roster').classList.toggle('chain', isChain);
+  $('chain-fields').hidden = !isChain;
+  $('character-fields').hidden = isChain;
+  if (isChain) {
+    $('chain-map').replaceChildren(new Option(`${game.maps.length} 张地图轮换`, 'all'),
+      ...game.maps.map(field => new Option(field.name, field.id)));
+  }
   $('ffa-fields').hidden = isEscort;
   $('escort-fields').hidden = !isEscort;
   if (isEscort) {
@@ -261,10 +281,10 @@ function chooseGame() {
   for (const [key, label] of Object.entries(game.characters)) $('character').add(new Option(label, key));
   previewCharacter();
   $('practice').hidden = game.practice_ids.length === 0;
-  const [min] = playerLimits();
+  const [min, max] = playerLimits();
   $('roster').innerHTML = game.roster.map((player, index) => `
     <label class="choice">
-      <input type="checkbox" value="${escapeHtml(player.id)}" ${index < min ? 'checked' : ''}>
+      <input type="checkbox" value="${escapeHtml(player.id)}" ${index < (isChain ? max : min) ? 'checked' : ''}>
       ${player.character ? `<img src="/assets/${encodeURIComponent(game.id)}/avatars/${encodeURIComponent(player.character)}.png" alt="">` : ''}
       <span><b>${escapeHtml(player.name)}</b><small>${escapeHtml(player.version || '')}</small></span>
     </label>`).join('');
@@ -273,8 +293,9 @@ function chooseGame() {
 
 function choosePractice() {
   $('include-bot').checked = true;
+  const selected = game.mode === 'chain' ? game.practice_ids.slice(0, game.max - 1) : game.practice_ids;
   for (const input of $('roster').querySelectorAll('input')) {
-    input.checked = game.practice_ids.includes(input.value);
+    input.checked = selected.includes(input.value);
   }
   updateBot();
 }
@@ -285,6 +306,7 @@ function setBusy(busy) {
   $('include-bot').disabled = busy;
   $('practice').disabled = busy;
   $('character').disabled = busy;
+  $('chain-map').disabled = busy;
   for (const el of $('escort-fields').querySelectorAll('input, select, button')) el.disabled = busy;
 }
 
@@ -294,6 +316,8 @@ async function init() {
     if (!response.ok) throw Error('无法读取游戏列表');
     games = new Map((await response.json()).map(item => [item.id, item]));
     for (const item of games.values()) $('game').add(new Option(item.title, item.id));
+    const requested = new URLSearchParams(location.search).get('game');
+    if (games.has(requested)) $('game').value = requested;
     $('game').addEventListener('change', chooseGame);
     $('include-bot').addEventListener('change', updateBot);
     $('character').addEventListener('change', previewCharacter);
@@ -314,11 +338,22 @@ function render(job) {
     <div class="progress"><span style="width:${100 * job.completed / job.games}%"></span></div>`;
   if (job.error) out += `<p class="error">${escapeHtml(job.error)}</p>`;
   if (job.totals?.length) {
-    const sorted = [...job.totals].sort((a, b) => b.score - a.score || (b.avg_progress || 0) - (a.avg_progress || 0));
+    const sorted = [...job.totals].sort((a, b) => b.score - a.score || (job.mode === 'chain'
+      ? b.wins - a.wins : (b.avg_progress || 0) - (a.avg_progress || 0)));
     if (job.mode === 'team_escort') {
       out += `<table><thead><tr><th>队伍</th><th>总分</th><th>胜场</th><th>均进度</th><th>击杀</th><th>偷电</th></tr></thead>
         <tbody>${sorted.map(team => `<tr><td>${escapeHtml(team.name)}<span class="team-sub">${escapeHtml((team.members || []).join(' / '))}</span></td>
           <td>${team.score}</td><td>${team.wins}</td><td>${team.avg_progress ?? 0}%</td><td>${team.kills}</td><td>${team.steals ?? 0}</td></tr>`).join('')}</tbody></table>`;
+    } else if (job.mode === 'chain') {
+      const points = games.get(job.game).kill_points;
+      const n = job.completed || 1;
+      out += `<div class="chain-results"><table><thead><tr><th>选手</th><th>均分<small>总分</small></th>
+        <th>胜率<small>胜场</small></th><th>场均击杀<small>总击杀</small></th><th>场均击杀分</th></tr></thead>
+        <tbody>${sorted.map(p => `<tr><td>${escapeHtml(p.name)}</td><td>${(p.score / n).toFixed(2)}<small>${p.score.toFixed(2)}</small></td>
+          <td>${(100 * p.wins / n).toFixed(2)}%<small>${p.wins}</small></td>
+          <td>${(p.kills / n).toFixed(3)}<small>${p.kills}</small></td>
+          <td>${(p.kills * points / n).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="hint">名次分最高 100 分，每次击杀加 ${points} 分。按总分排序，同分比胜场。</p>`;
     } else {
       out += `<table><thead><tr><th>选手</th><th>总分</th><th>第一名</th><th>击杀</th></tr></thead>
         <tbody>${sorted.map(player => `<tr><td>${escapeHtml(player.name)}</td><td>${player.score}</td>
@@ -329,8 +364,11 @@ function render(job) {
     out += `<div class="matches">${job.matches.map(match => {
       const detail = job.mode === 'team_escort'
         ? `· ${escapeHtml(match.map_name || match.map || '')} · 种子 ${match.seed} · 胜：${escapeHtml(match.winner || '')}（${(match.progress || []).map(p => `${p}%`).join(' / ')}）`
-        : `· 种子 ${match.seed}`;
-      const label = job.mode === 'team_escort' ? '观看 3D 回放 ↗' : '观看回放 ↗';
+        : job.mode === 'chain'
+          ? `· ${escapeHtml(match.map_name)} · 种子 ${match.seed} · ${match.winner === '平局' ? '平局' : '胜者 ' + escapeHtml(match.winner)}` +
+            match.faults.map(f => `<br>⚠ ${escapeHtml(job.totals[f.seat].name)} · ${escapeHtml(f.reason)}`).join('')
+          : `· 种子 ${match.seed}`;
+      const label = job.mode === 'team_escort' || job.mode === 'chain' ? '观看 3D 回放 ↗' : '观看回放 ↗';
       return `<div class="match"><div><b>第 ${match.number} 局</b> <span>${detail}</span></div>
         <a href="${escapeHtml(match.replay)}" target="_blank" rel="noopener">${label}</a></div>`;
     }).join('')}</div>
@@ -394,6 +432,7 @@ $('form').addEventListener('submit', async event => {
       game: game.id,
       bot: own ? $('bot').value : null,
       character: own ? $('character').value || null : null,
+      map: game.mode === 'chain' ? $('chain-map').value : undefined,
       opponents,
       games: Number($('games').value),
       seed: Number($('seed').value),

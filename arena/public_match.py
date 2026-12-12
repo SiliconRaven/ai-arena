@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 from dataclasses import dataclass
 from functools import cached_property
 import json
 from pathlib import Path
 import uuid
 
-from arena import GAMES_DIR, ROOT, escort_match, native_match, replay
+from arena import GAMES_DIR, ROOT, chain_match, escort_match, native_match, replay
 
 CHARACTER_NAMES = {
     'astra': 'GPT Astra', 'claude': 'Claude', 'deepseek': 'DeepSeek', 'doubao': '豆包',
@@ -39,7 +40,7 @@ class Game:
 
     @cached_property
     def characters(self):
-        if self.mode == 'team_escort':
+        if self.mode in ('team_escort', 'chain'):
             return {}
         return {key: CHARACTER_NAMES.get(key, key) for key in replay.character_ids(self.root / 'assets')}
 
@@ -47,12 +48,19 @@ class Game:
         return json.loads((self.root / 'entrants/roster.json').read_text(encoding='utf-8'))
 
     def practice(self):
+        if self.mode == 'chain':
+            return list(chain_match.PRACTICE)
         if self.mode == 'team_escort':
             return list(escort_match.BUILTIN_STYLES)
         return json.loads((self.practice_root / 'roster.json').read_text(encoding='utf-8'))
 
     def roster(self):
         return self.competitors() + self.practice()
+
+    def player_limits(self):
+        if self.mode == 'chain':
+            return self.rules['match']['min_teams'], self.rules['match']['max_teams']
+        return self.rules['min_players'], self.rules['max_players']
 
     def options(self):
         competitors, practice = self.competitors(), self.practice()
@@ -75,17 +83,21 @@ class Game:
                 'maps': escort_match.load_maps(self.root),
                 'default_teams': default_teams, 'default_team_names': default_names,
             }
+        minimum, maximum = self.player_limits()
         return {'id': self.id, 'title': self.title, 'mode': self.mode, 'default_bot': default_bot,
                 'include_bot': self.include_bot or not competitors, 'roster': competitors + practice,
                 'characters': self.characters,
+                'maps': chain_match.map_options(self.root) if self.mode == 'chain' else [],
+                'kill_points': self.rules['scoring']['kill_weight_c']*100 if self.mode == 'chain' else None,
                 'practice_ids': [row['id'] for row in practice],
-                'min': self.rules['min_players'], 'max': self.rules['max_players']}
+                'min': minimum, 'max': maximum}
 
 
 KNOCKBACK = Game('knockback', '擂台乱斗', include_bot=True)
 SMASH = Game('smash', 'AI Smash · 平台混战', include_bot=False, limit_workers=True)
 ESCORT = Game('escort', 'AI Escort · 4v4v4 滑步弓', include_bot=False, mode='team_escort')
-GAMES = {game.id: game for game in (KNOCKBACK, SMASH, ESCORT) if (game.root / 'rules.json').is_file()}
+CHAIN = Game('chain', 'AI 链球大战 · 锁链大乱斗', include_bot=False, mode='chain')
+GAMES = {game.id: game for game in (KNOCKBACK, SMASH, ESCORT, CHAIN) if (game.root / 'rules.json').is_file()}
 DEFAULT_GAME = next(iter(GAMES.values()))
 RULES = DEFAULT_GAME.rules
 
@@ -107,19 +119,19 @@ def select(bot, ids, *, game=DEFAULT_GAME):
         bots.append(('你', folder))
     if len(ids) != len(set(ids)):
         raise ValueError('不能重复选择同一个对手')
-    minimum, maximum = (game.rules[key] - len(bots) for key in ('min_players', 'max_players'))
+    minimum, maximum = (n - len(bots) for n in game.player_limits())
     if not minimum <= len(ids) <= maximum:
         count = str(minimum) if minimum == maximum else f'{minimum}–{maximum}'
         raise ValueError(f'请选择 {count} 位内置选手')
     entries = {entry['id']: (entry['name'], game.root / 'entrants' / entry['id'])
                for entry in game.competitors()}
-    entries.update({entry['id']: (entry['name'], game.practice_root / entry['id'])
+    entries.update({entry['id']: (entry['name'], entry['id'] if game.mode == 'chain' else game.practice_root / entry['id'])
                     for entry in game.practice()})
     if any(key not in entries for key in ids):
         raise ValueError('对手不在名单中，请刷新页面')
     for key in ids:
         name, path = entries[key]
-        if not (path / 'bot.cpp').is_file():
+        if not isinstance(path, str) and not (path / 'bot.cpp').is_file():
             raise ValueError(f"找不到 {name} 的 bot.cpp")
         bots.append((name, path))
     if len({name for name, _ in bots}) != len(bots):
@@ -127,11 +139,13 @@ def select(bot, ids, *, game=DEFAULT_GAME):
     return bots
 
 
-def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *, game=DEFAULT_GAME, character=None):
+def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *, game=DEFAULT_GAME, character=None, map_id='all'):
     if type(games) is not int or not 1 <= games <= 100000:
         raise ValueError('场数必须是 1–100000 的整数')
     if type(seed) is not int or seed < 0 or seed + games - 1 > 2**31 - 1:
         raise ValueError('种子及最后一局种子须在 0–2147483647 之间')
+    if game.mode == 'chain':
+        return asyncio.run(chain_match.play(bots, games, seed, progress, on_match, game, map_id))
     output = ROOT / 'output' / uuid.uuid4().hex
     output.mkdir(parents=True)
     totals = [{'name': name, 'score': 0, 'wins': 0, 'kills': 0} for name, _ in bots]
@@ -181,12 +195,12 @@ def main():
     parser = argparse.ArgumentParser(description='运行本地 C++ 对战')
     parser.add_argument('--game', choices=GAMES, default=DEFAULT_GAME.id, help='游戏 ID')
     parser.add_argument('--bot', help='你的 C++ 程序文件夹。省略则只使用内置选手（Escort 中供 self 席位使用）')
-    parser.add_argument('--opponents', nargs='+', help='所选游戏的内置选手 ID（擂台乱斗 / AI Smash）')
+    parser.add_argument('--opponents', nargs='+', help='所选游戏的内置选手 ID（击退擂台 / 全明星大乱斗 / 链球大战）')
     parser.add_argument('--team0', help='AI Escort 队伍 1 席位（1 个或逗号分隔 4 个，如 self,tier2_mid,tier2_mid,tier2_mid）')
     parser.add_argument('--team1', help='AI Escort 队伍 2 席位（1 个或逗号分隔 4 个，如 tier3_strong 或 neon,carbon,kimi,deepseek）')
     parser.add_argument('--team2', help='AI Escort 队伍 3 席位（1 个或逗号分隔 4 个，如 tier4_master）')
     parser.add_argument('--names', help='AI Escort 三支队伍名（逗号分隔，可选）')
-    parser.add_argument('--map', default='all', help='AI Escort 地图 ID（vortex/orbit/clover/bastion/hive/prism 或 all）')
+    parser.add_argument('--map', default='all', help='推车护送或链球大战的地图 ID，all 轮换全部地图')
     parser.add_argument('--games', type=int, default=2)
     parser.add_argument('--seed', type=int, default=1)
     args = parser.parse_args()
@@ -213,7 +227,7 @@ def main():
             bots = select(args.bot, args.opponents, game=game)
             result = play(bots, args.games, args.seed,
                           lambda state: print(f"\r已完成 {state['completed']}/{state['games']}", end='', flush=True),
-                          game=game)
+                          game=game, map_id=args.map)
         print('\n' + json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, OSError, native_match.CompileError, RuntimeError) as exc:
         parser.exit(1, f'\n出错：{exc}\n')
