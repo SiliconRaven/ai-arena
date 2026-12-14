@@ -1,0 +1,16 @@
+[
+  {
+    "id": "baseline",
+    "name": "组织方基准 · Strong",
+    "version": "Strong",
+    "entry": "unit.py",
+    "files": [
+      "squad.json",
+      "unit.py"
+    ],
+    "sha256": {
+      "squad.json": "8ac88f42cdc4fd5e0d4a551c69cc3dd8b365346d7b57b7a00f82a036b08afb19",
+      "unit.py": "6396c5656888b4fef64e08bf44eab1174e678e6bfc8051be1070664efce858df"
+    }
+  }
+]

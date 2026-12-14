@@ -5,6 +5,7 @@
 <title>AI Arena · 本地对战</title>
 <link rel="icon" href="data:,">
 <style>
+[hidden] { display:none !important; }
 :root {
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   color: #23324c; background: #f5f2e9; font-size: 16px;
@@ -95,8 +96,17 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 <section class="panel"><div class="head"><h2>设置对战</h2><span class="badge">本地运行</span></div>
 <form id="form">
 <label class="legend" for="game">游戏</label><select id="game" disabled></select>
-<p class="hint help-links" id="help-links" hidden><a id="package" download>下载选手包</a> · <a id="prompt" target="_blank" rel="noopener">查看 AI 提示词</a></p>
+<div class="hint help-links" id="help-links" hidden>
+  <a id="workspace" download>下载测评工作区与提示词</a> · <a id="package" download>本地练习版</a>
+  <p>解压测评包，按 README.md 用编程 AI 打开 workspace，完成后在下方选择程序所在文件夹。只想先在本机试跑，可用<a id="prompt" target="_blank" rel="noopener">本地练习提示词</a>。</p>
+</div>
 <div id="ffa-fields">
+<div id="mech-fields" hidden>
+  <label class="legend" for="mech-map">地图</label><select id="mech-map"></select>
+  <p class="hint">每队两台机甲合计 140 金。选择往期原队，或分别指定四个席位。加入自己的程序时占据青方 1 号。</p>
+  <div id="mech-seats" class="escort-teams"></div>
+</div>
+<p class="hint" id="dungeon-rules" hidden>首期 v0.11 · 2–10 支小队。每队用 400 金配备近战、远程和侦测机器人。总分由生存名次分和击杀分相加，击杀数按获判的击毁事件统计。仅运行可信的 Python 程序。</p>
 <div id="chain-fields" hidden>
   <label class="legend" for="chain-map">地图</label>
   <select id="chain-map"></select>
@@ -104,7 +114,7 @@ footer { font-size: 12px; color: #7a8996; margin-top: 22px; line-height: 1.6; }
 </div>
 <label class="bot-toggle"><input id="include-bot" type="checkbox" disabled> 加入自己的程序</label>
 <div id="bot-fields" hidden>
-  <label class="legend" for="bot">你的程序文件夹</label><input id="bot" type="text" required disabled><p class="hint">填写含 bot.cpp 的文件夹路径。</p>
+  <label class="legend" for="bot">你的程序文件夹</label><input id="bot" type="text" required disabled><p class="hint" id="bot-hint">填写含 bot.cpp 的文件夹路径。</p>
   <div id="character-fields"><label class="legend" for="character">你的小人</label>
   <div class="character-controls">
     <select id="character"></select>
@@ -145,6 +155,7 @@ function playerLimits() {
 }
 
 function updateCount() {
+  if (game.mode === 'team_mech') return;
   const count = document.querySelectorAll('#roster input:checked').length;
   const [min, max] = playerLimits();
   $('count').textContent = `已选 ${count} / ${min === max ? min : `${min}–${max}`} 位`;
@@ -154,6 +165,10 @@ function updateBot() {
   const included = $('include-bot').checked;
   $('bot-fields').hidden = !included;
   $('bot').disabled = !included;
+  if (game.mode === 'team_mech') {
+    $('mech-0').disabled = included;
+    $('mech-team-0').disabled = included;
+  }
   updateCount();
 }
 
@@ -253,17 +268,73 @@ function setupEscort() {
   applyEscortPreset(game.default_teams, game.default_team_names);
 }
 
+function setupMech() {
+  $('mech-map').replaceChildren(new Option('跟随种子轮换', 'all'),
+    ...game.maps.map(field => new Option(field.name, field.id)));
+  const teams = new Map();
+  for (const row of game.roster.filter(row => row.round)) {
+    const key = row.round + '/' + row.team;
+    if (!teams.has(key)) teams.set(key, []);
+    teams.get(key)[row.seat] = row;
+  }
+  const defaults = game.include_bot ? ['baseline','rush','orbit','anchor']
+    : ['astra-team2','deepseek-team2','hydrogen-team2','grok-team2'];
+  const container = $('mech-seats');
+  container.replaceChildren();
+  for (const side of [0,1]) {
+    const caption = side ? '橙方' : '青方';
+    const box = document.createElement('div');
+    box.className = 'team-box';
+    const presets = document.createElement('select');
+    presets.id = 'mech-team-' + side;
+    presets.setAttribute('aria-label',caption + '原队');
+    presets.add(new Option(caption + ' · 自选阵容',''));
+    for (const [key,pair] of teams) {
+      const round = {team1:'团体一轮',team2:'团体二轮',solo:'单人双机'}[pair[0].round];
+      presets.add(new Option(caption+' · '+round+' · '+[...new Set(pair.map(x => x.short))].join(' / '),key));
+    }
+    box.append(presets);
+    const row = document.createElement('div');
+    row.className = 'seat-grid';
+    const slots = [0,1].map(n => {
+      const i = side*2+n, label = document.createElement('label'), seat = document.createElement('select');
+      label.textContent = caption + (n+1) + ' 号';
+      seat.id = 'mech-' + i;
+      for (const pilot of game.roster) seat.add(new Option(pilot.name+(pilot.mechName?' · '+pilot.mechName:''),pilot.id));
+      seat.value = defaults[i];
+      seat.onchange = () => {presets.value = '';};
+      label.append(seat);
+      row.append(label);
+      return seat;
+    });
+    for (const [key,pair] of teams)
+      if (pair.every((p,i) => slots[i].value === p.id)) presets.value = key;
+    presets.onchange = () => teams.get(presets.value)?.forEach((p,i) => {slots[i].value=p.id;});
+    box.append(row);
+    container.append(box);
+  }
+}
+
 function chooseGame() {
   game = games.get($('game').value);
+  $('workspace').href = '/workspace.zip?game=' + encodeURIComponent(game.id);
+  $('workspace').download = game.id + '-workspace.zip';
   $('package').href = `/player-package.zip?game=${encodeURIComponent(game.id)}`;
   $('package').download = `${game.id}-player-package.zip`;
   $('prompt').href = `/prompt.txt?game=${encodeURIComponent(game.id)}`;
   $('help-links').hidden = false;
   const isEscort = game.mode === 'team_escort';
+  const isMech = game.mode === 'team_mech';
+  $('mech-fields').hidden = !isMech;
+  $('roster').hidden = $('roster-label').parentElement.hidden = isMech;
   const isChain = game.mode === 'chain';
   $('roster').classList.toggle('chain', isChain);
   $('chain-fields').hidden = !isChain;
-  $('character-fields').hidden = isChain;
+  const isDungeon = game.mode === 'dungeon';
+  $('character-fields').hidden = isChain || isDungeon || isMech;
+  $('dungeon-rules').hidden = !isDungeon;
+  $('bot-hint').textContent = isDungeon ? '填写包含 squad.json 和对应 .py 文件的队伍目录。'
+    : isMech ? '填写包含 bot.cpp、loadout.json 与头文件的机甲目录。' : '填写含 bot.cpp 的文件夹路径。';
   if (isChain) {
     $('chain-map').replaceChildren(new Option(`${game.maps.length} 张地图轮换`, 'all'),
       ...game.maps.map(field => new Option(field.name, field.id)));
@@ -277,6 +348,13 @@ function chooseGame() {
   }
   $('include-bot').checked = game.include_bot;
   $('bot').value = game.default_bot;
+  if (isMech) {
+    setupMech();
+    $('character').replaceChildren();
+    $('roster').replaceChildren();
+    updateBot();
+    return;
+  }
   $('character').replaceChildren(new Option('默认圆球', ''));
   for (const [key, label] of Object.entries(game.characters)) $('character').add(new Option(label, key));
   previewCharacter();
@@ -307,6 +385,8 @@ function setBusy(busy) {
   $('practice').disabled = busy;
   $('character').disabled = busy;
   $('chain-map').disabled = busy;
+  for (const el of $('mech-fields').querySelectorAll('select')) el.disabled = busy;
+  if (!busy && game.mode === 'team_mech') updateBot();
   for (const el of $('escort-fields').querySelectorAll('input, select, button')) el.disabled = busy;
 }
 
@@ -362,13 +442,15 @@ function render(job) {
   }
   if (job.matches?.length) {
     out += `<div class="matches">${job.matches.map(match => {
-      const detail = job.mode === 'team_escort'
+      const detail = job.mode === 'team_mech'
+        ? `· ${escapeHtml(match.map_name)} · 种子 ${match.seed} · ${escapeHtml(match.winner)}`
+        : job.mode === 'team_escort'
         ? `· ${escapeHtml(match.map_name || match.map || '')} · 种子 ${match.seed} · 胜：${escapeHtml(match.winner || '')}（${(match.progress || []).map(p => `${p}%`).join(' / ')}）`
         : job.mode === 'chain'
           ? `· ${escapeHtml(match.map_name)} · 种子 ${match.seed} · ${match.winner === '平局' ? '平局' : '胜者 ' + escapeHtml(match.winner)}` +
             match.faults.map(f => `<br>⚠ ${escapeHtml(job.totals[f.seat].name)} · ${escapeHtml(f.reason)}`).join('')
           : `· 种子 ${match.seed}`;
-      const label = job.mode === 'team_escort' || job.mode === 'chain' ? '观看 3D 回放 ↗' : '观看回放 ↗';
+      const label = ['team_escort','chain','team_mech'].includes(job.mode) ? '观看 3D 回放 ↗' : '观看回放 ↗';
       return `<div class="match"><div><b>第 ${match.number} 局</b> <span>${detail}</span></div>
         <a href="${escapeHtml(match.replay)}" target="_blank" rel="noopener">${label}</a></div>`;
     }).join('')}</div>
@@ -421,7 +503,10 @@ $('form').addEventListener('submit', async event => {
       seed: Number($('seed').value),
     };
   } else {
-    const opponents = [...document.querySelectorAll('#roster input:checked')].map(input => input.value);
+    const isMech = game.mode === 'team_mech';
+    const opponents = isMech
+      ? [0,1,2,3].slice(Number($('include-bot').checked)).map(i => $('mech-'+i).value)
+      : [...document.querySelectorAll('#roster input:checked')].map(input => input.value);
     const [min, max] = playerLimits();
     if (opponents.length < min || opponents.length > max) {
       alert(`请选择 ${min === max ? min : `${min}–${max}`} 位内置选手`);
@@ -432,13 +517,14 @@ $('form').addEventListener('submit', async event => {
       game: game.id,
       bot: own ? $('bot').value : null,
       character: own ? $('character').value || null : null,
-      map: game.mode === 'chain' ? $('chain-map').value : undefined,
+      map: game.mode === 'chain' ? $('chain-map').value : isMech ? $('mech-map').value : undefined,
       opponents,
       games: Number($('games').value),
       seed: Number($('seed').value),
     };
   }
   setBusy(true);
+  $('results').replaceChildren();
   $('state').textContent = '准备中';
   try {
     const response = await fetch('/api/jobs', {

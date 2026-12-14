@@ -1,0 +1,8 @@
+{
+  "chassis": "light",
+  "weapon": "shotgun",
+  "module": "hook",
+  "booster": "eco",
+  "generator": "regen",
+  "melee": "lance"
+}

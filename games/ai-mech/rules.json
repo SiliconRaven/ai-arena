@@ -1,0 +1,1057 @@
+{
+  "comment": "Provisional AI Mech rules. Coordinates start at the arena center. x grows right, y grows up. Speed is distance per tick.",
+  "version": "me-0.11",
+  "min_players": 4,
+  "max_players": 4,
+  "tick_rate": 30,
+  "decision_ticks": 3,
+  "max_turns": 900,
+  "precision": 4,
+  "team_budget": 140,
+  "default_loadout": {
+    "chassis": "light",
+    "weapon": "repeater",
+    "module": "none",
+    "booster": "eco",
+    "generator": "regen",
+    "melee": "pulseblade"
+  },
+  "stage": {
+    "width": 36,
+    "height": 24,
+    "spawns": [
+      [
+        -14,
+        -5
+      ],
+      [
+        -14,
+        5
+      ],
+      [
+        14,
+        -5
+      ],
+      [
+        14,
+        5
+      ]
+    ],
+    "spawn_jitter": {
+      "step": 0.25,
+      "x_steps": 6,
+      "y_steps": 5
+    },
+    "maps": [
+      {
+        "name": "cross",
+        "cover": [
+          {
+            "x": 0,
+            "y": -7,
+            "width": 4,
+            "height": 3
+          },
+          {
+            "x": 0,
+            "y": 7,
+            "width": 4,
+            "height": 3
+          },
+          {
+            "x": -4,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -10
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 10
+          }
+        ]
+      },
+      {
+        "name": "pillars",
+        "cover": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 4
+          },
+          {
+            "x": -6,
+            "y": -5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 6,
+            "y": -5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -6,
+            "y": 5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "width": 2,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": -8
+          },
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "shield",
+            "x": -9,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 9,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "name": "corridor",
+        "cover": [
+          {
+            "x": 0,
+            "y": -4,
+            "width": 6,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 2
+          },
+          {
+            "x": -9,
+            "y": 0,
+            "width": 2,
+            "height": 6
+          },
+          {
+            "x": 9,
+            "y": 0,
+            "width": 2,
+            "height": 6
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -9
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "name": "diamond",
+        "cover": [
+          {
+            "x": 0,
+            "y": -5,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": -7,
+            "y": 0,
+            "width": 2,
+            "height": 4
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "width": 2,
+            "height": 4
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -9
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "name": "gates",
+        "cover": [
+          {
+            "x": -5,
+            "y": -7,
+            "width": 2,
+            "height": 8
+          },
+          {
+            "x": -5,
+            "y": 7,
+            "width": 2,
+            "height": 8
+          },
+          {
+            "x": 5,
+            "y": -7,
+            "width": 2,
+            "height": 8
+          },
+          {
+            "x": 5,
+            "y": 7,
+            "width": 2,
+            "height": 8
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": -7
+          },
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "name": "islands",
+        "cover": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -3,
+            "y": -6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -3,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 3,
+            "y": -6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 3,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -8,
+            "y": -2,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -8,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 8,
+            "y": -2,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": -9
+          },
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 9
+          },
+          {
+            "kind": "shield",
+            "x": -11,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 11,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "name": "corners",
+        "cover": [
+          {
+            "x": -7,
+            "y": -8,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": -7,
+            "y": 8,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": 7,
+            "y": -8,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": 7,
+            "y": 8,
+            "width": 4,
+            "height": 2
+          },
+          {
+            "x": -10,
+            "y": -6.5,
+            "width": 2,
+            "height": 5
+          },
+          {
+            "x": -10,
+            "y": 6.5,
+            "width": 2,
+            "height": 5
+          },
+          {
+            "x": 10,
+            "y": -6.5,
+            "width": 2,
+            "height": 5
+          },
+          {
+            "x": 10,
+            "y": 6.5,
+            "width": 2,
+            "height": 5
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -7
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "name": "ring",
+        "cover": [
+          {
+            "x": -6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": -6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -4.5,
+            "y": -4.5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -4.5,
+            "y": 4.5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 4.5,
+            "y": -4.5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 4.5,
+            "y": 4.5,
+            "width": 2,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -10
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 10
+          }
+        ]
+      },
+      {
+        "name": "lanes",
+        "cover": [
+          {
+            "x": -7,
+            "y": -4,
+            "width": 8,
+            "height": 1.5
+          },
+          {
+            "x": -7,
+            "y": 4,
+            "width": 8,
+            "height": 1.5
+          },
+          {
+            "x": 7,
+            "y": -4,
+            "width": 8,
+            "height": 1.5
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "width": 8,
+            "height": 1.5
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -8
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "name": "bunker",
+        "cover": [
+          {
+            "x": -2.5,
+            "y": -2,
+            "width": 1.5,
+            "height": 1.5
+          },
+          {
+            "x": -2.5,
+            "y": 2,
+            "width": 1.5,
+            "height": 1.5
+          },
+          {
+            "x": 2.5,
+            "y": -2,
+            "width": 1.5,
+            "height": 1.5
+          },
+          {
+            "x": 2.5,
+            "y": 2,
+            "width": 1.5,
+            "height": 1.5
+          },
+          {
+            "x": 0,
+            "y": -8,
+            "width": 6,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": -8,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 8,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "name": "open",
+        "cover": [
+          {
+            "x": -6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": -6
+          },
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 6
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "name": "grid",
+        "cover": [
+          {
+            "x": -4,
+            "y": -5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -4,
+            "y": 5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 4,
+            "y": -5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -9,
+            "y": -9,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -9,
+            "y": 9,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 9,
+            "y": -9,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 9,
+            "y": 9,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": -9,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 9,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": -9,
+            "width": 2,
+            "height": 2
+          },
+          {
+            "x": 0,
+            "y": 9,
+            "width": 2,
+            "height": 2
+          }
+        ],
+        "pickups": [
+          {
+            "kind": "repair",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": -5.5
+          },
+          {
+            "kind": "shield",
+            "x": 0,
+            "y": 5.5
+          }
+        ]
+      }
+    ]
+  },
+  "pickups": {
+    "radius": 0.5,
+    "first_tick": 150,
+    "respawn_ticks": 450,
+    "heal": 90,
+    "barrier": 70
+  },
+  "zone": {
+    "start_tick": 750,
+    "end_tick": 1800,
+    "width": 8,
+    "height": 6,
+    "damage_per_tick": 2.0
+  },
+  "parts": {
+    "chassis": {
+      "light": {
+        "cost": 13,
+        "hp": 400,
+        "speed": 0.23,
+        "radius": 0.62,
+        "mass": 12,
+        "load_limit": 42,
+        "stability": 45,
+        "charge_move": 0.5,
+        "draw": 2
+      },
+      "heavy": {
+        "cost": 25,
+        "hp": 520,
+        "speed": 0.16,
+        "radius": 0.84,
+        "mass": 23,
+        "load_limit": 70,
+        "stability": 62,
+        "charge_move": 0.75,
+        "draw": 4
+      }
+    },
+    "weapon": {
+      "repeater": {
+        "cost": 13,
+        "damage": 12,
+        "speed": 1.3,
+        "radius": 0.13,
+        "ttl": 20,
+        "windup": 0,
+        "cooldown": 16,
+        "mass": 6,
+        "impact": 10,
+        "draw": 2,
+        "energy": 0
+      },
+      "cannon": {
+        "cost": 21,
+        "damage": 55,
+        "speed": 3.0,
+        "radius": 0.24,
+        "ttl": 30,
+        "windup": 4,
+        "cooldown": 39,
+        "mass": 15,
+        "impact": 32,
+        "draw": 5,
+        "energy": 14
+      },
+      "shotgun": {
+        "cost": 15,
+        "mass": 8,
+        "damage": 4,
+        "impact": 6,
+        "speed": 1.05,
+        "radius": 0.09,
+        "ttl": 6,
+        "windup": 0,
+        "cooldown": 27,
+        "spread": [
+          -0.22,
+          -0.11,
+          0,
+          0.11,
+          0.22
+        ],
+        "draw": 2,
+        "energy": 0
+      },
+      "grenade": {
+        "cost": 18,
+        "mass": 10,
+        "draw": 3,
+        "energy": 10,
+        "range": 18,
+        "radius": 2.7,
+        "damage": 30,
+        "edge_damage": 12,
+        "impact": 20,
+        "edge_impact": 6,
+        "flight_ticks": 12,
+        "cooldown": 48,
+        "windup": 0,
+        "retired": true
+      },
+      "laser": {
+        "cost": 17,
+        "mass": 8,
+        "draw": 4,
+        "energy": 10,
+        "damage": 16,
+        "impact": 4,
+        "windup": 3,
+        "cooldown": 15,
+        "range": 24,
+        "width": 0.2
+      }
+    },
+    "module": {
+      "hook": {
+        "cost": 7,
+        "speed": 0.75,
+        "radius": 0.17,
+        "ttl": 19,
+        "cooldown": 105,
+        "pull_speed": 0.42,
+        "pull_ticks": 12,
+        "mass": 6,
+        "draw": 2,
+        "energy": 15
+      },
+      "shield": {
+        "cost": 12,
+        "range": 1.55,
+        "arc_cos": 0.45,
+        "duration": 30,
+        "cooldown": 90,
+        "mass": 7,
+        "draw": 3,
+        "energy": 19
+      },
+      "none": {
+        "cost": 0,
+        "mass": 0,
+        "draw": 0
+      },
+      "missile": {
+        "cost": 13,
+        "mass": 8,
+        "draw": 3,
+        "energy": 13,
+        "damage": 20,
+        "impact": 18,
+        "speed": 0.6,
+        "radius": 0.19,
+        "ttl": 40,
+        "cooldown": 66,
+        "steer": 0.12,
+        "lock_range": 17
+      },
+      "slowfield": {
+        "cost": 11,
+        "mass": 6,
+        "draw": 2,
+        "energy": 18,
+        "range": 14,
+        "flight_ticks": 12,
+        "radius": 2.6,
+        "duration": 75,
+        "speed_multiplier": 0.55,
+        "damage_per_tick": 0.6,
+        "linger_ticks": 30,
+        "cooldown": 110
+      }
+    },
+    "booster": {
+      "eco": {
+        "cost": 5,
+        "mass": 4,
+        "draw": 1,
+        "energy": 19,
+        "speed": 0.56,
+        "duration": 6,
+        "cooldown": 36
+      },
+      "burst": {
+        "cost": 8,
+        "mass": 5,
+        "draw": 3,
+        "energy": 26,
+        "speed": 0.78,
+        "duration": 6,
+        "cooldown": 45
+      }
+    },
+    "generator": {
+      "regen": {
+        "cost": 9,
+        "mass": 5,
+        "draw": 0,
+        "output": 14,
+        "capacity": 64,
+        "recharge": 1.15,
+        "delay": 9
+      },
+      "battery": {
+        "cost": 12,
+        "mass": 6,
+        "draw": 0,
+        "output": 17,
+        "capacity": 104,
+        "recharge": 1.15,
+        "delay": 9
+      }
+    },
+    "melee": {
+      "knife": {
+        "cost": 5,
+        "mass": 2,
+        "draw": 0,
+        "energy": 8,
+        "range": 1.95,
+        "arc_cos": 0.7071,
+        "damage": 21,
+        "impact": 26,
+        "windup": 3,
+        "cooldown": 21,
+        "pierce_shield": false,
+        "retired": true
+      },
+      "pulseblade": {
+        "cost": 11,
+        "mass": 6,
+        "draw": 2,
+        "energy": 15,
+        "range": 2.6,
+        "arc_cos": 0.7071,
+        "damage": 32,
+        "impact": 48,
+        "windup": 6,
+        "cooldown": 36,
+        "pierce_shield": true
+      },
+      "pilebunker": {
+        "cost": 9,
+        "mass": 5,
+        "draw": 1,
+        "energy": 12,
+        "range": 2.0,
+        "arc_cos": 0.8,
+        "damage": 45,
+        "impact": 40,
+        "windup": 6,
+        "cooldown": 45,
+        "pierce_shield": false,
+        "stagger_multiplier": 2.0
+      },
+      "lance": {
+        "cost": 10,
+        "mass": 5,
+        "draw": 1,
+        "energy": 14,
+        "range": 2.4,
+        "arc_cos": 0.9063,
+        "damage": 34,
+        "impact": 30,
+        "windup": 6,
+        "cooldown": 36,
+        "pierce_shield": false,
+        "lunge_speed": 0.7
+      },
+      "baton": {
+        "cost": 9,
+        "mass": 3,
+        "draw": 1,
+        "energy": 5,
+        "range": 1.9,
+        "arc_cos": 0.7071,
+        "damage": 12,
+        "impact": 12,
+        "windup": 4,
+        "cooldown": 15,
+        "pierce_shield": false,
+        "drain": 30,
+        "drain_ticks": 20
+      }
+    }
+  },
+  "time_limits": {
+    "first": 2.0,
+    "other": 0.075
+  },
+  "program_time_share": 0.8,
+  "max_strikes": 3,
+  "score": {
+    "rank_points": 1,
+    "kill_points": 10
+  },
+  "sandbox": {
+    "memory": "512m",
+    "cpus": 1,
+    "pids": 64,
+    "tmp": "16m",
+    "start_timeout": 60
+  },
+  "impact": {
+    "weight_slowdown": 0.18,
+    "decay": 0.9,
+    "decay_delay": 14,
+    "stagger_ticks": 15,
+    "damage_multiplier": 1.25,
+    "immunity_ticks": 30
+  },
+  "power": {
+    "spare_recharge": 0.08
+  },
+  "allow_experimental_parts": false,
+  "allow_retired_parts": false
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机甲大战 · 三维回放</title>
+<link rel="stylesheet" href="./native-panels.css">
+<style>
+:root{color-scheme:dark;--bg:#0b141f;--panel:#111f2e;--border:#2a4052;--text:#f1f7fa;--dim:#a6bacb;--cyan:#71ead9;--orange:#ffc579;--team0:#4fdcef;--team1:#ffa04a;--energy:#b3a5ff;--stagger:#d2a7ff;--charge:#fff3a6;--shield:#dcfcff;--hook:#ffe28c;--slow:#7dffc4;--danger:#ff8792;font:500 15px/1.5 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--text);background:var(--bg)}
+main{width:min(1740px,100% - 5vw);margin:auto}
+header,.toolbar,.scrub,footer{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;padding:18px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
+h2{font-size:15px;margin-bottom:8px}
+#meta{color:var(--dim);font-size:13px;margin-top:6px}
+button,input,select{font:inherit}
+button,select,.file-label{min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 10px}
+button,.file-label,select{cursor:pointer}
+button:hover,.file-label:hover{border-color:var(--cyan)}
+button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+a{color:var(--cyan)}
+.file-label{display:inline-flex;align-items:center;white-space:nowrap;position:relative}
+.file-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file-label:focus-within{outline:2px solid var(--cyan);outline-offset:3px}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,338px);gap:14px;align-items:start}
+.board,.sidebar>section{min-width:0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.board{overflow:hidden}
+.stage{position:relative;background:#070e17}
+canvas{display:block;width:100%;height:clamp(340px,74svh,960px);touch-action:none}
+#overlay{position:absolute;inset:0;pointer-events:none}
+.stage:fullscreen canvas{height:100%}
+#notice{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--orange);pointer-events:none}
+.controls{display:grid;gap:7px;padding:9px}
+.toolbar{flex-wrap:wrap}
+.toolbar button,.toolbar select{font-size:13px;min-width:44px}
+.toolbar #play{min-width:65px;background:#1d4050;border-color:#416f78}
+.views{display:flex;gap:4px;margin-left:auto}
+#seek{flex:1;min-width:0;min-height:40px;accent-color:var(--cyan)}
+#time{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:750}
+.sidebar{display:grid;gap:10px}
+.sidebar>section{padding:10px}
+#roster,.team,#markers{display:grid;gap:5px}
+#roster .team + .team{margin-top:5px}
+#markers button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;font-size:13px}
+#markers time{color:var(--cyan)}
+#feed{width:auto}
+#feed li{align-items:center}
+#feed button{min-height:36px;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:0}
+#result{color:var(--orange);font-weight:800}
+#result small{display:block;margin-top:4px;color:var(--dim);font-weight:500}
+footer{justify-content:space-between;flex-wrap:wrap;padding:12px 0;color:var(--dim);font-size:13px}
+@media(max-width:860px){
+ main{width:calc(100% - 20px)}
+ header{padding:12px 0}
+ .arena{grid-template-columns:minmax(0,1fr);gap:9px}
+ canvas{height:clamp(280px,83vw,495px)}
+ .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar>section:first-child{grid-column:1/-1}
+ #roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roster .team + .team{margin-top:0}
+}
+@media(max-width:490px){
+ .toolbar{gap:4px}
+ .toolbar button,.toolbar select{padding-inline:7px}
+ .views{margin-left:0}
+ .sidebar{grid-template-columns:minmax(0,1fr)}
+ .mech .mech-name{display:none}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>机甲大战回放</h1><p id="meta">第一期 · 2 对 2</p></div>
+  <label class="file-label">打开回放 JSON<input id="file" type="file" accept=".json,application/json" aria-label="打开回放 JSON"></label>
+</header>
+<div class="arena">
+  <section class="board" aria-label="机甲战场与播放控制">
+    <div class="stage" id="stage">
+      <canvas id="canvas" aria-label="原版三维机甲战场" tabindex="0"></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <p id="notice" role="status">正在加载机甲模型…</p>
+    </div>
+    <div class="controls">
+      <div class="scrub">
+        <input id="seek" type="range" min="0" max="0" value="0" aria-label="回放帧进度" disabled>
+        <output id="time">00:00.0 / 00:00.0</output>
+      </div>
+      <div class="toolbar">
+        <button id="first" title="开局 · Home" disabled>开局</button>
+        <button id="prev" title="上一帧 · 左方向键" aria-label="上一帧" disabled>◀</button>
+        <button id="play" title="播放或暂停 · 空格" disabled>播放</button>
+        <button id="next" title="下一帧 · 右方向键" aria-label="下一帧" disabled>▶</button>
+        <button id="last" title="结算 · End" disabled>结算</button>
+        <select id="speed" aria-label="播放速度" disabled>
+          <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+        </select>
+        <div class="views">
+          <button data-view="oblique" disabled>斜视</button><button data-view="top" disabled>俯视</button>
+          <button id="full" disabled>全屏</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside class="sidebar" id="sidebar" hidden>
+    <section><h2>场上机甲</h2><div id="roster"></div><p id="result" hidden></p></section>
+    <section><h2>关键时刻</h2><div id="markers"></div></section>
+    <section id="feed"><h2>近期战报</h2><ol id="events"></ol></section>
+  </aside>
+</div>
+<footer><span>拖动战场旋转，滚轮或双指缩放。方向键逐帧，空格播放或暂停。</span><a href="./assets/CREDITS.txt">模型与许可</a></footer>
+</main>
+<script type="module" src="./replay.js"></script>
+</body>
+</html>

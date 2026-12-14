@@ -1,0 +1,8 @@
+{
+  "chassis": "light",
+  "weapon": "repeater",
+  "melee": "pulseblade",
+  "module": "shield",
+  "booster": "eco",
+  "generator": "regen"
+}

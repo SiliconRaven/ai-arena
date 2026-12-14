@@ -6,7 +6,7 @@ import threading
 from urllib.parse import parse_qs, urlsplit
 import uuid
 
-from arena import ROOT, chain_match, escort_match, package, public_match
+from arena import ROOT, chain_match, escort_match, mech_match, package, public_match
 
 STATIC_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -15,6 +15,8 @@ STATIC_TYPES = {
     '.json': 'application/json; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
+    '.glb': 'model/gltf-binary',
+    '.txt': 'text/plain; charset=utf-8',
 }
 
 jobs = {}
@@ -57,13 +59,18 @@ class Handler(BaseHTTPRequestHandler):
         if urlsplit(self.path).path == '/':
             return self.respond(200, (ROOT / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         url = urlsplit(self.path)
-        if url.path in ('/player-package.zip', '/prompt.txt'):
+        if url.path in ('/player-package.zip', '/workspace.zip', '/prompt.txt'):
             game_id = parse_qs(url.query).get('game', [public_match.DEFAULT_GAME.id])[0]
             game = public_match.GAMES.get(game_id)
             if game is None:
                 return self.respond(404, {'error': '找不到游戏'})
             if url.path == '/player-package.zip':
                 return self.respond(200, package.bundle(game), 'application/zip')
+            if url.path == '/workspace.zip':
+                source = game.root / 'workspace.zip'
+                if not source.is_file():
+                    return self.respond(404, {'error': '此版本未附测评工作区'})
+                return self.respond(200, source.read_bytes(), 'application/zip')
             return self.respond(200, (game.root / 'prompts/PROMPT.md').read_bytes(), 'text/plain; charset=utf-8')
         if self.path == '/api/games':
             return self.respond(200, [game.options() for game in public_match.GAMES.values()])
@@ -83,11 +90,14 @@ class Handler(BaseHTTPRequestHandler):
             if image.is_relative_to(directory) and image.suffix == '.png' and image.is_file():
                 return self.respond(200, image.read_bytes(), 'image/png')
             return self.respond(404, {'error': '找不到角色图片'})
-        if url.path.startswith(('/escort-replay/', '/chain-replay/')):
+        if url.path.startswith(('/escort-replay/', '/chain-replay/', '/mech-replay/')):
             prefix, _, asset = url.path[1:].partition('/')
             game = public_match.GAMES.get(prefix.removesuffix('-replay'))
             if game is not None:
                 directory = (game.root / 'replay').resolve()
+                if game.mode == 'team_mech' and asset.startswith('three/'):
+                    directory = (public_match.CHAIN.root / 'replay/three').resolve()
+                    asset = asset.removeprefix('three/')
                 target = (directory / asset).resolve()
                 ctype = STATIC_TYPES.get(target.suffix.lower())
                 if ctype and target.is_relative_to(directory) and target.is_file():
@@ -103,8 +113,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = job_page(job, page) if job else None
             return self.respond(200 if result else 404, result or {'error': '任务不存在'})
         if url.path.startswith('/output/'):
-            path = (ROOT / url.path.lstrip('/')).resolve()
-            if path.is_relative_to(ROOT / 'output') and path.suffix in ('.html', '.json') and path.is_file():
+            directory = (ROOT / 'output').resolve()
+            path = (directory / url.path.removeprefix('/output/')).resolve()
+            if path.is_relative_to(directory) and path.suffix in ('.html', '.json') and path.is_file():
                 ctype = 'text/html; charset=utf-8' if path.suffix == '.html' else 'application/json; charset=utf-8'
                 return self.respond(200, path.read_bytes(), ctype)
         self.respond(404, {'error': '找不到页面'})
@@ -142,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
                 map_id = data.get('map', 'all')
                 if game.mode == 'chain':
                     chain_match.schedule(game.root, map_id)
+                elif game.mode == 'team_mech':
+                    mech_match.schedule(game.root, map_id, seed, games)
+                    mech_match.loadouts(bots, game.rules)
         except (AttributeError, KeyError, TypeError, ValueError, OSError) as exc:
             return self.respond(400, {'error': str(exc)})
         if not match_lock.acquire(blocking=False):

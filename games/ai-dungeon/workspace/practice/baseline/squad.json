@@ -1,0 +1,11 @@
+{
+ "avatar": "unit.py",
+ "robots": [
+  {"kind": "melee", "program": "unit.py"},
+  {"kind": "melee", "program": "unit.py"},
+  {"kind": "melee", "program": "unit.py"},
+  {"kind": "ranged", "program": "unit.py"},
+  {"kind": "ranged", "program": "unit.py"},
+  {"kind": "scout", "program": "unit.py"}
+ ]
+}

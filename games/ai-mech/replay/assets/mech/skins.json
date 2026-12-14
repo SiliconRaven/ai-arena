@@ -1,0 +1,263 @@
+{
+  "skins": {
+    "astra": {
+      "name": "GPT-6 Astra",
+      "family": "gpt",
+      "match": [
+        "astra"
+      ],
+      "colors": {
+        "armor": "#f4f5fa",
+        "armor2": "#cdc8de",
+        "dark": "#3b3850",
+        "joint": "#9893ad",
+        "team": "#c3cbe8",
+        "glow": "#ffffff"
+      }
+    },
+    "sol": {
+      "name": "GPT-6.2 Sol",
+      "family": "gpt",
+      "match": [
+        "sol"
+      ],
+      "colors": {
+        "armor": "#f6ecd2",
+        "armor2": "#cdc8de",
+        "dark": "#3b3850",
+        "joint": "#9893ad",
+        "team": "#d8a640",
+        "glow": "#ffe08a"
+      }
+    },
+    "terra": {
+      "name": "GPT-6.1 Terra",
+      "family": "gpt",
+      "match": [
+        "terra"
+      ],
+      "colors": {
+        "armor": "#eef3e8",
+        "armor2": "#cdc8de",
+        "dark": "#3b3850",
+        "joint": "#9893ad",
+        "team": "#7fae6e",
+        "glow": "#c5f0b0"
+      }
+    },
+    "opus": {
+      "name": "Claude Opus 5.5",
+      "family": "claude",
+      "match": [
+        "opus"
+      ],
+      "colors": {
+        "armor": "#f1e7d6",
+        "armor2": "#2c2622",
+        "dark": "#2a211d",
+        "joint": "#6e5a4e",
+        "team": "#e8772e",
+        "glow": "#ffc58a"
+      }
+    },
+    "fable": {
+      "name": "Claude Fable 5.2",
+      "family": "claude",
+      "match": [
+        "fable"
+      ],
+      "colors": {
+        "armor": "#5b3a29",
+        "armor2": "#eadcc4",
+        "dark": "#2a211d",
+        "joint": "#6e5a4e",
+        "team": "#d9772f",
+        "glow": "#ffb46a"
+      }
+    },
+    "argon": {
+      "name": "Gemini 4 Argon",
+      "family": "gemini",
+      "match": [
+        "argon"
+      ],
+      "colors": {
+        "armor": "#9b87f5",
+        "armor2": "#5b8cff",
+        "dark": "#1f2147",
+        "joint": "#5b5ea8",
+        "team": "#7fe3ff",
+        "glow": "#d6c7ff"
+      }
+    },
+    "hydrogen": {
+      "name": "Gemini 4 Hydrogen",
+      "family": "gemini",
+      "match": [
+        "hydrogen"
+      ],
+      "colors": {
+        "armor": "#9b87f5",
+        "armor2": "#5b8cff",
+        "dark": "#1f2147",
+        "joint": "#5b5ea8",
+        "team": "#7fe3ff",
+        "glow": "#d6c7ff"
+      }
+    },
+    "carbon": {
+      "name": "Gemini 4 Carbon",
+      "family": "gemini",
+      "match": [
+        "carbon"
+      ],
+      "colors": {
+        "armor": "#202127",
+        "armor2": "#3d3f4a",
+        "dark": "#111216",
+        "joint": "#55576a",
+        "team": "#b39cff",
+        "glow": "#a8f4ff"
+      }
+    },
+    "kimi": {
+      "name": "Kimi K3.1 Pro",
+      "family": "kimi",
+      "match": [
+        "kimi",
+        "k3.1-pro",
+        "k3-1-pro"
+      ],
+      "colors": {
+        "armor": "#eef0f7",
+        "armor2": "#26306a",
+        "dark": "#171b36",
+        "joint": "#6a7199",
+        "team": "#9ec3ff",
+        "glow": "#dce8ff"
+      }
+    },
+    "deepseek": {
+      "name": "DeepSeek Flash",
+      "family": "deepseek",
+      "match": [
+        "deepseek",
+        "dsf"
+      ],
+      "colors": {
+        "armor": "#3d63f2",
+        "armor2": "#f4f6fb",
+        "dark": "#1b2350",
+        "joint": "#5d6aa8",
+        "team": "#e6b858",
+        "glow": "#b8ccff"
+      }
+    },
+    "glm": {
+      "name": "GLM-5.3",
+      "family": "glm",
+      "match": [
+        "glm"
+      ],
+      "colors": {
+        "armor": "#1f1f24",
+        "armor2": "#ececec",
+        "dark": "#0d0d10",
+        "joint": "#6b6b74",
+        "team": "#f7f7f7",
+        "glow": "#e9f1ff"
+      }
+    },
+    "qwen": {
+      "name": "Qwen 3.8 Max",
+      "family": "qwen",
+      "match": [
+        "qwen"
+      ],
+      "colors": {
+        "armor": "#4b3fb3",
+        "armor2": "#eef0fb",
+        "dark": "#211d52",
+        "joint": "#6f6cb3",
+        "team": "#7fd4ff",
+        "glow": "#d6d2ff"
+      }
+    },
+    "doubao": {
+      "name": "Doubao Seed Evolving",
+      "family": "doubao",
+      "match": [
+        "doubao"
+      ],
+      "colors": {
+        "armor": "#f3f3f1",
+        "armor2": "#1c1c1e",
+        "dark": "#2a2420",
+        "joint": "#7a6a5e",
+        "team": "#8b5a3c",
+        "glow": "#fff1dc"
+      }
+    },
+    "hy": {
+      "name": "Hunyuan HY4",
+      "family": "hunyuan",
+      "match": [
+        "hy4",
+        "hunyuan"
+      ],
+      "colors": {
+        "armor": "#f2f0ee",
+        "armor2": "#1b1b1f",
+        "dark": "#121214",
+        "joint": "#7f9bb5",
+        "team": "#d42a3a",
+        "glow": "#bfe3ff"
+      }
+    },
+    "grok": {
+      "name": "Grok 4.7",
+      "family": "grok",
+      "match": [
+        "grok"
+      ],
+      "colors": {
+        "armor": "#18181c",
+        "armor2": "#2c2a30",
+        "dark": "#0e0e11",
+        "joint": "#8c1d2e",
+        "team": "#d6a83c",
+        "glow": "#ffe6a0"
+      }
+    },
+    "mimo": {
+      "name": "MiMo 2.6 Pro",
+      "family": "mimo",
+      "match": [
+        "mimo"
+      ],
+      "colors": {
+        "armor": "#26262a",
+        "armor2": "#ece4d6",
+        "dark": "#151517",
+        "joint": "#5d6066",
+        "team": "#ff6a14",
+        "glow": "#ffb27a"
+      }
+    },
+    "minimax": {
+      "name": "MiniMax M3.1 Flash",
+      "family": "minimax",
+      "match": [
+        "minimax"
+      ],
+      "colors": {
+        "armor": "#f6ede4",
+        "armor2": "#c8a47a",
+        "dark": "#3a2c26",
+        "joint": "#8d7466",
+        "team": "#f23d6a",
+        "glow": "#ffd0da"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "baseline",
+    "name": "基准陪练",
+    "version": "基准陪练",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "module": "none",
+      "booster": "eco",
+      "generator": "regen",
+      "melee": "pulseblade"
+    }
+  },
+  {
+    "id": "rush",
+    "name": "突袭陪练",
+    "version": "基准陪练",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "shotgun",
+      "module": "hook",
+      "booster": "eco",
+      "generator": "regen",
+      "melee": "lance"
+    }
+  },
+  {
+    "id": "orbit",
+    "name": "环猎陪练",
+    "version": "基准陪练",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "module": "missile",
+      "booster": "eco",
+      "generator": "regen",
+      "melee": "baton"
+    }
+  },
+  {
+    "id": "anchor",
+    "name": "重卫陪练",
+    "version": "基准陪练",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "module": "hook",
+      "booster": "eco",
+      "generator": "regen",
+      "melee": "baton"
+    }
+  }
+]

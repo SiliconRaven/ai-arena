@@ -5,11 +5,12 @@ import argparse
 import asyncio
 from dataclasses import dataclass
 from functools import cached_property
+from importlib import import_module
 import json
 from pathlib import Path
 import uuid
 
-from arena import GAMES_DIR, ROOT, chain_match, escort_match, native_match, replay
+from arena import GAMES_DIR, ROOT, chain_match, escort_match, mech_match, native_match, replay
 
 CHARACTER_NAMES = {
     'astra': 'GPT Astra', 'claude': 'Claude', 'deepseek': 'DeepSeek', 'doubao': '豆包',
@@ -36,11 +37,19 @@ class Game:
 
     @cached_property
     def rules(self):
-        return json.loads((self.root / 'rules.json').read_text(encoding='utf-8'))
+        return json.loads(self.rule_path.read_text(encoding='utf-8'))
+
+    @property
+    def rule_path(self):
+        return self.root / ('game/rules.json' if self.mode == 'dungeon' else 'rules.json')
+
+    @property
+    def entry_file(self):
+        return 'squad.json' if self.mode == 'dungeon' else 'bot.cpp'
 
     @cached_property
     def characters(self):
-        if self.mode in ('team_escort', 'chain'):
+        if self.mode in ('team_escort', 'team_mech', 'chain', 'dungeon'):
             return {}
         return {key: CHARACTER_NAMES.get(key, key) for key in replay.character_ids(self.root / 'assets')}
 
@@ -84,10 +93,13 @@ class Game:
                 'default_teams': default_teams, 'default_team_names': default_names,
             }
         minimum, maximum = self.player_limits()
+        maps = chain_match.map_options(self.root) if self.mode == 'chain' else []
+        if self.mode == 'team_mech':
+            maps = mech_match.map_options(self.root)
         return {'id': self.id, 'title': self.title, 'mode': self.mode, 'default_bot': default_bot,
                 'include_bot': self.include_bot or not competitors, 'roster': competitors + practice,
                 'characters': self.characters,
-                'maps': chain_match.map_options(self.root) if self.mode == 'chain' else [],
+                'maps': maps,
                 'kill_points': self.rules['scoring']['kill_weight_c']*100 if self.mode == 'chain' else None,
                 'practice_ids': [row['id'] for row in practice],
                 'min': minimum, 'max': maximum}
@@ -97,7 +109,9 @@ KNOCKBACK = Game('knockback', '擂台乱斗', include_bot=True)
 SMASH = Game('smash', 'AI Smash · 平台混战', include_bot=False, limit_workers=True)
 ESCORT = Game('escort', 'AI Escort · 4v4v4 滑步弓', include_bot=False, mode='team_escort')
 CHAIN = Game('chain', 'AI 链球大战 · 锁链大乱斗', include_bot=False, mode='chain')
-GAMES = {game.id: game for game in (KNOCKBACK, SMASH, ESCORT, CHAIN) if (game.root / 'rules.json').is_file()}
+DUNGEON = Game('dungeon', '机器人小队 · 首期三兵种', include_bot=False, mode='dungeon')
+MECH = Game('mech', '机甲大战 · 双机联赛', include_bot=False, mode='team_mech')
+GAMES = {game.id: game for game in (KNOCKBACK, SMASH, ESCORT, CHAIN, DUNGEON, MECH) if game.rule_path.is_file()}
 DEFAULT_GAME = next(iter(GAMES.values()))
 RULES = DEFAULT_GAME.rules
 
@@ -114,8 +128,8 @@ def select(bot, ids, *, game=DEFAULT_GAME):
         folder = Path(bot).expanduser().resolve()
         if folder == ROOT / 'my-bot' and not folder.exists():
             folder = game.root / 'workspace/my-bot'
-        if not (folder / 'bot.cpp').is_file():
-            raise ValueError('你的程序文件夹中必须有 bot.cpp')
+        if not (folder / game.entry_file).is_file():
+            raise ValueError(f'你的程序文件夹中必须有 {game.entry_file}')
         bots.append(('你', folder))
     if len(ids) != len(set(ids)):
         raise ValueError('不能重复选择同一个对手')
@@ -131,8 +145,8 @@ def select(bot, ids, *, game=DEFAULT_GAME):
         raise ValueError('对手不在名单中，请刷新页面')
     for key in ids:
         name, path = entries[key]
-        if not isinstance(path, str) and not (path / 'bot.cpp').is_file():
-            raise ValueError(f"找不到 {name} 的 bot.cpp")
+        if not isinstance(path, str) and not (path / game.entry_file).is_file():
+            raise ValueError(f"找不到 {name} 的 {game.entry_file}")
         bots.append((name, path))
     if len({name for name, _ in bots}) != len(bots):
         raise ValueError('参赛名称必须互不相同')
@@ -146,6 +160,8 @@ def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *,
         raise ValueError('种子及最后一局种子须在 0–2147483647 之间')
     if game.mode == 'chain':
         return asyncio.run(chain_match.play(bots, games, seed, progress, on_match, game, map_id))
+    if game.mode == 'team_mech':
+        return mech_match.play(bots, games, seed, progress, on_match, game, map_id)
     output = ROOT / 'output' / uuid.uuid4().hex
     output.mkdir(parents=True)
     totals = [{'name': name, 'score': 0, 'wins': 0, 'kills': 0} for name, _ in bots]
@@ -156,22 +172,41 @@ def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *,
 
     progress(state('running', 0))
     cache = ROOT / 'output/cache' / game.id
-    prepared = native_match.prepare(bots, game.rules, cache,
-                                    native=game.root / 'native', limit_workers=game.limit_workers)
+    if game.mode == 'dungeon':
+        runner = import_module('games.ai-dungeon.runner')
+        template = (game.root / 'replay/index.html').read_text(encoding='utf-8')
+        if template.count('__REPLAY_DATA__') != 1:
+            raise ValueError('机器人小队回放模板不完整')
+    else:
+        prepared = native_match.prepare(bots, game.rules, cache,
+                                        native=game.root / 'native', limit_workers=game.limit_workers)
     for i in range(games):
-        result = native_match.run_prepared(prepared, seed + i, game.rules)
+        if game.mode == 'dungeon':
+            result = runner.run(bots, seed + i)
+            # The original scoring distinguishes credited eliminations and their point values.
+            kills = [0] * len(bots)
+            for frame in result['frames']:
+                for event in frame['events']:
+                    if event['type'] == 'kill' and event.get('player') in range(len(bots)):
+                        kills[event['player']] += 1
+        else:
+            result = native_match.run_prepared(prepared, seed + i, game.rules)
+            kills = result['result']['kills']
         if character is not None:
             result.setdefault('presentation', {})['characters'] = {bots[0][0]: character}
         values = result['result']
         for seat, total in enumerate(totals):
             total['score'] += values['score'][seat]
-            total['kills'] += values['kills'][seat]
+            total['kills'] += kills[seat]
             total['wins'] += values['rank'][seat] == 1
         filename = f'{i + 1:04}.html'
-        (output / filename).write_text(replay.render_html(result, root=game.root), encoding='utf-8')
-        (output / f'{i + 1:04}.json').write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+        payload = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
+        html = (template.replace('__REPLAY_DATA__', payload.replace('<', r'\u003c'))
+                if game.mode == 'dungeon' else replay.render_html(result, root=game.root))
+        (output / filename).write_text(html, encoding='utf-8')
+        (output / f'{i + 1:04}.json').write_text(payload, encoding='utf-8')
         match = {'number': i + 1, 'seed': seed + i, 'replay': f'/output/{output.name}/{filename}',
-                 'ranks': values['rank'], 'scores': values['score'], 'kills': values['kills']}
+                 'ranks': values['rank'], 'scores': values['score'], 'kills': kills}
         matches.append(match)
         on_match(match)
         progress(state('running', i + 1))
@@ -192,10 +227,10 @@ def _parse_escort_team(spec: str) -> list[str]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='运行本地 C++ 对战')
+    parser = argparse.ArgumentParser(description='运行本地对战')
     parser.add_argument('--game', choices=GAMES, default=DEFAULT_GAME.id, help='游戏 ID')
-    parser.add_argument('--bot', help='你的 C++ 程序文件夹。省略则只使用内置选手（Escort 中供 self 席位使用）')
-    parser.add_argument('--opponents', nargs='+', help='所选游戏的内置选手 ID（击退擂台 / 全明星大乱斗 / 链球大战）')
+    parser.add_argument('--bot', help='你的程序文件夹。机器人小队使用 Python，其他游戏使用 C++')
+    parser.add_argument('--opponents', nargs='+', help='所选游戏的内置选手 ID（推车护送请用 --team 参数）')
     parser.add_argument('--team0', help='AI Escort 队伍 1 席位（1 个或逗号分隔 4 个，如 self,tier2_mid,tier2_mid,tier2_mid）')
     parser.add_argument('--team1', help='AI Escort 队伍 2 席位（1 个或逗号分隔 4 个，如 tier3_strong 或 neon,carbon,kimi,deepseek）')
     parser.add_argument('--team2', help='AI Escort 队伍 3 席位（1 个或逗号分隔 4 个，如 tier4_master）')

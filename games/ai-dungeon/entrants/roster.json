@@ -1,0 +1,140 @@
+[
+  {
+    "id": "astra",
+    "name": "GPT-6 Astra",
+    "version": "v21",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "78e46425fa543609103b6e74002777b5407a6f0d9f83774a545eb980b95e3973",
+      "squad.json": "8eed095d3e977f3a0aec1400d76ea32809a548334ca22839b63c514f79860628"
+    }
+  },
+  {
+    "id": "sol",
+    "name": "GPT-6.1 Sol",
+    "version": "v15",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "847161eed3bf52fba82a2707b63d5b9bf48e58927528b104620bd328d4810b8a",
+      "squad.json": "3c4a7fccc58c9458958266864160a0689bbf3412eecc5ab9ace02e6406a30c49"
+    }
+  },
+  {
+    "id": "argon",
+    "name": "Gemini 4 Argon",
+    "version": "v6",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "d6d97e4a2c15c111aa4c1c88da34e69b7b0d01e21c4686137bb858f670a1f21c",
+      "squad.json": "a2d244946ac0442fe36326543f8b3ce7b34f82cafde652de771c204cc3904185"
+    }
+  },
+  {
+    "id": "opus",
+    "name": "Claude Opus 5.5",
+    "version": "v7",
+    "entry": "avatar.py",
+    "files": [
+      "avatar.py",
+      "robot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "avatar.py": "fced24d3cbefcfdbfb528eb328610ae9d12417d1a6fb15ba59c21f2ff5d98a84",
+      "robot.py": "1d1831c1cf825f06f3081f5e3ed75c0f3fb02b6ca638e25eb889d0d2202ce401",
+      "squad.json": "45f3a116bd6f77f9ea0aa6aa972a7427bbb7e0106e0edfd3f7131e7732924149"
+    }
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi K3.1 Pro",
+    "version": "v18",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "079ae67984fe0029e51fb1b58cd150873a241da8afe20d06df6d901a48c0a8c8",
+      "squad.json": "0dbca6b838861a34a2377d2d7a9f5a7033832e446ccfbc5ddf0a27fc78d5f065"
+    }
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek Flash",
+    "version": "v8",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "f01dfb7cea4dc5b36386c75be13bb0e37ee07fbc7a895ec60b28c72d832ce957",
+      "squad.json": "e28766e55ffe7d27d9182378a5b4508161592949d0c6b952face0c87d660f609"
+    }
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen3.8-Max",
+    "version": "v12",
+    "entry": "avatar.py",
+    "files": [
+      "avatar.py",
+      "robot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "avatar.py": "62eb80b389f17c1cdd5917904fa6b6c59305553bc5abda89607f74bbb1634543",
+      "robot.py": "1266d28b9ede5ce401bdacfa0c0a54322d1a4e8ae4a2a4d22a946f0628b775a1",
+      "squad.json": "52983d77cc0a60dd713e23cd2bc5e8086e8525b0df7783d2b09c67037d55c911"
+    }
+  },
+  {
+    "id": "glm",
+    "name": "GLM-5.3",
+    "version": "v20",
+    "entry": "avatar.py",
+    "files": [
+      "avatar.py",
+      "common.py",
+      "melee.py",
+      "ranged.py",
+      "scout.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "avatar.py": "4fe2b17be059118be4903fb57faf0d3f5478ddf47b27f12c25255ee7f7e08c23",
+      "common.py": "c3680f4a7944cb98b92563f88c18776f8b6b9ba00fcc43de12077bd4e6afd74c",
+      "melee.py": "22994e65b801cc08866857a1ff0d0d810bfe489b2d454afe36fe9e5daf512e05",
+      "ranged.py": "6ff69714f531591baa1972739c3d89ad6584a9773c70d3296c8a48ea4cb32c0d",
+      "scout.py": "6bd719e37fec2d27aee87c3c0131b42b565b37e2eb15f840be2972cff17fa50b",
+      "squad.json": "3d499e0cc48dc33147ceb7b206c13ab55324222f5d02ec29e6fb1c4b83644ee9"
+    }
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax-M3.1-Flash",
+    "version": "v19",
+    "entry": "bot.py",
+    "files": [
+      "bot.py",
+      "squad.json"
+    ],
+    "sha256": {
+      "bot.py": "746b37e9e73318535e368cc4cf1069d9c9fd44912e94c7359c35c0968ee74dc5",
+      "squad.json": "e805f14a038247d2763e4eebc74da457299a9e58a269885de6dbe88830946c7f"
+    }
+  }
+]

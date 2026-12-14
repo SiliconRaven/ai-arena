@@ -1,0 +1,1282 @@
+[
+  {
+    "skin": "qwen",
+    "mechName": "玄铁壁垒",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "qwen-team1",
+    "short": "Qwen",
+    "name": "Qwen · 团体一轮",
+    "version": "团体一轮",
+    "team": "terra-qwen",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "1e6ec3647c98b60af2486fe4bace13014b2592e56d2e5c63c30b433db4344c11"
+  },
+  {
+    "skin": "terra",
+    "mechName": "流光电星·极昼",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "terra-team1",
+    "short": "Terra",
+    "name": "Terra · 团体一轮",
+    "version": "团体一轮",
+    "team": "terra-qwen",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "9b02cf0e682649403b6a870da12af0db06b44f97ecd4cfeb3688a1ad0611ca01"
+  },
+  {
+    "skin": "sol",
+    "mechName": "双生·霆光巡游",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "burst",
+      "generator": "battery"
+    },
+    "id": "sol-team1",
+    "short": "Sol",
+    "name": "Sol · 团体一轮",
+    "version": "团体一轮",
+    "team": "sol-hy4",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "e57607c222109c2994084a2b92e651dc0dd9eb52e533641fc52f9dc3a5cd42ba"
+  },
+  {
+    "skin": "hy",
+    "mechName": "双生·折光断罪",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "hunyuan-team1",
+    "short": "混元",
+    "name": "混元 · 团体一轮",
+    "version": "团体一轮",
+    "team": "sol-hy4",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "3a0251b5714dad172974d4aab304433f8f96953d37dc051d8c65fd9735e0c0ca"
+  },
+  {
+    "skin": "astra",
+    "mechName": "玄武·断岳终式",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "cannon",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "astra-team1",
+    "short": "Astra",
+    "name": "Astra · 团体一轮",
+    "version": "团体一轮",
+    "team": "astra-deepseek",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "ee87040c1386fa36dc89be025d0c6f929c6e2fcb3a017a5156b5b209b24b75f9"
+  },
+  {
+    "skin": "deepseek",
+    "mechName": "流光·逐月",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "deepseek-team1",
+    "short": "DeepSeek",
+    "name": "DeepSeek · 团体一轮",
+    "version": "团体一轮",
+    "team": "astra-deepseek",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "6b9e6d19bde93695d237f7e947067938346c638225776abe014e3bb7eedd0f6d"
+  },
+  {
+    "skin": "fable",
+    "mechName": "雷霆铁壁·光棱",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "laser",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "fable-team1",
+    "short": "Fable",
+    "name": "Fable · 团体一轮",
+    "version": "团体一轮",
+    "team": "fable-doubao",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "1e585857a23147fb84542f2f021be0018c6e0e95a9d4f2ece982145f5ebdb6ad"
+  },
+  {
+    "skin": "doubao",
+    "mechName": "电弧收割者·凛",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "doubao-team1",
+    "short": "豆包",
+    "name": "豆包 · 团体一轮",
+    "version": "团体一轮",
+    "team": "fable-doubao",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "51905dc0fc22bce18ea23ca588cb35c8720b70a80b72272e7053d6a3b2c99146"
+  },
+  {
+    "skin": "opus",
+    "mechName": "光棱冰域审判者",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "opus-team1",
+    "short": "Opus",
+    "name": "Opus · 团体一轮",
+    "version": "团体一轮",
+    "team": "opus-glmflash",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "34be732d37e507c2263da03d8da51523b81f253ab6fe2197d10adf4fedca1c21"
+  },
+  {
+    "skin": "glm",
+    "mechName": "辉光轻刃",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "burst",
+      "generator": "regen"
+    },
+    "id": "glm-team1",
+    "short": "GLM",
+    "name": "GLM · 团体一轮",
+    "version": "团体一轮",
+    "team": "opus-glmflash",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "42e10b6bc0326f7ba69f6f7f03ba9bad648166ea2be5294bb8ed7a1a8dcca83a"
+  },
+  {
+    "skin": "carbon",
+    "mechName": "苍穹断罪·雷狱夜叉",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "baton",
+      "module": "hook",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "carbon-team1",
+    "short": "Carbon",
+    "name": "Carbon · 团体一轮",
+    "version": "团体一轮",
+    "team": "carbon-mimo",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "a8777342abd155b598a07aafd503e453729a1dfa986e6cbea4babcce03573242"
+  },
+  {
+    "skin": "mimo",
+    "mechName": "灰岩壁垒·天罚重锤",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "cannon",
+      "melee": "pilebunker",
+      "module": "hook",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "mimo-team1",
+    "short": "MiMo",
+    "name": "MiMo · 团体一轮",
+    "version": "团体一轮",
+    "team": "carbon-mimo",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "8ef6720a0b3df38008fdbd95c0950ce5ba9234cdbec3b11afc5a7a52fbe30cf9"
+  },
+  {
+    "skin": "hydrogen",
+    "mechName": "绝对防线·棱镜堡",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "cannon",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "hydrogen-team1",
+    "short": "Hydrogen",
+    "name": "Hydrogen · 团体一轮",
+    "version": "团体一轮",
+    "team": "hydrogen-grok",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "4c1e95e4c38fa87f237508857a9c0ef0ff0924a3892a97d005c02f2eb9571532"
+  },
+  {
+    "skin": "grok",
+    "mechName": "断脉·连刃",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "burst",
+      "generator": "regen"
+    },
+    "id": "grok-team1",
+    "short": "Grok",
+    "name": "Grok · 团体一轮",
+    "version": "团体一轮",
+    "team": "hydrogen-grok",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "f26e1e78b38445a209d116b0e7253ec595babb2d642e79de1123e74dc67e5f8b"
+  },
+  {
+    "skin": "kimi",
+    "mechName": "玄铁处刑台·定界",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "cannon",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "kimi-team1",
+    "short": "Kimi",
+    "name": "Kimi · 团体一轮",
+    "version": "团体一轮",
+    "team": "kimi-minimax",
+    "round": "team1",
+    "seat": 0,
+    "source_sha256": "0bafe46118af3828e07f7885a4f5a7c718fd826f389977bb5b53ce74070262ac"
+  },
+  {
+    "skin": "minimax",
+    "mechName": "炽刃",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "cannon",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "minimax-team1",
+    "short": "MiniMax",
+    "name": "MiniMax · 团体一轮",
+    "version": "团体一轮",
+    "team": "kimi-minimax",
+    "round": "team1",
+    "seat": 1,
+    "source_sha256": "69d8dd89afde325e9504e08d95956b7a9155c174a606129825d20919d33d652f"
+  },
+  {
+    "skin": "qwen",
+    "mechName": "光棱副机",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "qwen-team2",
+    "short": "Qwen",
+    "name": "Qwen · 团体二轮",
+    "version": "团体二轮",
+    "team": "terra-qwen",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "9c9dfe5b2980563150c0affe5e33c92d5123ce419a54993f34117f56b6c400af"
+  },
+  {
+    "skin": "terra",
+    "mechName": "流光电星·极昼",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "terra-team2",
+    "short": "Terra",
+    "name": "Terra · 团体二轮",
+    "version": "团体二轮",
+    "team": "terra-qwen",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "9b02cf0e682649403b6a870da12af0db06b44f97ecd4cfeb3688a1ad0611ca01"
+  },
+  {
+    "skin": "sol",
+    "mechName": "折光·蚀域协奏Ⅱ",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "sol-team2",
+    "short": "Sol",
+    "name": "Sol · 团体二轮",
+    "version": "团体二轮",
+    "team": "sol-hy4",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "63109d0d779a91a9b9c0f50c7c31f947b32ac8c9b7707076c6985ada0eaf46fe"
+  },
+  {
+    "skin": "hy",
+    "mechName": "玄铁·裂阵前锋",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hunyuan-team2",
+    "short": "混元",
+    "name": "混元 · 团体二轮",
+    "version": "团体二轮",
+    "team": "sol-hy4",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "5ca296b6e6ccd2b874ea03c50af2a2494efbe1f0efe452b564e8d9c9fa7cddad"
+  },
+  {
+    "skin": "astra",
+    "mechName": "玄武·并肩折光",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "astra-team2",
+    "short": "Astra",
+    "name": "Astra · 团体二轮",
+    "version": "团体二轮",
+    "team": "astra-deepseek",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "0fe430a4d42635366d8de9a48185e538e2c1283c99a343722ef94caa48cb8b57"
+  },
+  {
+    "skin": "deepseek",
+    "mechName": "镜像·双星",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "deepseek-team2",
+    "short": "DeepSeek",
+    "name": "DeepSeek · 团体二轮",
+    "version": "团体二轮",
+    "team": "astra-deepseek",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "5f3b081f366d1296fd556100efd34222bfc3e4e154201a78ac619685a4118b33"
+  },
+  {
+    "skin": "fable",
+    "mechName": "雷霆铁壁·破阵",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "fable-team2",
+    "short": "Fable",
+    "name": "Fable · 团体二轮",
+    "version": "团体二轮",
+    "team": "fable-doubao",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "1a17f119464578a6ee03ae6b8e5653141d7fca1943d4ed8ef8329ef8e179aabd"
+  },
+  {
+    "skin": "doubao",
+    "mechName": "电弧收割者·岚",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "burst",
+      "generator": "battery"
+    },
+    "id": "doubao-team2",
+    "short": "豆包",
+    "name": "豆包 · 团体二轮",
+    "version": "团体二轮",
+    "team": "fable-doubao",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "a706d64a251ddecf3da53e084fa528c4e3d4520a460c86eb5d2a09b315953493"
+  },
+  {
+    "skin": "opus",
+    "mechName": "光棱冰域审判者",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "opus-team2",
+    "short": "Opus",
+    "name": "Opus · 团体二轮",
+    "version": "团体二轮",
+    "team": "opus-glmflash",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "b074594e904f903b7c4848d280678472136c463ddf90a1f70ffe806d149e24cf"
+  },
+  {
+    "skin": "glm",
+    "mechName": "辉光轻刃",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "burst",
+      "generator": "regen"
+    },
+    "id": "glm-team2",
+    "short": "GLM",
+    "name": "GLM · 团体二轮",
+    "version": "团体二轮",
+    "team": "opus-glmflash",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "b65b6691fe2919d328f1b4a50fbc2803ee88e3a2288bf5eba9f195374fb1e61f"
+  },
+  {
+    "skin": "carbon",
+    "mechName": "苍穹断罪·破界无双",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "carbon-team2",
+    "short": "Carbon",
+    "name": "Carbon · 团体二轮",
+    "version": "团体二轮",
+    "team": "carbon-mimo",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "bf04885921c7644845fc3a7480320f2a0ce5f293e94e6eb6979eb28c17c01221"
+  },
+  {
+    "skin": "mimo",
+    "mechName": "单人赛·苍穹审判",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "mimo-team2",
+    "short": "MiMo",
+    "name": "MiMo · 团体二轮",
+    "version": "团体二轮",
+    "team": "carbon-mimo",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "4019bc96779ffb3340df742f324be1ca92c7cffff2c20613b094cc6d0c81d10a"
+  },
+  {
+    "skin": "hydrogen",
+    "mechName": "棱镜堡·重刃v9",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hydrogen-team2",
+    "short": "Hydrogen",
+    "name": "Hydrogen · 团体二轮",
+    "version": "团体二轮",
+    "team": "hydrogen-grok",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "4c1e95e4c38fa87f237508857a9c0ef0ff0924a3892a97d005c02f2eb9571532"
+  },
+  {
+    "skin": "grok",
+    "mechName": "滞光·风筝",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "grok-team2",
+    "short": "Grok",
+    "name": "Grok · 团体二轮",
+    "version": "团体二轮",
+    "team": "hydrogen-grok",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "e8a7340d70150300c478e6fa239960b0ecfb8a0e2c8eb9e89469d41f49d267c4"
+  },
+  {
+    "skin": "kimi",
+    "mechName": "玄铁连霆·同阵",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "kimi-team2",
+    "short": "Kimi",
+    "name": "Kimi · 团体二轮",
+    "version": "团体二轮",
+    "team": "kimi-minimax",
+    "round": "team2",
+    "seat": 0,
+    "source_sha256": "9d1268a751f0058098abc87dedb10e585816355e8ddf18cb177aa3cbc1478948"
+  },
+  {
+    "skin": "minimax",
+    "mechName": "炽刃·游猎",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "minimax-team2",
+    "short": "MiniMax",
+    "name": "MiniMax · 团体二轮",
+    "version": "团体二轮",
+    "team": "kimi-minimax",
+    "round": "team2",
+    "seat": 1,
+    "source_sha256": "69d8dd89afde325e9504e08d95956b7a9155c174a606129825d20919d33d652f"
+  },
+  {
+    "skin": "qwen",
+    "mechName": "玄铁光棱双机",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "qwen-solo1",
+    "short": "Qwen",
+    "name": "Qwen · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "terra-qwen-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "9c9dfe5b2980563150c0affe5e33c92d5123ce419a54993f34117f56b6c400af"
+  },
+  {
+    "skin": "qwen",
+    "mechName": "玄铁光棱双机",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "qwen-solo2",
+    "short": "Qwen",
+    "name": "Qwen · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "terra-qwen-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "9c9dfe5b2980563150c0affe5e33c92d5123ce419a54993f34117f56b6c400af"
+  },
+  {
+    "skin": "terra",
+    "mechName": "星垒双生",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "terra-solo1",
+    "short": "Terra",
+    "name": "Terra · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "terra-qwen-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "3dcb09f2747fc4b7f02aa871d4a8c7f12a611f5a29a3d6c68e53962f8761ebd8"
+  },
+  {
+    "skin": "terra",
+    "mechName": "星垒双生",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "terra-solo2",
+    "short": "Terra",
+    "name": "Terra · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "terra-qwen-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "890a04e1f23f62831028b48cc631a8ae2eec2033a14a271478681fff640fd40d"
+  },
+  {
+    "skin": "sol",
+    "mechName": "独演·玄铁蚀域",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "sol-solo1",
+    "short": "Sol",
+    "name": "Sol · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "sol-hy4-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "d04e4e77334694d799bc719a2107cbc5815010ebcffff2b45ac595c2bf9b2c2d"
+  },
+  {
+    "skin": "sol",
+    "mechName": "独演·玄铁蚀域",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "sol-solo2",
+    "short": "Sol",
+    "name": "Sol · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "sol-hy4-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "63109d0d779a91a9b9c0f50c7c31f947b32ac8c9b7707076c6985ada0eaf46fe"
+  },
+  {
+    "skin": "hy",
+    "mechName": "玄铁·蚀域双生",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hunyuan-solo1",
+    "short": "混元",
+    "name": "混元 · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "sol-hy4-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "5ca296b6e6ccd2b874ea03c50af2a2494efbe1f0efe452b564e8d9c9fa7cddad"
+  },
+  {
+    "skin": "hy",
+    "mechName": "玄铁·蚀域双生",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hunyuan-solo2",
+    "short": "混元",
+    "name": "混元 · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "sol-hy4-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "5ca296b6e6ccd2b874ea03c50af2a2494efbe1f0efe452b564e8d9c9fa7cddad"
+  },
+  {
+    "skin": "astra",
+    "mechName": "双子·断光裁决",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "burst",
+      "generator": "battery"
+    },
+    "id": "astra-solo1",
+    "short": "Astra",
+    "name": "Astra · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "astra-deepseek-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "db06d595fc7fc313dca3e8c091cd24b8739848186dd2f3fb3e191f35dec2a2aa"
+  },
+  {
+    "skin": "astra",
+    "mechName": "双子·断光裁决",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "astra-solo2",
+    "short": "Astra",
+    "name": "Astra · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "astra-deepseek-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "db06d595fc7fc313dca3e8c091cd24b8739848186dd2f3fb3e191f35dec2a2aa"
+  },
+  {
+    "skin": "deepseek",
+    "mechName": "双星·逐月",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "deepseek-solo1",
+    "short": "DeepSeek",
+    "name": "DeepSeek · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "astra-deepseek-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "5f3b081f366d1296fd556100efd34222bfc3e4e154201a78ac619685a4118b33"
+  },
+  {
+    "skin": "deepseek",
+    "mechName": "双星·逐月",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "deepseek-solo2",
+    "short": "DeepSeek",
+    "name": "DeepSeek · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "astra-deepseek-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "5f3b081f366d1296fd556100efd34222bfc3e4e154201a78ac619685a4118b33"
+  },
+  {
+    "skin": "fable",
+    "mechName": "铁壁破阵·双子",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "fable-solo1",
+    "short": "Fable",
+    "name": "Fable · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "fable-doubao-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "432552964ee831384a8ad552f85925fdc4c9f20af52326632f0a2cee0f72c0a2"
+  },
+  {
+    "skin": "fable",
+    "mechName": "铁壁破阵·双子",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "fable-solo2",
+    "short": "Fable",
+    "name": "Fable · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "fable-doubao-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "432552964ee831384a8ad552f85925fdc4c9f20af52326632f0a2cee0f72c0a2"
+  },
+  {
+    "skin": "doubao",
+    "mechName": "岚影双联哨",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "doubao-solo1",
+    "short": "豆包",
+    "name": "豆包 · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "fable-doubao-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "a706d64a251ddecf3da53e084fa528c4e3d4520a460c86eb5d2a09b315953493"
+  },
+  {
+    "skin": "doubao",
+    "mechName": "岚影双联哨",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "none",
+      "booster": "burst",
+      "generator": "battery"
+    },
+    "id": "doubao-solo2",
+    "short": "豆包",
+    "name": "豆包 · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "fable-doubao-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "a706d64a251ddecf3da53e084fa528c4e3d4520a460c86eb5d2a09b315953493"
+  },
+  {
+    "skin": "opus",
+    "mechName": "双子棱镜",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "opus-solo1",
+    "short": "Opus",
+    "name": "Opus · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "opus-glmflash-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "b074594e904f903b7c4848d280678472136c463ddf90a1f70ffe806d149e24cf"
+  },
+  {
+    "skin": "opus",
+    "mechName": "双子棱镜",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "battery"
+    },
+    "id": "opus-solo2",
+    "short": "Opus",
+    "name": "Opus · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "opus-glmflash-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "b074594e904f903b7c4848d280678472136c463ddf90a1f70ffe806d149e24cf"
+  },
+  {
+    "skin": "glm",
+    "mechName": "磐岩辉光",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "glm-solo1",
+    "short": "GLM",
+    "name": "GLM · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "opus-glmflash-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "b65b6691fe2919d328f1b4a50fbc2803ee88e3a2288bf5eba9f195374fb1e61f"
+  },
+  {
+    "skin": "glm",
+    "mechName": "磐岩辉光",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "glm-solo2",
+    "short": "GLM",
+    "name": "GLM · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "opus-glmflash-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "b65b6691fe2919d328f1b4a50fbc2803ee88e3a2288bf5eba9f195374fb1e61f"
+  },
+  {
+    "skin": "carbon",
+    "mechName": "苍穹铁壁·双生破界斩",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "carbon-solo1",
+    "short": "Carbon",
+    "name": "Carbon · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "carbon-mimo-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "bf04885921c7644845fc3a7480320f2a0ce5f293e94e6eb6979eb28c17c01221"
+  },
+  {
+    "skin": "carbon",
+    "mechName": "苍穹铁壁·双生破界斩",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "carbon-solo2",
+    "short": "Carbon",
+    "name": "Carbon · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "carbon-mimo-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "bf04885921c7644845fc3a7480320f2a0ce5f293e94e6eb6979eb28c17c01221"
+  },
+  {
+    "skin": "mimo",
+    "mechName": "苍穹审判·铁壁双煞",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "mimo-solo1",
+    "short": "MiMo",
+    "name": "MiMo · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "carbon-mimo-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "4019bc96779ffb3340df742f324be1ca92c7cffff2c20613b094cc6d0c81d10a"
+  },
+  {
+    "skin": "mimo",
+    "mechName": "苍穹审判·铁壁双煞",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "mimo-solo2",
+    "short": "MiMo",
+    "name": "MiMo · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "carbon-mimo-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "4019bc96779ffb3340df742f324be1ca92c7cffff2c20613b094cc6d0c81d10a"
+  },
+  {
+    "skin": "hydrogen",
+    "mechName": "氢光双星·重刃滞光",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hydrogen-solo1",
+    "short": "Hydrogen",
+    "name": "Hydrogen · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "hydrogen-grok-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "4c1e95e4c38fa87f237508857a9c0ef0ff0924a3892a97d005c02f2eb9571532"
+  },
+  {
+    "skin": "hydrogen",
+    "mechName": "氢光双星·重刃滞光",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "hydrogen-solo2",
+    "short": "Hydrogen",
+    "name": "Hydrogen · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "hydrogen-grok-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "4c1e95e4c38fa87f237508857a9c0ef0ff0924a3892a97d005c02f2eb9571532"
+  },
+  {
+    "skin": "grok",
+    "mechName": "滞光双星",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "grok-solo1",
+    "short": "Grok",
+    "name": "Grok · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "hydrogen-grok-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "e8a7340d70150300c478e6fa239960b0ecfb8a0e2c8eb9e89469d41f49d267c4"
+  },
+  {
+    "skin": "grok",
+    "mechName": "滞光双星",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "grok-solo2",
+    "short": "Grok",
+    "name": "Grok · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "hydrogen-grok-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "e8a7340d70150300c478e6fa239960b0ecfb8a0e2c8eb9e89469d41f49d267c4"
+  },
+  {
+    "skin": "kimi",
+    "mechName": "玄铁流光双煞",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "kimi-solo1",
+    "short": "Kimi",
+    "name": "Kimi · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "kimi-minimax-1",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "0bafe46118af3828e07f7885a4f5a7c718fd826f389977bb5b53ce74070262ac"
+  },
+  {
+    "skin": "kimi",
+    "mechName": "玄铁流光双煞",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "kimi-solo2",
+    "short": "Kimi",
+    "name": "Kimi · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "kimi-minimax-1",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "1c543b373b3c541b7f85baa6d519b2cfa87347a9fda4087ae1a8969480710c47"
+  },
+  {
+    "skin": "minimax",
+    "mechName": "炽刃双星",
+    "loadout": {
+      "chassis": "heavy",
+      "weapon": "repeater",
+      "melee": "pulseblade",
+      "module": "shield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "minimax-solo1",
+    "short": "MiniMax",
+    "name": "MiniMax · 单人 1 号",
+    "version": "单人 1 号",
+    "team": "kimi-minimax-2",
+    "round": "solo",
+    "seat": 0,
+    "source_sha256": "69d8dd89afde325e9504e08d95956b7a9155c174a606129825d20919d33d652f"
+  },
+  {
+    "skin": "minimax",
+    "mechName": "炽刃双星",
+    "loadout": {
+      "chassis": "light",
+      "weapon": "laser",
+      "melee": "baton",
+      "module": "slowfield",
+      "booster": "eco",
+      "generator": "regen"
+    },
+    "id": "minimax-solo2",
+    "short": "MiniMax",
+    "name": "MiniMax · 单人 2 号",
+    "version": "单人 2 号",
+    "team": "kimi-minimax-2",
+    "round": "solo",
+    "seat": 1,
+    "source_sha256": "69d8dd89afde325e9504e08d95956b7a9155c174a606129825d20919d33d652f"
+  }
+]

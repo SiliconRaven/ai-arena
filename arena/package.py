@@ -13,7 +13,7 @@ from arena import ROOT, public_match, replay
 SHARED_FILES = (
     "LICENSE", "start.cmd", "server.py", "index.html",
     "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py", "arena/chain_match.py",
-    "arena/public_match.py", "arena/replay.py", "arena/package.py",
+    "arena/public_match.py", "arena/replay.py", "arena/package.py", "arena/mech_match.py",
 )
 GAME_FILES = (
     "workspace/RULES.md", "prompts/PROMPT.md", "PLAYER_PACKAGE.md", "rules.json",
@@ -41,6 +41,37 @@ def contents(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> dict[str
         raise ValueError("The audience package is supported for Chain Arena only")
     prefix = game.root.relative_to(ROOT).as_posix()
     files = {name: (ROOT / name).read_bytes() for name in SHARED_FILES}
+    if (game.root / 'workspace.zip').is_file():
+        files[f"{prefix}/workspace.zip"] = (game.root / 'workspace.zip').read_bytes()
+    if game.mode in ("dungeon", "team_mech"):
+        names = ["workspace/RULES.md", "workspace/practice/roster.json", "prompts/PROMPT.md",
+                 "PLAYER_PACKAGE.md", "replay/index.html"]
+        if game.mode == "dungeon":
+            names.extend(["game/rules.json", "loader.py", "runner.py",
+                          *(f"game/{name}.py" for name in ("__init__", "engine", "mapgen", "sight", "zone"))])
+        else:
+            names.extend(["rules.json", "replay/native-panels.css", "replay/native3d.js", "replay/replay.js",
+                          "replay/assets/CREDITS.txt", "replay/assets/mech/mech_parts.glb", "replay/assets/mech/skins.json",
+                          "replay/vendor/BufferGeometryUtils.js", "replay/vendor/GLTFLoader.js", "replay/vendor/LICENSE"])
+            names.extend(p.relative_to(game.root).as_posix() for p in (game.root / "native").rglob("*")
+                         if p.suffix in PROGRAM_SUFFIXES)
+            for name in CHAIN_GAME_FILES:
+                if name.startswith("replay/three/"):
+                    files["games/ai-chain/" + name] = (public_match.CHAIN.root / name).read_bytes()
+        for folder in [game.root / "workspace/baseline", *(game.practice_root / row["id"] for row in game.practice())]:
+            for path in folder.rglob("*"):
+                if path.suffix in PROGRAM_SUFFIXES or path.suffix == ".py" or path.name in ("squad.json", "loadout.json"):
+                    names.append(path.relative_to(game.root).as_posix())
+        for name in names:
+            source = game.root / name
+            if source.resolve() != source:
+                raise ValueError("Unexpected symbolic link in the player package")
+            files[f"{prefix}/{name}"] = source.read_bytes()
+            if name.startswith("workspace/baseline/"):
+                files[f"{prefix}/workspace/my-bot/{name.removeprefix('workspace/baseline/')}"] = source.read_bytes()
+        files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
+        files[f"{prefix}/entrants/roster.json"] = b"[]\n"
+        return files
     if game.mode == "chain":
         files.update({f"{prefix}/{name}": (game.root / name).read_bytes() for name in CHAIN_GAME_FILES})
         files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]

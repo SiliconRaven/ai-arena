@@ -1,0 +1,30 @@
+.mech { background: #0a0f15d0; border: 1px solid #ffffff1c; border-left: 4px solid var(--c); border-radius: 8px; padding: 7px 9px; }
+  .mech.out { opacity: .45; }
+  .mech .line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mech .seat { flex: none; width: 20px; height: 20px; border-radius: 5px; display: grid; place-content: center; color: #061018;
+                font: 900 12px "Cascadia Code", Consolas, monospace; background: var(--c); }
+  .mech .swatch { flex: none; width: 14px; height: 20px; border-radius: 3px; border: 1px solid #ffffff40; }
+  .mech strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .mech .mech-name { color: var(--dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mech .hp { margin-left: auto; font: 800 14px "Cascadia Code", Consolas, monospace; }
+  .mech .hp small { color: var(--dim); font-weight: 400; }
+  .track { position: relative; height: 7px; margin-top: 5px; background: #ffffff14; border-radius: 3px; overflow: hidden; }
+  .track b, .track i { position: absolute; inset: 0 auto 0 0; }
+  .track b { background: #ffffffa0; }
+  .track i { background: var(--c); }
+  .track.low i { background: #ff6b6b; }
+  .track.energy { height: 3px; margin-top: 3px; }
+  .track.energy i { background: var(--energy); }
+  .states { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .states:empty { display: none; }
+  .states em { font-style: normal; font-size: 11px; padding: 0 5px; border-radius: 3px; background: #ffffff14; color: var(--k, var(--text)); }
+  .parts { display: flex; flex-wrap: wrap; gap: 3px 8px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--dim); font-size: 11px; }
+  #feed { right: 12px; top: 12px; width: 280px; }
+  #feed ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  #feed li { background: #0a0f15c8; border: 1px solid #ffffff14; border-radius: 6px; padding: 4px 8px; font-size: 12px; display: flex; gap: 6px; }
+  #feed li time { color: var(--dim); font-family: "Cascadia Code", Consolas, monospace; flex: none; }
+  #feed li .tag { font-style: normal; color: var(--dim); flex: none; }
+  #feed li.out { border-color: #ff405780; }
+  #feed li.empty { color: var(--dim); }
+  #feed .who.t0 { color: var(--team0); } #feed .who.t1 { color: var(--team1); }
+  #feed .dmg { margin-left: 4px; color: #fff3a6; font-weight: 800; }

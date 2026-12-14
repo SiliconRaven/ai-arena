@@ -1,0 +1,8 @@
+{
+  "chassis": "heavy",
+  "weapon": "repeater",
+  "module": "hook",
+  "booster": "eco",
+  "generator": "regen",
+  "melee": "baton"
+}

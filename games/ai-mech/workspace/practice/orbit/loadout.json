@@ -1,0 +1,8 @@
+{
+  "chassis": "light",
+  "weapon": "laser",
+  "module": "missile",
+  "booster": "eco",
+  "generator": "regen",
+  "melee": "baton"
+}

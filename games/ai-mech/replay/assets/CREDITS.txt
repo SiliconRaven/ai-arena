@@ -1,0 +1,11 @@
+AI 机甲大战 · 三维回放
+
+机体、武器、功能件、推进器、发电机、涂装和原版画面来自 SiliconRaven 的 AI Mech 第一期制作项目。
+原版 Blender 分件构建见该项目 art/mech/build.py。
+本回放沿用 ai-arena-web 内的节目移植版 game3d 渲染器、mech_parts.glb 和 skins.json。
+轻型、重型与所有部件合用一个 979,560 字节 GLB。17 套涂装共 5,385 字节，仅包含配色数据。
+GLB 内含全部几何和材质。没有纹理、外部引用或第三方模型。
+
+Three.js、OrbitControls、GLTFLoader 和 BufferGeometryUtils 使用 MIT 许可，详见 vendor/LICENSE。
+Three.js 与 OrbitControls 复用本仓库 games/ai-chain/replay/three/ 中的同一版本。
+GLTFLoader 与其几何工具来自 ai-arena-web 的同一版本 Three.js 配套文件。

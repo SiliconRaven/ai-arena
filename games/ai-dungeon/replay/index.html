@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人小队 · 首期三兵种回放</title>
+<style>
+:root{color-scheme:dark;--bg:#0b141f;--panel:#111f2e;--border:#2a4052;--ink:#f1f7fa;--muted:#a6bacb;--cyan:#71ead9;--orange:#ffc579;font:500 15px/1.5 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg)}
+main{width:min(1660px,100% - 5vw);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
+h2{font-size:15px;margin-bottom:8px}
+#meta{color:var(--muted);font-size:13px;margin-top:6px}
+button,input,select{font:inherit}
+button,select,.file-label{min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:0 10px}
+button,.file-label,select{cursor:pointer}
+button:hover,.file-label:hover{border-color:var(--cyan)}
+button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.file-label{display:inline-flex;align-items:center;white-space:nowrap;position:relative}
+.file-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file-label:focus-within{outline:2px solid var(--cyan);outline-offset:3px}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,24vw,326px);gap:16px;align-items:start}
+.board,.sidebar>section{min-width:0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.board{overflow:hidden}
+.stage{position:relative;background:#070e17}
+canvas{display:block;width:100%;height:clamp(330px,69svh,960px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);pointer-events:none}
+#empty strong{display:block;font-size:clamp(18px,3vw,24px);color:var(--ink)}
+#notice{color:var(--orange);font-size:14px;padding-bottom:8px}
+.controls{display:grid;gap:8px;padding:10px}
+.scrub{display:flex;align-items:center;gap:10px}
+#seek{flex:1;min-width:0;min-height:40px;accent-color:var(--cyan)}
+#turn{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:750}
+.keys,.legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.keys button,.keys select{font-size:13px}
+.keys #play{min-width:62px;background:#1d4050;border-color:#416f78}
+.zoom-controls{display:flex;gap:6px;margin-left:auto}
+.keys button{min-width:44px}
+.legend{padding:0 11px 10px;font-size:12px;color:var(--muted);column-gap:14px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid var(--cyan);border-radius:3px}
+.legend .captain{background:var(--cyan);transform:rotate(45deg);border-radius:1px}
+.legend .melee{background:var(--cyan)}
+.legend .ranged{border-radius:50%;background:var(--cyan)}
+.legend .scout{border:0;background:var(--cyan);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.legend .charger{background:#ffbf69;border-color:#ffbf69;transform:rotate(45deg);border-radius:1px}
+.legend .zone{border-color:var(--orange);border-style:dashed}
+.sidebar{display:grid;gap:10px}
+.sidebar>section{padding:11px}
+#teams{display:grid;gap:5px;max-height:58svh;overflow:auto}
+.team{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:50px;text-align:left;padding:5px 7px}
+.team>i{display:grid;place-items:center;background:var(--team);color:#09111a;border-radius:6px;width:27px;height:27px;font-size:13px;font-weight:800;font-style:normal}
+.team strong,.team small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team strong{font-size:13px}
+.team small{font-size:11px;color:var(--muted)}
+.team.out{opacity:.65}
+.team b{white-space:nowrap;font-size:13px;color:var(--orange)}
+#events{display:grid;gap:5px}
+#events button{display:grid;grid-template-columns:38px 1fr;gap:6px;width:100%;padding:5px 7px;text-align:left;font-size:12px}
+#events button small{color:var(--cyan);font-variant-numeric:tabular-nums}
+#unit{min-height:22px;font-size:13px;color:var(--muted);margin:7px 10px 0}
+.muted{color:var(--muted);font-size:12px}
+@media(max-width:820px){
+ main{width:calc(100% - 20px)}
+ header{padding:12px 0}
+ .arena{grid-template-columns:minmax(0,1fr);gap:10px}
+ canvas{height:clamp(265px,calc(var(--map-height,75vw) + 22px),56svh)}
+ .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #teams{max-height:360px}
+}
+@media(max-width:490px){
+ .sidebar{grid-template-columns:minmax(0,1fr)}
+ #teams{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+ .team{grid-template-columns:24px minmax(0,1fr);gap:5px}
+ .team>i{width:22px;height:22px}
+ .team b{grid-column:2;font-size:11px}
+ .zoom-controls{margin-left:0;gap:4px}
+ .keys{gap:4px}
+ .keys button,.keys select{padding-inline:7px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>机器人小队回放</h1><p id="meta">首期三兵种</p></div>
+  <label class="file-label">打开回放 JSON<input id="file" type="file" accept=".json,application/json" aria-label="打开回放 JSON"></label>
+</header>
+<p id="notice" role="status" hidden></p>
+<div class="arena">
+  <section class="board" aria-label="战场与播放控制">
+    <div class="stage">
+      <canvas id="canvas" aria-label="机器人小队地图。点击单位查看状态。" tabindex="0"></canvas>
+      <div id="empty"><p><strong>选择回放文件</strong>打开或拖入对局 JSON</p></div>
+    </div>
+    <p id="unit" hidden></p>
+    <div class="controls">
+      <div class="scrub">
+        <input id="seek" type="range" min="0" max="0" value="0" aria-label="回合进度" disabled>
+        <output id="turn">回合 0 / 0</output>
+      </div>
+      <div class="keys">
+        <button id="first" title="开局 · Home" disabled>开局</button>
+        <button id="prev" title="上回合 · 左方向键" aria-label="上回合" disabled>◀</button>
+        <button id="play" title="播放或暂停 · 空格" disabled>播放</button>
+        <button id="next" title="下回合 · 右方向键" aria-label="下回合" disabled>▶</button>
+        <button id="last" title="结算 · End" disabled>结算</button>
+        <select id="speed" aria-label="播放速度" disabled>
+          <option value="1.5">0.5×</option><option value="3" selected>1×</option>
+          <option value="6">2×</option><option value="12">4×</option><option value="24">8×</option>
+        </select>
+        <div class="zoom-controls">
+          <button id="overview" disabled>全图</button>
+          <button id="zoomOut" aria-label="缩小地图" disabled>−</button>
+          <button id="zoomIn" aria-label="放大地图" disabled>＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="legend" aria-label="地图图例">
+      <span><i class="captain"></i>队长</span><span><i class="melee"></i>近战</span>
+      <span><i class="ranged"></i>远程</span><span><i class="scout"></i>侦察</span>
+      <span><i class="charger"></i>充电站</span><span><i class="zone"></i>下个安全区</span>
+    </div>
+  </section>
+  <aside class="sidebar" id="sidebar" hidden>
+    <section><h2 id="team-title">队伍状态</h2><div id="teams"></div></section>
+    <section><h2>近期战报</h2><div id="events"></div></section>
+  </aside>
+</div>
+<noscript>请启用 JavaScript 播放这份离线回放。</noscript>
+</main>
+<script type="application/json" id="replay-data">__REPLAY_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const COLORS = ["#5ae9cf","#ffd079","#fa91a5","#8aafff","#a8e985",
+  "#cf9aff","#f4a16d","#a5e5fd","#e4e982","#c1b2a1"];
+const KINDS = {avatar:"队长", melee:"近战", ranged:"远程", scout:"侦察"};
+const MAX_FILE = 64 * 1024 * 1024;
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+const map = document.createElement("canvas");
+const mapCtx = map.getContext("2d");
+const controls = ["first","prev","play","next","last","speed","seek","overview","zoomOut","zoomIn"];
+const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+let replay, width, height, size, camera, selected, following, pointer, request, teamRows;
+let position = 0, rate = Number($("speed").value), playing = false, previousTime = 0, displayed = -1, loading = 0;
+
+function validate(data) {
+  const {header:h, frames, result} = data || {};
+  const ensure = value => { if (!value) throw Error("回放格式不兼容或数据不完整。"); };
+  ensure(Array.isArray(h?.rows) && h.rows.length && h.rows.length <= 192 &&
+    typeof h.rows[0] === "string" && h.rows[0].length && h.rows[0].length <= 192 &&
+    h.rows.every(row => typeof row === "string" && row.length === h.rows[0].length && /^[.#]+$/.test(row)));
+  ensure(Array.isArray(h.names) && h.names.length >= 2 && h.names.length <= 10 &&
+    h.names.every(name => typeof name === "string"));
+  const cell = (x,y) => Number.isInteger(x) && Number.isInteger(y) &&
+    x >= 0 && x < h.rows[0].length && y >= 0 && y < h.rows.length;
+  const seat = value => Number.isInteger(value) && value >= 0 && value < h.names.length;
+  const rect = r => r && cell(r.x0,r.y0) && cell(r.x1,r.y1) && r.x1 >= r.x0 && r.y1 >= r.y0;
+  ensure(Array.isArray(h.chargers ?? []) && (h.chargers ?? []).every(c => c && cell(c.x,c.y)));
+  ensure(h.roster && typeof h.roster === "object" && Object.keys(h.roster).length <= 100);
+  ensure(Array.isArray(frames) && frames.length && frames.length <= 2001 &&
+    frames.every((frame, i) => frame && Number.isInteger(frame.turn) &&
+      frame.turn >= (i ? frames[i-1].turn + 1 : 0) &&
+      Array.isArray(frame.units) && frame.units.length <= 100 &&
+      frame.units.every(u => u && typeof u.id === "string" && seat(u.owner) &&
+        Object.hasOwn(KINDS,u.kind) && cell(u.x,u.y) && Number.isFinite(u.hp) &&
+        (u.energy == null || Number.isFinite(u.energy))) &&
+      Array.isArray(frame.events) && frame.events.length <= 3000 &&
+      frame.events.every(e => typeof e?.type === "string" &&
+        [e.unit,e.target].every(id => id == null || typeof id === "string") &&
+        [e.amount,e.points].every(n => n == null || Number.isFinite(n))) &&
+      Array.isArray(frame.out) && frame.out.length === h.names.length &&
+      (!frame.zone || rect(frame.zone)) && (!frame.zone_next || rect(frame.zone_next))));
+  for (const key of ["rank","score","rank_points","kill_points"])
+    ensure(result?.[key] == null || (Array.isArray(result[key]) && result[key].length === h.names.length &&
+      result[key].every(Number.isFinite)));
+  return {header:{...h, names:h.names.map(n => n.slice(0,90)), chargers:h.chargers ?? []}, frames, result:result ?? {}};
+}
+
+function bakeMap() {
+  const tile = 8;
+  map.width = width * tile;
+  map.height = height * tile;
+  mapCtx.fillStyle = "#132334";
+  mapCtx.fillRect(0,0,map.width,map.height);
+  replay.header.rows.forEach((row,y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== ".") continue;
+      mapCtx.fillStyle = ((x * 29 + y * 17) % 7 === 0) ? "#39596a" : "#345263";
+      mapCtx.fillRect(x*tile,y*tile,tile,tile);
+      mapCtx.fillStyle = "#95cfe010";
+      mapCtx.fillRect(x*tile,y*tile,tile,1);
+      mapCtx.fillRect(x*tile,y*tile,1,tile);
+    }
+  });
+  for (const {x,y} of replay.header.chargers) {
+    mapCtx.fillStyle = "#ffd586";
+    mapCtx.save();
+    mapCtx.translate((x+.5)*tile,(y+.5)*tile);
+    mapCtx.rotate(Math.PI/4);
+    mapCtx.fillRect(-2.4,-2.4,4.8,4.8);
+    mapCtx.restore();
+  }
+}
+
+function resize() {
+  const {clientWidth:w,clientHeight:h} = canvas;
+  const scale = Math.min(2,window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  size = {w,h,scale};
+  repaint();
+}
+new ResizeObserver(resize).observe(canvas);
+
+function open(data) {
+  const parsed = validate(data);
+  setPlaying(false);
+  replay = parsed;
+  width = replay.header.rows[0].length;
+  height = replay.header.rows.length;
+  canvas.style.setProperty("--map-height",100 * height / width + "vw");
+  camera = {x:width/2,y:height/2,zoom:1};
+  following = selected = null;
+  position = 0;
+  $("seek").max = replay.frames.length - 1;
+  $("meta").textContent = [
+    "首期三兵种",
+    replay.header.seed == null ? "" : "种子 " + String(replay.header.seed).slice(0,40),
+    String(replay.header.rules_version ?? "").slice(0,25), replay.header.names.length + " 支队伍",
+    width + "×" + height
+  ].filter(Boolean).join(" · ");
+  $("empty").hidden = $("notice").hidden = true;
+  $("sidebar").hidden = false;
+  teamRows = replay.header.names.map(teamButton);
+  $("teams").replaceChildren(...teamRows.map(row => row.button));
+  controls.forEach(id => { $(id).disabled = false; });
+  bakeMap();
+  refresh();
+}
+
+function loadFile(file) {
+  if (!file) return;
+  const version = ++loading;
+  setPlaying(false);
+  return Promise.resolve().then(async () => {
+    if (file.size > MAX_FILE) throw Error("回放文件超过 64 MiB。");
+    const text = await file.text();
+    if (version === loading) open(JSON.parse(text));
+  }).catch(error => {
+    if (version !== loading) return;
+    $("notice").textContent = error instanceof SyntaxError ? "无法读取 JSON 回放。" : error.message;
+    $("notice").hidden = false;
+  });
+}
+
+function setPlaying(value) {
+  playing = value;
+  previousTime = performance.now();
+  $("play").textContent = playing ? "暂停" : "播放";
+  $("play").setAttribute("aria-label", playing ? "暂停" : "播放");
+  repaint();
+}
+function seek(to) {
+  setPlaying(false);
+  position = clamp(to,0,replay.frames.length-1);
+  repaint();
+}
+function repaint() {
+  request ??= requestAnimationFrame(paint);
+}
+function refresh() {
+  displayed = -1;
+  repaint();
+}
+
+function pointIn(frame, unit) {
+  return frame?.units.find(u => u.id === unit);
+}
+function world(f, next, fraction) {
+  const view = camera;
+  if (following != null) {
+    const captain = f.units.find(u => u.owner === following && u.kind === "avatar");
+    if (captain) {
+      const after = next.get(captain.id) || captain;
+      view.x = captain.x+.5 + (after.x-captain.x)*fraction;
+      view.y = captain.y+.5 + (after.y-captain.y)*fraction;
+    }
+  }
+  const scale = Math.min((size.w-12)/width,(size.h-12)/height) * view.zoom;
+  const x = size.w / 2 - view.x * scale, y = size.h / 2 - view.y * scale;
+  return {scale,x,y,cx:u => x+(u.x+.5)*scale,cy:u => y+(u.y+.5)*scale};
+}
+
+function zoneRect(rect,t) {
+  return [t.x+rect.x0*t.scale, t.y+rect.y0*t.scale,
+    (rect.x1-rect.x0+1)*t.scale,(rect.y1-rect.y0+1)*t.scale];
+}
+function paintZones(frame, t) {
+  if (frame.zone) {
+    const [x,y,w,h] = zoneRect(frame.zone,t);
+    ctx.beginPath();
+    ctx.rect(t.x,t.y,width*t.scale,height*t.scale);
+    ctx.rect(x,y,w,h);
+    ctx.fillStyle = "#bb4e493d";
+    ctx.fill("evenodd");
+    ctx.strokeStyle = "#ff947aaa";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(x,y,w,h);
+  }
+  if (frame.zone_next) {
+    ctx.strokeStyle = "#ffd080";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6,4]);
+    ctx.strokeRect(...zoneRect(frame.zone_next,t));
+    ctx.setLineDash([]);
+  }
+}
+
+function robot(unit, p, t, stunned) {
+  const x = t.cx(p), y = t.cy(p);
+  const r = clamp(t.scale * .43, 2.8, 24);
+  ctx.save();
+  ctx.translate(x,y);
+  const tone = COLORS[unit.owner];
+  if (selected === unit.id || unit.kind === "avatar" || stunned) {
+    ctx.beginPath();
+    ctx.arc(0,0,r+2,0,Math.PI*2);
+    ctx.strokeStyle = selected === unit.id ? "#fff" : stunned ? "#ffd4f0" : tone;
+    ctx.lineWidth = selected === unit.id ? 2 : 1;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  if (unit.kind === "avatar") {
+    ctx.moveTo(0,-r); ctx.lineTo(r,0); ctx.lineTo(0,r); ctx.lineTo(-r,0); ctx.closePath();
+  } else if (unit.kind === "melee") {
+    ctx.rect(-r*.76,-r*.76,r*1.52,r*1.52);
+  } else if (unit.kind === "ranged") {
+    ctx.arc(0,0,r*.78,0,Math.PI*2);
+  } else {
+    ctx.moveTo(0,-r); ctx.lineTo(r*.86,r*.72); ctx.lineTo(-r*.86,r*.72); ctx.closePath();
+  }
+  ctx.fillStyle = unit.energy === 0 ? "#727f87" : tone;
+  ctx.strokeStyle = "#071421";
+  ctx.lineWidth = 1;
+  ctx.fill();
+  ctx.stroke();
+  if (unit.kind === "avatar" && r >= 3.8) {
+    ctx.font = "800 " + Math.max(6,r*.95) + "px system-ui";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#071421";
+    ctx.fillText(unit.owner+1,0,.4);
+  }
+  const max = replay.header.roster[unit.id]?.max_hp;
+  if (max > 0 && (t.scale > 12 || unit.hp < max || selected === unit.id)) {
+    const spread = Math.max(7,r*2);
+    const yBar = r+3;
+    ctx.fillStyle = "#081523";
+    ctx.fillRect(-spread/2,yBar,spread,2);
+    ctx.fillStyle = tone;
+    ctx.fillRect(-spread/2,yBar,spread*clamp(unit.hp/max,0,1),2);
+  }
+  ctx.restore();
+}
+
+function effects(frame, previous, t, fraction) {
+  const a = playing ? 1 - fraction * .7 : .95;
+  ctx.globalAlpha = a;
+  const location = id => pointIn(frame,id) || pointIn(previous,id);
+  function circle(x,y,r,color) {
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
+  }
+  for (const e of frame.events) {
+    if (e.type === "damage" || e.type === "zone_damage") {
+      const from = location(e.unit), u = location(e.target);
+      if (!u || !(e.amount > 0)) continue;
+      const x = t.cx(u), y = t.cy(u);
+      if (from) {
+        ctx.beginPath();
+        ctx.moveTo(t.cx(from),t.cy(from)); ctx.lineTo(x,y);
+        ctx.strokeStyle = COLORS[from.owner]; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      circle(x,y,Math.max(4,t.scale*.52),"#ff967f");
+      if (t.scale > 8) {
+        ctx.font = "800 11px system-ui";
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffe4da";
+        ctx.fillText("−" + e.amount,x,y-9);
+      }
+    } else if (e.type === "kill") {
+      const u = location(e.target);
+      if (u) circle(t.cx(u),t.cy(u),Math.max(7,t.scale*.9),"#ffc17b");
+    } else if (e.type === "pulse" && e.result === "pulsed" && Number.isFinite(e.at?.[0]) && Number.isFinite(e.at?.[1])) {
+      const actual = replay.header.rules?.kinds?.scout?.pulse?.radius;
+      if (Number.isFinite(actual) && actual > 0 && actual <= 12) {
+        circle(t.cx({x:e.at[0]}),t.cy({y:e.at[1]}),t.scale * actual,"#d4c6ff");
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+let transform;
+function paint(now) {
+  request = null;
+  if (!size) return;
+  ctx.setTransform(size.scale,0,0,size.scale,0,0);
+  ctx.clearRect(0,0,size.w,size.h);
+  if (!replay) return;
+  const end = replay.frames.length - 1;
+  if (playing) {
+    position = Math.min(end,position + Math.min(.25, Math.max(0,now-previousTime)/1000) * rate);
+    previousTime = now;
+    if (position >= end) setPlaying(false);
+  }
+  const index = Math.floor(position), fraction = position-index;
+  const frame = replay.frames[index], previous = replay.frames[index-1], after = replay.frames[index+1];
+  const next = new Map(after?.units.map(u => [u.id,u]));
+  const t = world(frame, next, fraction);
+  transform = t;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(map,t.x,t.y,width*t.scale,height*t.scale);
+  paintZones(frame,t);
+  for (const u of frame.units) {
+    const n = next.get(u.id) || u;
+    const p = {x:u.x+(n.x-u.x)*fraction,y:u.y+(n.y-u.y)*fraction};
+    robot(u,p,t,frame.stunned?.[u.id]);
+  }
+  effects(frame,previous,t,fraction);
+  if (displayed !== index) {
+    displayed = index;
+    $("seek").value = index;
+    $("turn").value = "回合 " + frame.turn + " / " + replay.frames[end].turn;
+    updatePanels(frame,index);
+  }
+  if (playing) repaint();
+}
+
+function teamButton(name, seat) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "team";
+  button.style.setProperty("--team",COLORS[seat]);
+  const badge = document.createElement("i");
+  badge.textContent = seat+1;
+  const content = document.createElement("span");
+  const title = document.createElement("strong"), detail = document.createElement("small");
+  title.textContent = name;
+  title.title = name;
+  content.append(title,detail);
+  const score = document.createElement("b");
+  button.append(badge,content,score);
+  button.onclick = () => {
+    if (following === seat) {
+      overview();
+    } else {
+      const current = replay.frames[Math.floor(position)];
+      const captain = current.units.find(u => u.owner === seat && u.kind === "avatar");
+      if (!captain) return;
+      following = seat;
+      selected = captain.id;
+      camera.zoom = Math.max(2.4,camera.zoom);
+      refresh();
+    }
+  };
+  return {button,badge,detail,score};
+}
+
+function eventText(event) {
+  const header = replay.header;
+  const names = header.names;
+  const roster = id => Object.hasOwn(header.roster,id) ? header.roster[id] : {};
+  if (event.type === "kill") {
+    const target = roster(event.target);
+    return names[event.player] && names[target.owner] ?
+      names[event.player] + " 击毁 " + names[target.owner] + " 的" + (KINDS[target.kind] ?? "机器人") +
+        (Number.isFinite(event.points) ? " · +" + event.points + " 分" : "") : "";
+  }
+  if (event.type === "out" && names[event.player]) return names[event.player] + " 出局";
+  if (event.type === "zone_next") return "公布下一个安全区";
+  if (event.type === "repair" && event.result === "repaired") {
+    const team = names[roster(event.unit).owner];
+    if (team) return team + " 完成修理";
+  }
+  return "";
+}
+
+function updatePanels(frame,index) {
+  const {header:h,result,frames} = replay;
+  const isFinal = index === frames.length-1 && Array.isArray(result.rank);
+  $("team-title").textContent = isFinal ? "最终成绩" : "队伍状态";
+  const list = $("teams");
+  const seats = h.names.map((_,i) => i);
+  if (isFinal) seats.sort((a,b) => result.rank[a]-result.rank[b]);
+  for (const [i,seat] of seats.entries()) {
+    const row = teamRows[seat];
+    if (list.children[i] !== row.button) list.insertBefore(row.button,list.children[i]);
+    const current = frame.units.filter(u => u.owner === seat);
+    const captain = current.find(u => u.kind === "avatar");
+    const out = frame.out[seat];
+    row.button.classList.toggle("out",out != null);
+    row.button.disabled = !captain && following !== seat;
+    row.button.setAttribute("aria-pressed",String(following === seat));
+    row.detail.textContent = isFinal && result.rank_points && result.kill_points ?
+      "第 " + result.rank[seat] + " 名 · 名次分 " + result.rank_points[seat] + " · 击毁分 " + result.kill_points[seat] :
+      out == null && captain ? "队长 " + captain.hp + " HP · " + (current.length-1) + " 台机器人" :
+        out != null ? "第 " + out + " 回合出局" : "队长已离场";
+    row.score.textContent = isFinal && result.score ? result.score[seat] + " 分" : "";
+  }
+
+  const unit = selected && pointIn(frame,selected);
+  $("unit").hidden = !selected;
+  if (selected) {
+    $("unit").textContent = unit ?
+      h.names[unit.owner] + " · " + KINDS[unit.kind] + " · 生命 " + unit.hp +
+        (unit.energy == null ? "" : " · 能量 " + unit.energy) +
+        (frame.stunned?.[unit.id] != null ? " · 眩晕" : "") : "所选单位已离场";
+  }
+
+  const feed = [];
+  for (let i = index; i >= Math.max(0,index-7) && feed.length < 6; --i) {
+    for (const event of frames[i].events) {
+      const text = eventText(event);
+      if (!text) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      const turn = document.createElement("small"), label = document.createElement("span");
+      turn.textContent = "T " + frames[i].turn;
+      label.textContent = text;
+      button.append(turn,label);
+      button.onclick = () => seek(i);
+      feed.push(button);
+      if (feed.length === 6) break;
+    }
+  }
+  if (!feed.length) {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = "近 8 回合暂无关键事件";
+    feed.push(note);
+  }
+  $("events").replaceChildren(...feed);
+}
+
+function overview() {
+  camera = {x:width/2,y:height/2,zoom:1};
+  following = selected = null;
+  refresh();
+}
+function zoom(scale) {
+  if (camera.zoom * scale <= 1) return overview();
+  camera.zoom = clamp(camera.zoom * scale,1,7);
+  repaint();
+}
+function toggle() {
+  if (position >= replay.frames.length - 1) position = 0;
+  setPlaying(!playing);
+}
+$("file").onchange = e => { loadFile(e.target.files[0]); e.target.value = ""; };
+for (const name of ["dragover","drop"]) document.addEventListener(name, e => {
+  e.preventDefault();
+  if (name === "drop") loadFile(e.dataTransfer.files[0]);
+});
+$("first").onclick = () => seek(0);
+$("prev").onclick = () => seek(Math.floor(position) - 1);
+$("next").onclick = () => seek(Math.floor(position) + 1);
+$("last").onclick = () => seek(replay.frames.length - 1);
+$("play").onclick = toggle;
+$("seek").oninput = e => seek(Number(e.target.value));
+$("speed").onchange = e => { rate = Number(e.target.value); };
+$("overview").onclick = overview;
+$("zoomOut").onclick = () => zoom(1/1.35);
+$("zoomIn").onclick = () => zoom(1.35);
+const shortcuts = {Space:"play",ArrowLeft:"prev",ArrowRight:"next",Home:"first",End:"last"};
+document.addEventListener("keydown", e => {
+  if (!replay || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("button,input,select,label")) return;
+  const action = shortcuts[e.code];
+  if (!action) return;
+  e.preventDefault();
+  if (e.code !== "Space" || !e.repeat) $(action).click();
+});
+canvas.addEventListener("pointerdown", e => {
+  if (!replay || !transform || e.button !== 0 || !e.isPrimary) return;
+  canvas.setPointerCapture(e.pointerId);
+  pointer = {id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,dragged:false};
+});
+canvas.addEventListener("pointermove", e => {
+  if (pointer?.id !== e.pointerId || camera.zoom <= 1) return;
+  if (Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4) pointer.dragged = true;
+  if (!pointer.dragged) return;
+  following = null;
+  camera.x = clamp(camera.x-(e.clientX-pointer.lastX)/transform.scale,0,width);
+  camera.y = clamp(camera.y-(e.clientY-pointer.lastY)/transform.scale,0,height);
+  pointer.lastX = e.clientX;
+  pointer.lastY = e.clientY;
+  refresh();
+});
+canvas.addEventListener("pointerup", e => {
+  if (pointer?.id !== e.pointerId || pointer.dragged) return;
+  const box = canvas.getBoundingClientRect(), t = transform;
+  const x = e.clientX - box.left, y = e.clientY - box.top;
+  let unit, nearest = clamp(t.scale * .6,8,25);
+  for (const u of replay.frames[Math.floor(position)].units) {
+    const distance = Math.hypot(t.cx(u)-x,t.cy(u)-y);
+    if (distance < nearest) { unit = u; nearest = distance; }
+  }
+  selected = unit?.id;
+  refresh();
+});
+canvas.addEventListener("lostpointercapture", () => { pointer = null; });
+
+const embedded = $("replay-data").textContent.trim();
+if (embedded && embedded !== "__REPLAY_" + "DATA__") {
+  try {
+    open(JSON.parse(embedded));
+  } catch {
+    $("notice").textContent = "内嵌回放数据不完整。可另外打开对局 JSON。";
+    $("notice").hidden = false;
+  }
+}
+</script>
+</body>
+</html>

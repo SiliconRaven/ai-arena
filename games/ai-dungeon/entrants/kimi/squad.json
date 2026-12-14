@@ -1,0 +1,8 @@
+{"avatar":"bot.py","robots":[
+{"kind":"melee","program":"bot.py"},
+{"kind":"melee","program":"bot.py"},
+{"kind":"melee","program":"bot.py"},
+{"kind":"ranged","program":"bot.py"},
+{"kind":"ranged","program":"bot.py"},
+{"kind":"scout","program":"bot.py"}
+]}
