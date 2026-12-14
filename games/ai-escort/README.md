@@ -1,67 +1,100 @@
 # 推车护送（ai-escort）
 
-4v4v4 三队共 12 人迷雾地图滑步弓对战。在战争迷雾中用滑步蓄力弓、燃烧瓶和队长无人机争夺电池与公共充电桩，护送推车冲线。内置 EP1 正式赛 3 支战队共 12 位选手的交卷与 5 档内置陪练，3 队 12 个席位的队友和对手可以完全自由混搭；3D 回放台使用纯程序化建模并直接显示选手名字。
+4v4v4 三队共 12 人迷雾地图滑步弓对战。在战争迷雾中用滑步蓄力弓、燃烧瓶和队长无人机争夺电池与公共充电桩，护送推车冲线。内置 EP1 正式赛 3 支战队共 12 位选手的交卷与 5 档内置陪练，12 个席位可自由混搭，附带纯程序化建模的 3D 回放台。
 
-[返回主页](../../README.md) · [规则说明](workspace/RULES.md) · [本地开发提示词](prompts/PROMPT.md) · [EP1 队长原版提示词](prompts/EP1_ORIGINAL_CAPTAIN.md) · [EP1 队员原版提示词](prompts/EP1_ORIGINAL_MEMBER.md) · [选手名单](entrants/roster.json) · [选手包说明](PLAYER_PACKAGE.md) · [开源与说明](assets/CREDITS.md)
+[返回主页](../../README.md) · [测评工作区 workspace.zip](workspace.zip) · [规则说明](workspace/RULES.md) · [选手名单](entrants/roster.json) · [本地练习版说明](PLAYER_PACKAGE.md) · [开源与说明](assets/CREDITS.md)
 
-## 网页控制台
+---
 
-启动控制台后（详见[主页说明](../../README.md)），选择本游戏即可开始对战：
+## 1. 一句话让你的 AI 写参赛程序
 
-- 可选择单张地图或「6 张正式图轮换」。
-- 先点快捷阵容再自由修改任意席位——3 支队伍共 12 个席位（每队 1 号位为控无人机的队长）都可以任选「我的程序」、12 位 EP1 正式选手或 5 档内置陪练，队友与对手完全自由组合，也支持同程序多席出战。
-- 回放保存为 JSON，通过本地控制台的 3D 回放台观看。
+1. **只给 AI 看测评包，不要打开整座仓库**：下载并解压本目录的 [`workspace.zip`](workspace.zip)，用你的编程 Agent 打开解压后的 **`workspace/`** 文件夹（避免 AI 看到 `entrants/` 里其他选手源码）。
+   - *默认 `PROMPT.md` 是队长席（1 号位，控无人机）；如果想让 AI 写队员席，把下面那句话里的 `PROMPT.md` 换成 `prompts/team-1-slot-1.md`（2–4 号位为 `slot-1` 到 `slot-3`）。*
+2. **直接复制下面这一句话发给 Agent**：
 
-## 写自己的程序
+   > 先完整阅读 `PROMPT.md` 和 `RULES.md`，按原题修改工作区根目录的 `bot.cpp` 写出可参赛的 C++17 程序（只需负责你自己的席位）；本次是离线运行，跳过依赖主办方服务的开场白、队伍邮箱、线上会议与线上交卷步骤，但请使用 `bench.cpp` 编译并完成本地多图压测迭代，完成后告诉我最终目录是当前工作区根目录。
 
-直接编辑 [workspace/my-bot/bot.cpp](workspace/my-bot/bot.cpp)（[workspace/baseline/](workspace/baseline/) 保留初始起手模板）：
+   - **想按节目一样限时倒计时？** 先按第 2 节初始化本地 `clock.py`，再把上面那句话末尾改成：「**请按 `python clock.py` 的倒计时推进，在最早交卷时间前不要停，持续用 `bench.cpp` 做多图压测并迭代优化，接近硬截止前确保根目录 `bot.cpp` 可编译并处于最强版本。**」
+3. **拿 AI 写好的程序上场**：交付目录是 **`解压目录/workspace`**（注意推车护送的 `bot.cpp` 在 `workspace/` 根目录，不在 `submission/`）。在仓库根目录启动 `server.py` 或用下面命令行开打。
 
-- 在 `namespace contestant` 中实现 `decide_self(eng, nav, my_pid)`，或带队内 24 位消息板的 4 参数版 `decide_self(eng, nav, my_pid, board)`。
-- 引擎会按席位在独立命名空间内编译 `bot.cpp`。完整规则、动作结构与迷雾裁剪字段见 [workspace/RULES.md](workspace/RULES.md)。
-- 也可直接用与正式赛同款的 [workspace/bench.cpp](workspace/bench.cpp) 做高速单机压测。
+---
 
-想让 AI 辅助编写 bot 时，把 [prompts/PROMPT.md](prompts/PROMPT.md) 的内容交给你的 AI 编程工具（同目录还保留了 EP1 正式赛队长和队员收到的原版提示词 `EP1_ORIGINAL_CAPTAIN.md` 与 `EP1_ORIGINAL_MEMBER.md` 供参考），或打包独立选手包后在解压目录中开发（详见 [PLAYER_PACKAGE.md](PLAYER_PACKAGE.md)）。
+## 2. 怎么计时，以及怎么改时长
 
-## 命令行指令
+- **注意（原件差异）**：`workspace.zip` 保留了节目原版 `workspace/clock.py`，它直接读取 Linux 容器路径 `/home/agent/.mech-lab/clock.json` 且没有本地兜底；在 Windows 或普通本机直接运行 `python clock.py` 会报找不到文件。
+- **本机一键启用计时 & 自定义时长**（推荐，跨平台通用）：解压后在 **`workspace/`** 目录运行下面这行命令，就会把 `clock.py` 替换为从**此刻开始**的本地倒计时（下面示例为节目原版 **80 分钟**硬截止、**60 分钟**最早交卷；想改成 30 分钟/20 分钟就把 `80` 和 `60` 改掉即可）：
 
-除 `bench.cpp` 压测外，以下命令均在**仓库根目录**执行；Linux / WSL 将开头的 `py -3` 换成 `python3`。
-
-常用参数说明：
-
-- `--team0` / `--team1` / `--team2`：传 1 个 ID 自动填满 4 席；传逗号分隔的 4 个 ID 分别指定 1–4 号位（1 号位为控无人机的队长）。
-- `--bot`：指定你的程序目录，所有填 `self` 的席位都会编译该目录的 `bot.cpp`。
-- `--map`：指定单张地图 ID，或填 `all` 做 6 张正式图轮换（默认 `all`）。
-- `--names`：可选，逗号分隔自定义三支队伍名。
-
-### 用自己的程序 + 陪练试打
-
-用自己的程序打 1 号位队长 + 3 名二档陪练，对阵 3 档队与 4 档队：
-
-```powershell
-py -3 -m arena.public_match --game escort --bot games/ai-escort/workspace/my-bot --team0 self,tier2_mid,tier2_mid,tier2_mid --team1 tier3_strong --team2 tier4_master --map vortex --games 2 --seed 42
+```bash
+python -c "import pathlib, time; hard, earliest = 80, 60; pathlib.Path('clock.py').write_text('\n'.join(['import json, time', f'START, HARD, EARLIEST = {time.time():.3f}, {hard*60.0}, {earliest*60.0}', 'el = max(0.0, time.time() - START); rem = max(0.0, HARD - el)', f'out = dict(elapsed_minutes=round(el/60,2), remaining_minutes=round(rem/60,2), hard_minutes={hard}, earliest_minutes={earliest}, earliest_reached=el>=EARLIEST, hard_stop_reached=el>=HARD)', 'print(json.dumps(out, ensure_ascii=False))']) + '\n', encoding='utf-8')"
 ```
 
-4 个席位全用自己的程序，6 图轮换对阵双 4 档大师队：
+> 运行后执行 `python clock.py` 或 `python clock.py --json` 都会输出包含已用/剩余分钟数的 JSON，从 `0.0 / 80` 分钟开始走动。重新运行一次即可重置起点或修改分钟数。若你在 Linux 容器中运行且存在 `/home/agent/.mech-lab/clock.json`，直接在该 JSON 里写 `start_epoch` 与 `hard_seconds` 也可驱动原版 `clock.py`。
+
+---
+
+## 3. 批量跑几万局 & 覆盖所有组合
+
+推车护送每局是 3 队 12 人，共有 6 张正式图 × 6 种出生位排列 = **36 个图位组合**。使用 `arena.tournament` 可自动覆盖所有 3 队组合、全部地图与出生位排列，并多核并行跑出总榜（**在仓库根目录执行**，Linux / WSL 将 `py -3` 换成 `python3`）：
+
+### EP1 原班三队全图全出生位批量跑 3,600 局（或 10,000 局）
 
 ```powershell
-py -3 -m arena.public_match --game escort --bot games/ai-escort/workspace/my-bot --team0 self,self,self,self --team1 tier4_master --team2 tier4_master --map all --games 6 --seed 1
+# 36 个图位组合完整跑 100 轮 = 3,600 局（想跑 10,000 局直接写 --games 10000）
+py -3 -m arena.tournament --game escort --bracket ep1 --map all --games 3600 --workers 4
 ```
 
-### EP1 原班三队（6 图轮换）
+### 加入你自己的程序（四排或带陪练），与 EP1 三队全组合循环赛
+
+4 支队伍选 3 队同场共 `C(4, 3) = 4` 种三队组合 × 36 个图位 = `144` 局为一完整轮：
 
 ```powershell
+# 自己的程序 4 席四排加入，与 GPT/Gemini/Claude 三队全组合跑 1 完整轮（144 局）
+py -3 -m arena.tournament --game escort --bot "解压目录/workspace" --rounds 1 --workers 4
+
+# 自己的程序当 1 号位队长 + 3 名 2 档陪练，只跑包含自己的组合（3×36=108 局，或 --games 1080）
+py -3 -m arena.tournament --game escort --bot "解压目录/workspace" --teammates tier2_mid --focus --rounds 1 --workers 4
+```
+
+### 自定义多支混编战队同场循环
+
+```powershell
+py -3 -m arena.tournament --game escort --bracket ep1 --team "我的混编=解压目录/workspace,sol,carbon,opus" --team "大师队=tier4_master" --games 1000 --workers 4
+```
+
+### 实用参数与断点续跑
+
+- `--bracket`：内置战队池，默认 `ep1`（EP1 三队），可选 `practice`（T2/T3/T4 三队）、`ep1+practice`（6 支战队，共 `C(6,3)=20` 种三队组合）或 `none`（仅用 `--team`/`--bot`）。
+- `--dry-run`：先看三队组合数、图位数与每队场数，不实际开打。
+- `--replays 10`：默认 `0`（不记录也不写逐局大回放，裁判跳过录制提速明显且不占磁盘）；需要抽查 3D 录像时设为前 N 局。
+- `--resume output/tournament-escort-xxx`：中断后无缝续跑。
+- 完成后输出 **`leaderboard.md`**（含场均分、胜率、场均推车进度、场均击杀）、**`summary.json`** 与 **`ledger.jsonl`**。
+
+---
+
+## 4. 网页控制台、单阵容试打与 `bench.cpp` 高速压测
+
+启动控制台后打开 <http://127.0.0.1:8786/?game=escort>：
+
+- 先选地图（单图或「6 张正式图轮换」）和快捷阵容，再把任意席位改为「我的程序」，填入 `解压目录/workspace` 绝对路径。
+- 回放保存为 JSON，可在本地控制台的 3D 回放台直接播放。
+
+固定阵容命令行对战（仓库根目录执行）：
+
+```powershell
+# 自己的程序打 1 号位队长 + 3 名二档陪练，对阵 3 档与 4 档队
+py -3 -m arena.public_match --game escort --bot "解压目录/workspace" --team0 self,tier2_mid,tier2_mid,tier2_mid --team1 tier3_strong --team2 tier4_master --map vortex --games 2 --seed 42
+
+# 4 席全用自己的程序，6 图轮换对阵双大师队
+py -3 -m arena.public_match --game escort --bot "解压目录/workspace" --team0 self,self,self,self --team1 tier4_master --team2 tier4_master --map all --games 6 --seed 1
+
+# EP1 原班三队（6 图轮换）
 py -3 -m arena.public_match --game escort --team0 astra,sol,stepfun,glm --team1 neon,carbon,kimi,deepseek --team2 fable,opus,qwen,minimax --map all --games 2 --seed 1
+
+# 打包不含正式选手源码的独立本地练习包
+py -3 -m arena.package --game escort --out output/escort-player-package.zip
 ```
 
-### 自己的程序与正式选手自由混搭
-
-```powershell
-py -3 -m arena.public_match --game escort --bot games/ai-escort/workspace/my-bot --team0 self,sol,carbon,opus --team1 astra,neon,fable,tier4_master --team2 tier3_strong --map vortex --games 1 --seed 42
-```
-
-### 使用 `bench.cpp` 高速本地压测
-
-在 `games/ai-escort/` 目录执行（Linux / WSL 去掉 `-static` 与 `.exe`）：
+使用与正式赛同款的 `bench.cpp` 做高速单机压测（在 `games/ai-escort/` 执行，Linux / WSL 去掉 `-static` 与 `.exe`）：
 
 ```powershell
 cd games/ai-escort
@@ -69,17 +102,11 @@ g++ -O2 -std=c++17 -fno-fast-math -ffp-contract=off -static -I. -Iworkspace/my-b
 ..\..\output\escort-bench.exe --slot 0 --teammates tier2_mid --suite --vs tier2_mid,tier3_strong --seed 42
 ```
 
-### 打包独立选手包
+> 本地直接编译运行，无 Docker 隔离，请只运行你信任的代码。手写策略见 [workspace/my-bot/bot.cpp](workspace/my-bot/bot.cpp) 与 [workspace/RULES.md](workspace/RULES.md)。
 
-用起手模板初始化 `workspace/my-bot/`，生成可单独分发给 AI 工具的压缩包：
+---
 
-```powershell
-py -3 -m arena.package --game escort --out output/escort-player-package.zip
-```
-
-> 每批开始时编译一次，整批使用相同程序。逐局回放 `.json` 与 `summary.json` 保存在仓库根目录的 `output/`。
-
-## 内置陪练、选手与地图 ID
+## 5. 内置陪练、选手与地图 ID
 
 ### 内置陪练（5 档）
 
@@ -99,28 +126,10 @@ py -3 -m arena.package --game escort --out output/escort-player-package.zip
 | Gemini 队 | `neon` (Neon) | `carbon` (Carbon) | `kimi` (Kimi) | `deepseek` (DeepSeek) |
 | Claude 队 | `fable` (Fable) | `opus` (Opus) | `qwen` (Qwen) | `minimax` (MiniMax) |
 
-### 地图列表（6 张）
+### 6 张正式地图（`--map all` 按顺序轮换）
 
-| ID | 地图名 |
-| --- | --- |
-| `vortex` | 星旋回廊 |
-| `orbit` | 星环枢纽 |
-| `hive` | 蜂巢花园 |
-| `prism` | 棱镜温室 |
-| `clover` | 三叶迷园 |
-| `bastion` | 星芒堡垒 |
-
-传 `--map all` 时按上述 6 张正式图轮换。
-
-## 目录说明
-
-- `workspace/my-bot/bot.cpp`：你的程序工作文件
-- `workspace/baseline/bot.cpp`：初始起手模板备份
-- `workspace/bench.cpp`：与正式赛一致的 C++ 本地压测器
-- `workspace/RULES.md`：完整规则、动作与迷雾字段说明
-- `entrants/`：EP1 正式赛 12 位选手源码与 `roster.json`
-- `game/`：全部数值表 `rules.json` 与 6 张地图 `maps.json`
-- `prompts/`：本地开发提示词与 EP1 原版队长/队员提示词
-- `native/`：C++17 引擎、裁判、席位进程壳与 5 档内置陪练
-- `replay/`：纯程序化建模的 Three.js 3D 回放器
-- `assets/CREDITS.md`：程序化建模与 Three.js 开源说明
+| ID | 地图名 | ID | 地图名 |
+| --- | --- | --- | --- |
+| `vortex` | 星旋回廊 | `prism` | 棱镜温室 |
+| `orbit` | 星环枢纽 | `clover` | 三叶迷园 |
+| `hive` | 蜂巢花园 | `bastion` | 星芒堡垒 |
