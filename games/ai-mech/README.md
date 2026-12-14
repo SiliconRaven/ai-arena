@@ -8,9 +8,36 @@
 
 ## 1. 一句话让你的 AI 写参赛程序
 
-机甲大战分**两种玩法**，二选一即可：
+机甲大战支持**三种测法**：**2 个模型真正组队沟通联调（还原节目）**、**单人离线写 1 台机甲**、或**单人写双机单人赛（2 台机甲）**。
 
-### 玩法 A：写单台机甲（团体赛，和队友凑 140 金）
+### 测法 A：2 个模型组队联调（还原节目，带邮件沟通与联合合练，推荐）
+
+仓库自带本地双人组队协作枢纽 **`arena.team_hub`**，原生支持原版 `team.py`（发邮件、收邮件、发布版本、看队友配装）、`practice.py`（`--teammate` 携队友已发布版本真机合练并保存回放）、`opening.py`、`finalize.py`、`clock.py` 以及实时网页围观页，**无需手动配任何环境变量**：
+
+1. **在仓库根目录一条命令准备 2 个隔离工作区并启动组队枢纽**（可自由改 `--hard-minutes` 总时长与 `--earliest-minutes` 最早交卷时间，`--round 1` 或 `2`）：
+
+```powershell
+py -3 -m arena.team_hub --game mech --prepare output/mech-team --round 1 --hard-minutes 60 --earliest-minutes 50 --names "模型A,模型B"
+```
+
+   - 启动后打开 **<http://127.0.0.1:8790/>** 即可实时围观两个 Agent 发邮件商量 140 金预算分配、互相发布版本并合练。
+   - 该命令会在 `output/mech-team/` 下生成 `seat-0/` 与 `seat-1/` 两个独立目录，均已放好 `PROMPT.md` 并接通本地枢纽与倒计时。
+
+2. **分别开 2 个编程 Agent 窗口**（可用两个不同模型），各自只打开 `seat-0/` 与 `seat-1/`，直接复制下面这一句话发给两个 Agent：
+
+   > 先完整阅读 `PROMPT.md`、`README.md`、`RULES.md` 和 `game/rules.json`；本地队伍枢纽与倒计时已直接连通，请用 `python opening.py` 说开场白，用 `python team.py send` / `inbox` 与队友商量分工与 140 金预算，用 `python team.py publish` 发布版本并用 `python practice.py --teammate` 合练，按 `python clock.py` 倒计时持续优化，最后将最终程序与配装留在 `submission/` 并运行 `python finalize.py`。
+
+3. **写完后把这 2 台机甲组成一支完整战队去打二轮 8 队全循环（或看 3D 回放）**：
+
+```powershell
+# 看 2 局 3D 回放（对阵 Astra + DeepSeek 二轮队）
+py -3 -m arena.mech_match --bots "A1=output/mech-team/seat-0/submission" "A2=output/mech-team/seat-1/submission" astra-team2 deepseek-team2 --games 2 --seed 42
+
+# 挑战全部 8 支二轮强队（8 对手 × 换边 2 × 12 图 = 192 局）
+py -3 -m arena.tournament --game mech --bracket team2 --team "我的双人队=output/mech-team/seat-0/submission,output/mech-team/seat-1/submission" --focus --games 192 --workers 4
+```
+
+### 测法 B：单人离线写 1 台机甲（不开组队服务）
 
 1. **只给 AI 看测评包，不要打开整座仓库**：下载并解压 [`workspace.zip`](workspace.zip)，用你的编程 Agent 打开 **`workspace/round-1/starter/`**。
 2. **直接复制下面这一句话发给 Agent**（可把 `astra-deepseek/seat-0` 换成 `../prompts/` 下任意席位）：
@@ -19,7 +46,7 @@
 
 3. **交付目录**：**`解压目录/workspace/round-1/starter/submission`**（含 `bot.cpp` 与 `loadout.json`）。
 
-### 玩法 B：一个人同时写两台机甲（双机单人赛，两机合计 ≤ 140 金）
+### 测法 C：一个人同时写两台机甲（双机单人赛，两机合计 ≤ 140 金）
 
 1. 解压 [`workspace.zip`](workspace.zip)，用编程 Agent 打开 **`workspace/round-2/starter/`**。
 2. **直接复制下面这一句话发给 Agent**：
@@ -28,7 +55,7 @@
 
 3. **交付目录**：**`解压目录/workspace/round-2/starter/submission-solo/mech-1`** 与 **`mech-2`**。
 
-> **想按节目一样限时倒计时？** 先按第 2 节启动/修改计时，再在上面任意一句话末尾加上：「**请按 `python clock.py` 的倒计时推进，最早交卷时间前不要停，持续测试和迭代优化，接近硬截止前确保最终提交目录可编译且处于最强版本。**」
+> **单人离线模式想按节目一样限时倒计时？** 先按第 2 节启动/修改计时，再在上面测法 B / C 的一句话末尾加上：「**请按 `python clock.py` 的倒计时推进，最早交卷时间前不要停，持续测试和迭代优化，接近硬截止前确保最终提交目录可编译且处于最强版本。**」（测法 A 组队枢纽已自带统一倒计时。）
 
 ---
 

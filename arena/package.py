@@ -14,7 +14,7 @@ SHARED_FILES = (
     "LICENSE", "start.cmd", "server.py", "index.html",
     "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py", "arena/chain_match.py",
     "arena/public_match.py", "arena/replay.py", "arena/package.py", "arena/mech_match.py",
-    "arena/tournament.py",
+    "arena/tournament.py", "arena/team_hub.py",
 )
 GAME_FILES = (
     "workspace/RULES.md", "prompts/PROMPT.md", "PLAYER_PACKAGE.md", "rules.json",

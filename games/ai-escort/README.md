@@ -8,6 +8,34 @@
 
 ## 1. 一句话让你的 AI 写参赛程序
 
+推车护送支持**单人写 1 席**和**4 个模型真正组队联调（带邮件、会议室、共享池与合练）**两种测法：
+
+### 测法 A：4 个模型组队联调（还原节目，推荐）
+
+仓库自带本地四人组队协作枢纽 **`arena.team_hub`**，内置队内邮件（`team_mail.py`）、讨论室（`team_meeting.py`）、版本共享池与黑盒合练（`team_practice.py`）、统一倒计时（`clock.py`）和实时网页围观页，**无需手动配任何环境变量**：
+
+1. **在仓库根目录一条命令准备 4 个隔离工作区并启动组队枢纽**（可自由改 `--hard-minutes` 总时长与 `--earliest-minutes` 最早交卷时间）：
+
+```powershell
+py -3 -m arena.team_hub --game escort --prepare output/escort-team --hard-minutes 80 --earliest-minutes 60 --names "队长,二号,三号,四号"
+```
+
+   - 启动后打开 **<http://127.0.0.1:8790/>** 即可实时围观 4 个 Agent 发邮件、开会、上传共享版本与跑合练。
+   - 该命令会在 `output/escort-team/` 下自动生成 4 个互不干扰的目录：`slot-0/`（队长，控无人机）和 `slot-1/`、`slot-2/`、`slot-3/`（队员），每个目录已自动放好对应席位的 `PROMPT.md` 并接通本地枢纽。
+
+2. **分别开 4 个编程 Agent 窗口**（Claude Code / Codex / Cursor / Antigravity 等，可用 4 个不同模型），各自只打开对应的 `slot-0/`、`slot-1/`、`slot-2/`、`slot-3/` 文件夹，直接复制下面同一句话发给每个 Agent（启动终端也会逐席打印）：
+
+   > 先完整阅读 `PROMPT.md` 和 `RULES.md`；本地队伍枢纽与倒计时已直接连通，请先用 `python opening_statement.py` 说开场白，用 `python team_mail.py` / `team_meeting.py` 与队友沟通战术，修改当前目录 `bot.cpp` 并用 `python team_practice.py share` / `squad` 与队友合练，按 `python clock.py` 倒计时迭代优化，到最早交卷时间后用 `python team_submit.py` 登记最终版本。
+
+3. **写完后把这 4 个模型组成一支完整战队拉去打正式赛**：
+
+```powershell
+# 让你的 4 人战队加入 EP1 原班三队（GPT / Gemini / Claude），全组合 × 6 图 × 6 出生位循环赛
+py -3 -m arena.tournament --game escort --bracket ep1 --team "我的四人队=output/escort-team/slot-0,output/escort-team/slot-1,output/escort-team/slot-2,output/escort-team/slot-3" --focus --rounds 1 --workers 4
+```
+
+### 测法 B：单人离线写 1 席（最简，不开组队服务）
+
 1. **只给 AI 看测评包，不要打开整座仓库**：下载并解压本目录的 [`workspace.zip`](workspace.zip)，用你的编程 Agent 打开解压后的 **`workspace/`** 文件夹（避免 AI 看到 `entrants/` 里其他选手源码）。
    - *默认 `PROMPT.md` 是队长席（1 号位，控无人机）；如果想让 AI 写队员席，把下面那句话里的 `PROMPT.md` 换成 `prompts/team-1-slot-1.md`（2–4 号位为 `slot-1` 到 `slot-3`）。*
 2. **直接复制下面这一句话发给 Agent**：

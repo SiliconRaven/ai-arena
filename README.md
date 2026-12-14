@@ -45,6 +45,20 @@ python -c "import json, time, pathlib; p = pathlib.Path.home()/'.kb-lab'/'clock.
 
 然后在发给 Agent 的那一句话末尾加上：**「请按 `python clock.py` 的倒计时推进，最早交卷时间前不要停，持续测试和迭代优化，截止前把最强版本放到最终交付目录。」**（链球大战和推车护送的本地计时改法见各自 `README.md` 第 2 节。）
 
+### 多模型组队沟通与联调（机甲 2 人组队 / 推车 4 人组队）
+
+想让 **2 个模型组队写机甲大战** 或 **4 个模型组队写推车护送**，并像节目里一样互相发队内邮件、开会讨论、上传共享版本、携队友真机合练、共享统一倒计时？直接用仓库自带的本地组队协作枢纽 **`arena.team_hub`**：
+
+```powershell
+# 机甲大战：自动准备 2 个隔离工作区（seat-0 / seat-1）并启动本地邮件 + 合练 + 计时枢纽
+py -3 -m arena.team_hub --game mech --prepare output/mech-team --hard-minutes 60 --earliest-minutes 50
+
+# 推车护送：自动准备 4 个隔离工作区（slot-0..slot-3）并启动本地邮件 + 会议室 + 共享池合练 + 计时枢纽
+py -3 -m arena.team_hub --game escort --prepare output/escort-team --hard-minutes 80 --earliest-minutes 60
+```
+
+启动后打开 **<http://127.0.0.1:8790/>** 可实时围观各 Agent 的队内邮件、会议记录、发布版本与合练结果，终端会直接打印发给每个席位的一句话指令（无需配任何环境变量）。完整组队测试与组队出战命令详见[机甲大战指南](games/ai-mech/README.md#1-一句话让你的-ai-写参赛程序)与[推车护送指南](games/ai-escort/README.md#1-一句话让你的-ai-写参赛程序)。
+
 > 测评包保留节目原件与 SHA-256 校验，不包含赛务账号、在线练习服务、个人作答、队内邮箱或旧比赛回放。若只想快速本地试跑，也可在控制台下载「本地练习版」。
 
 ## 批量跑几万局 & 覆盖所有组合（`arena.tournament`）
@@ -114,7 +128,7 @@ python3 server.py
 - `games/ai-chain/`：链球大战（规则、八张地图、陪练、正式选手、裁判、测评包与 3D 回放）
 - `games/ai-dungeon/`：机器人小队（首期三兵种裁判、Python 交卷、测评包与离线回放）
 - `games/ai-mech/`：机甲大战（机甲裁判、64 席配装、测评包与 3D 回放）
-- `arena/`：六款游戏共用的编译、单阵容对战、批量循环赛（`tournament.py`）与打包模块
+- `arena/`：六款游戏共用的编译、单阵容对战、批量循环赛（`tournament.py`）、本地组队枢纽（`team_hub.py`）与打包模块
 - `server.py`、`index.html`、`start.cmd`：本地网页控制台入口
 - `output/`：运行结果、回放与编译缓存（不纳入 Git）
 
