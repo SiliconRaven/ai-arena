@@ -29,7 +29,7 @@
 | 下载工作区 | 要交给 AI 的原题 | 控制台选择的目录 |
 | --- | --- | --- |
 | [击退擂台](games/ai-knockback/workspace.zip) | 第一轮 kb-0.12 原包和开题提示词 | `workspace/submission/` |
-| [全明星大乱斗](games/ai-smash/workspace.zip) | sm-1.3 通用起始包、开题模板和设备验证轮的 15 分钟提示词。正式轮展开原文未找回 | `workspace/submission/` |
+| [全明星大乱斗](games/ai-smash/workspace.zip) | sm-1.1 通用起始包、开题模板和设备验证轮的 15 分钟提示词。本站游戏使用 sm-1.3 裁判，正式轮展开原文未找回 | `workspace/submission/` |
 | [推车护送](games/ai-escort/workspace.zip) | 正式开题材料和 12 个席位的提示词。默认是队长席 | `workspace/`，根目录有 bot.cpp |
 | [链球大战](games/ai-chain/workspace.zip) | 上半场初始包和实际开题提示词，包内原版陪练面向 Linux | `workspace/submission/` |
 | [机器人小队](games/ai-dungeon/workspace.zip) | 首期三兵种开题包与提示词，哈希与九位选手的记录一致 | `workspace/submission/`，含 squad.json 和 Python 文件 |
