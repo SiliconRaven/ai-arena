@@ -134,6 +134,7 @@ python3 server.py
 
 ## 许可证与美术署名
 
+- **[角色立绘](arts/)**　21 个角色各有一个原图目录和单独的 `LICENSE.md`。[立绘许可清单](arts/LICENSE.md)区分 SiliconRaven 的六张 CC BY 4.0 立绘、B 站 UP 主 ZipZipPipe 的非商用署名作品、参考豆包官方形象制作的立绘和参考图来源不明的 MiMo。MiMo 未授权再使用。
 - **仓库源代码**：采用 [MIT 许可证](LICENSE)。
 - **作者原创美术素材**：采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)（可商用，需署名）。
 - **第三方与官方形象衍生素材（不可商用）**：前两期部分角色立绘及参考其生成的角色小人源自 B 站用户 **ZipZipPipe**，沿用原作者的**不可商用**许可；豆包（`doubao`）角色素材系参考豆包官方形象生成，亦**不可商用**。具体清单见 [击退擂台美术说明](games/ai-knockback/assets/CREDITS.md) 与 [全明星大乱斗美术说明](games/ai-smash/assets/CREDITS.md)。
