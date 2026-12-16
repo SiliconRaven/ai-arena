@@ -2,6 +2,7 @@
 *.cmd text eol=crlf
 games/*/entrants/**/*.cpp -text
 games/*/entrants/**/*.hpp -text
+games/*/entrants-extra/**/*.cpp -text
 games/*/workspace/practice/**/*.cpp -text
 games/*/workspace/practice/**/*.hpp -text
 games/ai-smash/rules.json -text

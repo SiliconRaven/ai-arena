@@ -56,6 +56,11 @@ class Game:
     def competitors(self):
         return json.loads((self.root / 'entrants/roster.json').read_text(encoding='utf-8'))
 
+    def extras(self):
+        """Side-episode contestants: selectable by ID, never part of the default pool."""
+        path = self.root / 'entrants-extra/roster.json'
+        return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else []
+
     def practice(self):
         if self.mode == 'chain':
             return list(chain_match.PRACTICE)
@@ -97,7 +102,7 @@ class Game:
         if self.mode == 'team_mech':
             maps = mech_match.map_options(self.root)
         return {'id': self.id, 'title': self.title, 'mode': self.mode, 'default_bot': default_bot,
-                'include_bot': self.include_bot or not competitors, 'roster': competitors + practice,
+                'include_bot': self.include_bot or not competitors, 'roster': competitors + practice + self.extras(),
                 'characters': self.characters,
                 'maps': maps,
                 'kill_points': self.rules['scoring']['kill_weight_c']*100 if self.mode == 'chain' else None,
@@ -139,6 +144,8 @@ def select(bot, ids, *, game=DEFAULT_GAME):
         raise ValueError(f'请选择 {count} 位内置选手')
     entries = {entry['id']: (entry['name'], game.root / 'entrants' / entry['id'])
                for entry in game.competitors()}
+    entries.update({entry['id']: (entry['name'], game.root / 'entrants-extra' / entry['id'])
+                    for entry in game.extras()})
     entries.update({entry['id']: (entry['name'], entry['id'] if game.mode == 'chain' else game.practice_root / entry['id'])
                     for entry in game.practice()})
     if any(key not in entries for key in ids):

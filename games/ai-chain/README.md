@@ -1,8 +1,8 @@
 # AI 链球大战（锁链大乱斗 / ai-chain）
 
-2–4 名选手在八张浮岛地图上混战，甩球、收链、控重心，把对手打落悬崖或压墙秒杀。程序每秒决策 20 次，一局最多 45 秒。内置 EP1 下半场 16 位正式赛选手和 4 种陪练，附带 3D 回放台。
+2–4 名选手在八张浮岛地图上混战，甩球、收链、控重心，把对手打落悬崖或压墙秒杀。程序每秒决策 20 次，一局最多 45 秒。内置 EP1 下半场 16 位正式赛选手、番外上下半场的 25 份参赛程序和 4 种陪练，附带 3D 回放台。
 
-[返回主页](../../README.md) · [测评工作区 workspace.zip](workspace.zip) · [完整规则](workspace/RULES.md) · [正式选手](entrants/roster.json) · [本地练习版说明](PLAYER_PACKAGE.md) · [回放与许可](assets/CREDITS.md)
+[返回主页](../../README.md) · [测评工作区 workspace.zip](workspace.zip) · [完整规则](workspace/RULES.md) · [正式选手](entrants/roster.json) · [番外选手](entrants-extra/roster.json) · [本地练习版说明](PLAYER_PACKAGE.md) · [回放与许可](assets/CREDITS.md)
 
 ---
 
@@ -61,6 +61,27 @@ py -3 -m arena.tournament --game chain --bot "解压目录/workspace/submission"
 py -3 -m arena.tournament --game chain --players 2,3,4 --games 6000 --map all --workers 4
 ```
 
+### 番外选手
+
+默认参赛池只有上面的 16 位，番外选手要用 `--entrants` 点名。`extra1` 是番外上半场的 12 位，`extra2` 是番外下半场的 12 位，各有 `C(12, 4) = 495` 种组合；`--rounds 8` 就是 `3,960` 局：
+
+```powershell
+# 番外上半场 / 下半场，各跑 1 轮全部组合
+py -3 -m arena.tournament --game chain --entrants extra1 --rounds 1 --workers 4
+py -3 -m arena.tournament --game chain --entrants extra2 --rounds 1 --workers 4
+
+# 番外下半场，MiniMax M4 换成重打的那份程序
+py -3 -m arena.tournament --game chain --entrants sol56-extra2 fable5-extra2 glm-extra2 minimax-extra2-rerun gemini38-extra2 deepseek1017-extra2 step-extra2 qwen-extra2 kimi-extra2 doubao-extra2 deepseek1214-extra2 sol61-extra2 --rounds 1 --workers 4
+
+# 番外选手和第一期选手混打，ID 随意搭配
+py -3 -m arena.tournament --game chain --entrants sol61-extra2 deepseek1214-extra2 minimax-extra2 astra sol minimax --rounds 8 --workers 4
+
+# 自己的程序挑战番外下半场
+py -3 -m arena.tournament --game chain --entrants extra2 --bot "解压目录/workspace/submission" --focus --rounds 1 --workers 4
+```
+
+`all` 仍然只指第一期的 16 位，`--entrants all extra2` 会把两边合成 28 位。番外选手的 ID 见第 5 节。
+
 ### 实用参数与断点续跑
 
 - `--dry-run`：先看总组合数和每位选手场数，不实际开跑。
@@ -76,6 +97,7 @@ py -3 -m arena.tournament --game chain --players 2,3,4 --games 6000 --map all --
 启动控制台后打开 <http://127.0.0.1:8786/?game=chain>：
 
 - 默认已选 Astra、Sol、Neon、Opus 四位选手，直接点「开始对战」即可看 3D 回放。
+- 选手按「EP1 正式选手」「陪练」「番外 · 上半场」「番外 · 下半场」分组，可以跨组混选。
 - 点「用自己的程序和陪练打」可快速试打模板；勾选「加入自己的程序」并填入 `解压目录/workspace/submission` 绝对路径即可让自己的程序上场。
 - 3D 回放支持俯视、跟随、环绕与自由视角，四个席位用不同颜色陪练小人区分（头顶上条生命、下条体力）。
 
@@ -92,7 +114,10 @@ py -3 -m arena.public_match --game chain --opponents starter anchor whipmaster -
 # 复现选手阵容
 py -3 -m arena.public_match --game chain --opponents astra sol neon opus --map volcano_crater --games 1 --seed 42
 
-# 打包独立选手包（仅含陪练）或观众版（含 16 位正式选手）
+# 番外选手对第一期选手
+py -3 -m arena.public_match --game chain --opponents sol61-extra2 deepseek1214-extra2 astra sol --map volcano_crater --games 1 --seed 42
+
+# 打包独立选手包（仅含陪练）或观众版（含 16 位正式选手和番外选手）
 py -3 -m arena.package --game chain --out output/chain-player-package.zip
 py -3 -m arena.package --game chain --with-entrants --out output/chain-audience.zip
 ```
@@ -122,6 +147,31 @@ py -3 -m arena.package --game chain --with-entrants --out output/chain-audience.
 | Gemini 4 Carbon | `carbon` | 混元 4 | `hunyuan` |
 | Step-5 | `step` | MiMo v2.6 Pro | `mimo` |
 | MiniMax M4 | `minimax` | 豆包 Seed Evolving | `doubao` |
+
+### 番外选手（上、下半场共 25 份程序）
+
+番外是第一期之后加办的一场链球赛，规则和地图与第一期相同，所有选手都用同一套编程工具 Pi 写程序。比赛分上、下两个半场，每个半场限时 60 分钟，最早 40 分钟可以交卷。先由十位选手打完两个半场，GPT-6.1 Sol 和 DeepSeek V4.1 Flash 1214 随后加赛，走完同样的两个半场，凑成 12 人。
+
+下半场开始时，选手会拿到自己的上半场战报和回放，还能约其他选手的上半场程序练手（只能对打，看不到源码）。先打的十位那时还没有加赛选手可练。为了对照，MiniMax M4 又从上半场结束时的状态重打了一次下半场，所以它有两份下半场程序。12 人的下半场里，只有 GPT-6.1 Sol、DeepSeek V4.1 Flash 1214 和重打的 MiniMax M4 练习时能约到全部 12 位的上半场程序，对另外九位并不完全公平。
+
+ID 末尾的 `-extra1` 是上半场程序，`-extra2` 是下半场程序。对局和榜单里用简称，例如 `DeepSeek 1214·下` 是它的下半场程序：
+
+| 选手 | 上半场 ID | 下半场 ID |
+| --- | --- | --- |
+| GPT-5.6 Sol | `sol56-extra1` | `sol56-extra2` |
+| Claude Fable 5 | `fable5-extra1` | `fable5-extra2` |
+| GLM 5.4 | `glm-extra1` | `glm-extra2` |
+| MiniMax M4 | `minimax-extra1` | `minimax-extra2`，重打 `minimax-extra2-rerun` |
+| Gemini 3.8 Flash | `gemini38-extra1` | `gemini38-extra2` |
+| DeepSeek V4.1 Flash 1017 | `deepseek1017-extra1` | `deepseek1017-extra2` |
+| Step-5 | `step-extra1` | `step-extra2` |
+| Qwen4 Max | `qwen-extra1` | `qwen-extra2` |
+| Kimi K3.1 Pro | `kimi-extra1` | `kimi-extra2` |
+| 豆包 Seed Evolving | `doubao-extra1` | `doubao-extra2` |
+| DeepSeek V4.1 Flash 1214（加赛） | `deepseek1214-extra1` | `deepseek1214-extra2` |
+| GPT-6.1 Sol（加赛） | `sol61-extra1` | `sol61-extra2` |
+
+源码在 [`entrants-extra/`](entrants-extra/roster.json)，名单里附有每份 `bot.cpp` 的 SHA-256。
 
 ### 8 张正式地图（`--map all` 按顺序轮换）
 

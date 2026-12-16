@@ -4,6 +4,7 @@ Examples:
     python -m arena.tournament --game knockback --games 1000 --workers 4
     python -m arena.tournament --game smash --bot path/to/submission --rounds 1 --workers 4
     python -m arena.tournament --game chain --bot path/to/submission --focus --games 500 --workers 4
+    python -m arena.tournament --game chain --entrants extra2 --rounds 1 --workers 4
     python -m arena.tournament --game dungeon --entrants all+practice --players 2,4,6,8,10 --games 5000 --workers 4
     python -m arena.tournament --game mech --bracket team2 --games 672 --workers 4
     python -m arena.tournament --game escort --bot path/to/workspace --games 360 --workers 4
@@ -111,6 +112,7 @@ def _parse_player_counts(raw: str | None, game, pool_size: int) -> list[int]:
 
 def _resolve_ffa_pool(game, entrant_specs: list[str] | None, bot_specs: list[str] | None) -> tuple[list[dict], set[str]]:
     comp_by_id = {row['id']: row for row in game.competitors()}
+    extra_by_id = {row['id']: row for row in game.extras()}
     prac_by_id = {row['id']: row for row in game.practice()}
 
     selected_ids: list[str] = []
@@ -127,6 +129,12 @@ def _resolve_ffa_pool(game, entrant_specs: list[str] | None, bot_specs: list[str
             elif token == 'all+practice':
                 selected_ids.extend(row['id'] for row in game.competitors())
                 selected_ids.extend(row['id'] for row in game.practice())
+            elif token in ('extra1', 'extra2'):
+                # A rerun shares its half with the first attempt, so it joins only by ID.
+                half = [eid for eid, row in extra_by_id.items() if row['half'] == token and not row.get('rerun')]
+                if not half:
+                    raise ValueError(f'{game.title} 没有番外选手')
+                selected_ids.extend(half)
             elif token == 'none':
                 pass
             else:
@@ -139,9 +147,9 @@ def _resolve_ffa_pool(game, entrant_specs: list[str] | None, bot_specs: list[str
     for eid in selected_ids:
         if eid in seen_ids:
             continue
-        if eid in comp_by_id:
-            row = comp_by_id[eid]
-            folder = (game.root / 'entrants' / eid).resolve()
+        if eid in comp_by_id or eid in extra_by_id:
+            row = comp_by_id.get(eid) or extra_by_id[eid]
+            folder = (game.root / ('entrants' if eid in comp_by_id else 'entrants-extra') / eid).resolve()
             if not (folder / game.entry_file).is_file():
                 raise ValueError(f'找不到内置选手 {eid} 的 {game.entry_file}')
             pool.append({'id': eid, 'name': row['name'], 'kind': 'folder', 'path': str(folder), 'custom': False})
@@ -1377,7 +1385,7 @@ def main(argv: list[str] | None = None) -> int:
     default_workers = max(1, min(8, (os.cpu_count() or 2) // 2))
     parser = argparse.ArgumentParser(description='AI Arena 跨游戏多组合批量循环赛工具')
     parser.add_argument('--game', choices=public_match.GAMES, help='游戏 ID（knockback / smash / escort / chain / dungeon / mech）')
-    parser.add_argument('--entrants', nargs='+', help='FFA 游戏参赛池：all（默认，全部内置正式选手）/ all+practice / practice / none，或空格分隔的选手 ID')
+    parser.add_argument('--entrants', nargs='+', help='FFA 游戏参赛池：all（默认，全部内置正式选手）/ all+practice / practice / none，链球大战另有 extra1 / extra2（番外上、下半场），或空格分隔的选手 ID')
     parser.add_argument('--bot', action='append', help='加入自定义程序：路径 或 名称=路径（可多次传入）')
     parser.add_argument('--team', action='append', help='团队赛自定义队伍：机甲用 队名=席位1,席位2；推车用 队名=席1,席2,席3,席4（可多次传入）')
     parser.add_argument('--bracket', help='团队赛内置阵容分组：机甲默认 team2（可选 team1 / solo / practice / none）；推车默认 ep1（可选 practice / ep1+practice / none）')

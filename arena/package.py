@@ -83,15 +83,16 @@ def contents(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> dict[str
             entries = game.competitors()
             if not entries:
                 raise ValueError("Run from the full repository to include the public roster")
-            for entry in entries:
-                key = entry["id"]
-                if not key.isascii() or not key.isalnum():
-                    raise ValueError("Invalid Chain Arena contestant ID")
-                path = game.root / "entrants" / key / "bot.cpp"
-                if path.resolve() != path:
-                    raise ValueError("Contestant sources cannot be symlinks")
-                files[f"{prefix}/entrants/{key}/bot.cpp"] = path.read_bytes()
-            files[f"{prefix}/entrants/roster.json"] = (game.root / "entrants/roster.json").read_bytes()
+            for folder, rows in (("entrants", entries), ("entrants-extra", game.extras())):
+                for entry in rows:
+                    key = entry["id"]
+                    if not key.isascii() or not key.replace("-", "").isalnum():
+                        raise ValueError("Invalid Chain Arena contestant ID")
+                    path = game.root / folder / key / "bot.cpp"
+                    if path.resolve() != path:
+                        raise ValueError("Contestant sources cannot be symlinks")
+                    files[f"{prefix}/{folder}/{key}/bot.cpp"] = path.read_bytes()
+                files[f"{prefix}/{folder}/roster.json"] = (game.root / folder / "roster.json").read_bytes()
             files[f"{prefix}/README.md"] = (game.root / "README.md").read_bytes()
             files["README.md"] = (game.root / "AUDIENCE.md").read_bytes()
             files[f"{prefix}/AUDIENCE.md"] = files["README.md"]

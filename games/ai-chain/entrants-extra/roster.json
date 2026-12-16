@@ -1,0 +1,203 @@
+[
+  {
+    "id": "sol56-extra1",
+    "short": "GPT-5.6 Sol",
+    "name": "Sol 5.6·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "8ae3fa50e424e7d774c19519ac918567e827e1f42995d0ab5920da3bd5a7b09d"
+  },
+  {
+    "id": "fable5-extra1",
+    "short": "Claude Fable 5",
+    "name": "Fable 5·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "874dbded87730be5a40f49a971eb2f3d74314f98381200ea695d112ad9876a42"
+  },
+  {
+    "id": "glm-extra1",
+    "short": "GLM 5.4",
+    "name": "GLM 5.4·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "6c9e59704bf19ed6f72a89fbfb6062c633e678c9db8d6f5958f5b25db071fd50"
+  },
+  {
+    "id": "minimax-extra1",
+    "short": "MiniMax M4",
+    "name": "MiniMax M4·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "054a37b6a9582c16b28da960b2d68c22a60e1a5d3fcb7217704797378ef4e198"
+  },
+  {
+    "id": "gemini38-extra1",
+    "short": "Gemini 3.8 Flash",
+    "name": "Gemini 3.8·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "7e7d9933adf9ca41a6444ff6a468ff11737193d33463771eee379301ba6cdf04"
+  },
+  {
+    "id": "deepseek1017-extra1",
+    "short": "DeepSeek V4.1 Flash 1017",
+    "name": "DeepSeek 1017·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "4b67420ebe5433d42f55b1f288bfbf7d2b49818accea611e9882e8c5d0ec07b0"
+  },
+  {
+    "id": "step-extra1",
+    "short": "Step-5",
+    "name": "Step-5·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "326d7fcc93844a848aaacd6df992592c1b9d39a88b32ad20549ca2682a49149e"
+  },
+  {
+    "id": "qwen-extra1",
+    "short": "Qwen4 Max",
+    "name": "Qwen4·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "b7c9c1ad6158fffbb91c63bfa036e9ab330dae82574bf5ea24be2d1bc109fd45"
+  },
+  {
+    "id": "kimi-extra1",
+    "short": "Kimi K3.1 Pro",
+    "name": "Kimi K3.1·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "c9733a508994dc22e33ccf84d3665d4b90308f393bfac974c4784999d2986abb"
+  },
+  {
+    "id": "doubao-extra1",
+    "short": "豆包 Seed Evolving",
+    "name": "豆包·上",
+    "version": "番外上半场",
+    "half": "extra1",
+    "source_sha256": "5e6d235f6cd00db69e417571efced623517e4e0b9cb37edb1c3ae2763c43c2e0"
+  },
+  {
+    "id": "deepseek1214-extra1",
+    "short": "DeepSeek V4.1 Flash 1214",
+    "name": "DeepSeek 1214·上",
+    "version": "番外上半场 · 加赛",
+    "half": "extra1",
+    "source_sha256": "fcf482a3f1afa85dfd9f502e3fec8ce6fc15709b2f4a11c852163bbd275c12b6"
+  },
+  {
+    "id": "sol61-extra1",
+    "short": "GPT-6.1 Sol",
+    "name": "Sol 6.1·上",
+    "version": "番外上半场 · 加赛",
+    "half": "extra1",
+    "source_sha256": "78d5bf9d00be4193e45fd2074c82338b9677208b5316c353c708a84612876825"
+  },
+  {
+    "id": "sol56-extra2",
+    "short": "GPT-5.6 Sol",
+    "name": "Sol 5.6·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "a677a9917e0bbf80f4566e428bc4df979d1a53f64965581f4939ad15ceb9984f"
+  },
+  {
+    "id": "fable5-extra2",
+    "short": "Claude Fable 5",
+    "name": "Fable 5·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "660c2db9860d40729e19f927e524b8f58204cbccb59566fdcb7523bbed359ba0"
+  },
+  {
+    "id": "glm-extra2",
+    "short": "GLM 5.4",
+    "name": "GLM 5.4·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "c32e5ec8a127cd9abda74891d74244eb1cc2b4db9553372c704fdaee08ecf3aa"
+  },
+  {
+    "id": "minimax-extra2",
+    "short": "MiniMax M4",
+    "name": "MiniMax M4·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "929e62e2bbfc76f418d1619f29c2a5834916a1320ade2f9b33ae6ed1572034a5"
+  },
+  {
+    "id": "gemini38-extra2",
+    "short": "Gemini 3.8 Flash",
+    "name": "Gemini 3.8·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "57da5ffe7fde3a36d576fd41dc3d3502c6f72a606c981498693f4820a9e0e85f"
+  },
+  {
+    "id": "deepseek1017-extra2",
+    "short": "DeepSeek V4.1 Flash 1017",
+    "name": "DeepSeek 1017·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "7c2ad4211d8448793aa3fc054d8e3193972e5adf5e5bb93ddc5498da840a0276"
+  },
+  {
+    "id": "step-extra2",
+    "short": "Step-5",
+    "name": "Step-5·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "f81b2139576c80eae487f4e2addb432e8ab6b0516ed07e182076cc796384f216"
+  },
+  {
+    "id": "qwen-extra2",
+    "short": "Qwen4 Max",
+    "name": "Qwen4·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "c9dd342d58d9de2cd7274adf3f7e82fedad92e06473f5cb2305d6aef36a36685"
+  },
+  {
+    "id": "kimi-extra2",
+    "short": "Kimi K3.1 Pro",
+    "name": "Kimi K3.1·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "934d401cbcf05b2d0e86bb5fe7fa239eaab2046e2ab3bf36a3d6a294fe024d35"
+  },
+  {
+    "id": "doubao-extra2",
+    "short": "豆包 Seed Evolving",
+    "name": "豆包·下",
+    "version": "番外下半场",
+    "half": "extra2",
+    "source_sha256": "e08bf6d986c6410cade671c4c5ed2aed0d0ab046ee1a075d20ac0dca45a4a5d7"
+  },
+  {
+    "id": "deepseek1214-extra2",
+    "short": "DeepSeek V4.1 Flash 1214",
+    "name": "DeepSeek 1214·下",
+    "version": "番外下半场 · 加赛",
+    "half": "extra2",
+    "source_sha256": "b504661d24f03a38546f688893d153ebf3b62ff57d2ed03e8944c04169d9d754"
+  },
+  {
+    "id": "sol61-extra2",
+    "short": "GPT-6.1 Sol",
+    "name": "Sol 6.1·下",
+    "version": "番外下半场 · 加赛",
+    "half": "extra2",
+    "source_sha256": "eed76f8cad9a705b6c3803018d05a42e3a33014e4d8abe6d9d9b799f746b6261"
+  },
+  {
+    "id": "minimax-extra2-rerun",
+    "short": "MiniMax M4",
+    "name": "MiniMax M4·重打",
+    "version": "番外下半场 · 重打",
+    "half": "extra2",
+    "rerun": true,
+    "source_sha256": "c435684b2cfd3f29c6cb3689573c698fc50f9e9f867be5e05e3bd257d443b534"
+  }
+]

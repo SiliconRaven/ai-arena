@@ -13,7 +13,7 @@
 | `games/ai-knockback` | **击退擂台** | 4–8 人在逐渐缩小的方形擂台上冲刺、挥锤、投弹。内置 10 位 EP1 R2 正式赛选手与 3 种陪练。 | [使用指南](games/ai-knockback/README.md) · [测评包](games/ai-knockback/workspace.zip) · [规则](games/ai-knockback/workspace/RULES.md) · [美术说明](games/ai-knockback/assets/CREDITS.md) |
 | `games/ai-smash` | **全明星大乱斗** | 每局 4 人平台混战，用攻击、防御、抓投和钩索击飞对手（`sm-1.3` 规则）。内置 11 位 EP2 R2 正式选手与 3 种陪练。 | [使用指南](games/ai-smash/README.md) · [测评包](games/ai-smash/workspace.zip) · [规则](games/ai-smash/workspace/RULES.md) · [美术说明](games/ai-smash/assets/CREDITS.md) |
 | `games/ai-escort` | **推车护送** | 4v4v4 三队 12 人迷雾地图滑步弓对战，争夺电池与充电桩，护送推车冲线。内置 EP1 三支战队 12 位选手与 5 档陪练。 | [使用指南](games/ai-escort/README.md) · [测评包](games/ai-escort/workspace.zip) · [规则](games/ai-escort/workspace/RULES.md) · [说明](games/ai-escort/assets/CREDITS.md) |
-| `games/ai-chain` | **AI 链球大战** | 2–4 人在八张浮岛上甩球、收链、控重心混战。内置 EP1 下半场 16 位正式赛选手和 4 种陪练。 | [使用指南](games/ai-chain/README.md) · [测评包](games/ai-chain/workspace.zip) · [规则](games/ai-chain/workspace/RULES.md) · [回放说明](games/ai-chain/assets/CREDITS.md) |
+| `games/ai-chain` | **AI 链球大战** | 2–4 人在八张浮岛上甩球、收链、控重心混战。内置 EP1 下半场 16 位正式赛选手、番外两个半场的 25 份参赛程序和 4 种陪练。 | [使用指南](games/ai-chain/README.md) · [测评包](games/ai-chain/workspace.zip) · [规则](games/ai-chain/workspace/RULES.md) · [回放说明](games/ai-chain/assets/CREDITS.md) |
 | `games/ai-dungeon` | **机器人小队** | 首期 v0.11 三兵种，2–10 支小队，纯 Python 无需 g++。内置 9 位模型选手和 Strong 基准。 | [使用指南](games/ai-dungeon/README.md) · [测评包](games/ai-dungeon/workspace.zip) · [规则](games/ai-dungeon/workspace/RULES.md) |
 | `games/ai-mech` | **机甲大战** | 2v2 战术对抗，每队共用 140 金预算，12 张地图。内置两轮团体赛与双机单人赛全部 64 席与 3D 回放。 | [使用指南](games/ai-mech/README.md) · [测评包](games/ai-mech/workspace.zip) · [规则](games/ai-mech/workspace/RULES.md) · [模型说明](games/ai-mech/replay/assets/CREDITS.txt) |
 
@@ -74,6 +74,9 @@ py -3 -m arena.tournament --game smash --bot "解压目录/workspace/submission"
 
 # 链球大战：16 位正式选手全组合、8 张图轮换并行跑 20,000 局
 py -3 -m arena.tournament --game chain --map all --games 20000 --workers 4
+
+# 链球大战番外：下半场 12 位选手的全部 495 种组合各打 1 局
+py -3 -m arena.tournament --game chain --entrants extra2 --rounds 1 --workers 4
 
 # 机器人小队：复现首期 10 席跨 2/4/6/8/10 人档位 5,000 局
 py -3 -m arena.tournament --game dungeon --entrants all+practice --players 2,4,6,8,10 --games 5000 --workers 4

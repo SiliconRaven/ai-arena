@@ -42,6 +42,7 @@ input:focus, select:focus { outline: 3px solid #a5d5ef; outline-offset: 1px; }
 .choice img { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; background: #f4f1eb; flex: none; }
 .roster.chain { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .roster.chain .choice { gap: 5px; padding: 6px; min-height: 47px; }
+.roster h3 { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; color: #58718b; }
 .chain-results { overflow-x: auto; font-variant-numeric: tabular-nums; }
 .chain-results table { white-space: nowrap; margin-bottom: 8px; }
 .chain-results small { display: block; margin-top: 3px; color: #64758b; font-weight: normal; }
@@ -360,11 +361,15 @@ function chooseGame() {
   previewCharacter();
   $('practice').hidden = game.practice_ids.length === 0;
   const [min, max] = playerLimits();
+  const halves = {extra1: '番外 · 上半场', extra2: '番外 · 下半场'};
+  const groups = game.roster.map(player => halves[player.half]
+    || (game.practice_ids.includes(player.id) ? '陪练' : 'EP1 正式选手'));
+  const grouped = game.roster.some(player => player.half);
   $('roster').innerHTML = game.roster.map((player, index) => `
-    <label class="choice">
+    ${grouped && groups[index] !== groups[index - 1] ? `<h3>${groups[index]}</h3>` : ''}<label class="choice">
       <input type="checkbox" value="${escapeHtml(player.id)}" ${index < (isChain ? max : min) ? 'checked' : ''}>
       ${player.character ? `<img src="/assets/${encodeURIComponent(game.id)}/avatars/${encodeURIComponent(player.character)}.png" alt="">` : ''}
-      <span><b>${escapeHtml(player.name)}</b><small>${escapeHtml(player.version || '')}</small></span>
+      <span><b>${escapeHtml(player.short || player.name)}</b><small>${escapeHtml(player.version || '')}</small></span>
     </label>`).join('');
   updateBot();
 }
