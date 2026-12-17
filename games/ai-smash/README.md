@@ -1,6 +1,8 @@
 # 全明星大乱斗（ai-smash）
 
-每局固定 4 人平台混战。跳上平台，用攻击、防御、抓投和钩索把对手击飞出界。使用 EP2 R2 冻结的 `sm-1.3` 规则，内置 11 位正式赛选手和 3 种本地陪练，HTML 回放内嵌素材，可离线播放。
+每局固定 4 人平台混战。跳上平台，用攻击、防御、抓投和钩索把对手击飞出界。使用 EP2 R2 冻结的 `sm-1.3` 规则，内置 11 位正式赛选手和 3 种本地陪练。
+
+HTML 回放内嵌画面和音效，可离线播放。点击播放后能听到命中、格挡、击飞和出局的声音，用底栏「音效开／关」切换。想给旧对局配上音效，可把旧版 HTML、JSON 或 JSON.gz 拖进新版回放窗口。
 
 [返回主页](../../README.md) · [测评工作区 workspace.zip](workspace.zip) · [规则说明](workspace/RULES.md) · [选手名单](entrants/roster.json) · [本地练习版说明](PLAYER_PACKAGE.md) · [美术与许可](assets/CREDITS.md)
 
@@ -126,4 +128,4 @@ py -3 -m arena.package --game smash --out output/smash-player-package.zip
 - `workspace/my-bot/` & `workspace/baseline/`：本地模板与默认程序目录
 - `workspace/practice/`：三种本地陪练
 - `entrants/`：11 位 EP2 R2 正式赛选手源码与 `roster.json`
-- `native/`、`replay/`、`assets/`：C++ 裁判、离线 HTML 回放模板与角色美术素材
+- `native/`、`replay/`、`assets/` 分别存放 C++ 裁判、离线 HTML 回放模板及音效、角色和场景美术素材。

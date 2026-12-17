@@ -128,6 +128,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 #controls { left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
             padding: 8px 14px; width: min(860px, calc(100vw - 24px)); }
 #scrub { flex: 1; min-width: 80px; accent-color: var(--accent); height: 20px; }
+#sound { white-space: nowrap; }
+#sound[aria-pressed="true"] { background: var(--sun); }
 #meta { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 
 /* narrow (the page in a frame, as on practice.html): the scoreboard gets small, the feed goes */
@@ -146,9 +148,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   #top .clock:last-child { display: none; }
   /* a phone: the buttons on one row, the scrubber on its own row below; first/last go (the scrubber does both) */
   #controls { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 10px; }
+  #controls button, #speed { padding-inline: 6px; }
   #first, #last { display: none; }
   #scrub { order: 1; flex-basis: 100%; min-width: 0; }
   #banner { bottom: 112px; font-size: 15px; }
+}
+@media (max-width: 359px) {
+  #controls { gap: 4px; padding-inline: 5px; }
+  #controls button, #speed { padding-inline: 3px; }
 }
 
 /* AI Smash: one card per fighter on the left */

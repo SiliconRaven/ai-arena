@@ -45,6 +45,7 @@
     <option value="2">2×</option><option value="4">4×</option>
   </select>
   <input id="scrub" type="range" min="0" value="0" aria-label="回合">
+  <button id="sound" hidden title="开关对战音效">音效开</button>
   <button id="fit" title="回到全景">⤢</button>
   <span id="meta" class="dim"></span>
 </footer>
@@ -58,6 +59,8 @@ const header = REPLAY.header;
 }
 </script>
 <script src="art.js"></script>
+<script src="samples.js"></script>
+<script src="sound.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

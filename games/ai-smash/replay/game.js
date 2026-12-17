@@ -7,6 +7,7 @@
   "use strict";
   const Art = window.DungeonArt;
   const $ = id => document.getElementById(id);
+  const sound = window.SmashSound?.player($("sound"));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const canvas = $("stage"), ctx = canvas.getContext("2d");
   let dirty = true, R = null;
@@ -559,13 +560,34 @@
   }
 
   // ---- playing ----
-  function setPlaying(on) { view.playing = on; view.last = performance.now(); $("play").textContent = on ? "⏸" : "▶"; }
-  function seek(T) { view.T = Math.max(0, Math.min(R.end, T)); if (!view.free) view.cam = target(); board(); dirty = true; }
+  function setPlaying(on, {finished = false} = {}) {
+    if (!finished) sound?.stop();
+    view.playing = on;
+    view.last = performance.now();
+    $("play").textContent = on ? "⏸" : "▶";
+  }
+  function seek(T) {
+    sound?.stop();
+    view.last = performance.now();
+    view.T = Math.max(0, Math.min(R.end, T));
+    if (!view.free) view.cam = target();
+    board(); dirty = true;
+  }
   function loop(now) {
     requestAnimationFrame(loop);
     if (R && view.playing) {
-      view.T += ((now - view.last) / 1000) * R.rate * view.speed;
-      if (view.T >= R.end) { view.T = R.end; setPlaying(false); }
+      const before = view.T;
+      view.T = Math.min(R.end, before + Math.max(0, (now - view.last) / 1000) * R.rate * view.speed);
+      // Only forward playback crosses audible events. Redraws and seeks stay silent.
+      if (sound && !document.hidden && Math.floor(view.T) > Math.floor(before)) {
+        const events = [];
+        for (let t = Math.floor(before) + 1; t <= view.T; t++) {
+          const batch = R.byTick.get(t);
+          if (batch) events.push(...batch);
+        }
+        if (events.length) sound.play(events, R.seats.find(seat => seat.name === "你")?.i);
+      }
+      if (view.T >= R.end) setPlaying(false, {finished: true});
       if (!view.free) {
         const goal = target(), k = 0.08;
         view.cam = {x: view.cam.x + (goal.x - view.cam.x) * k, y: view.cam.y + (goal.y - view.cam.y) * k, s: view.cam.s + (goal.s - view.cam.s) * k};
@@ -587,8 +609,9 @@
   addEventListener("dragover", event => event.preventDefault());
   addEventListener("drop", event => { event.preventDefault(); if (event.dataTransfer.files[0]) readFile(event.dataTransfer.files[0]); });
   addEventListener("resize", resize);
+  addEventListener("visibilitychange", () => { view.last = performance.now(); });
   addEventListener("keydown", event => {
-    if (!R || event.target.tagName === "INPUT" && event.target.type !== "range") return;
+    if (!R || event.target === $("sound") || event.target.tagName === "INPUT" && event.target.type !== "range") return;
     if (event.code === "Space") { event.preventDefault(); $("play").click(); }
     else if (event.code === "ArrowLeft") seek(view.T - R.D);
     else if (event.code === "ArrowRight") seek(view.T + R.D);

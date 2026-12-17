@@ -20,6 +20,8 @@ py -3 -m arena.public_match --game smash --bot games/ai-smash/workspace/my-bot -
 
 Linux / WSL 将 `py -3` 换成 `python3`。对局汇总、JSON 和离线 HTML 回放保存在 `output/`。
 
+双击 HTML 回放，点击播放即可听到打击音效。底栏可开关音效。把旧版 HTML 或 JSON 拖进新回放窗口也能使用新音效。音效来源与许可见 `games/ai-smash/assets/CREDITS.md`。
+
 ## 程序与陪练
 
 - `games/ai-smash/workspace/my-bot/` 是你的工作目录。编辑并保存后，下批对战会编译新版本。

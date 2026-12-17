@@ -1,4 +1,4 @@
-# AI Smash · 美术署名与许可说明
+# AI Smash · 美术与音效署名及许可
 
 行走图 `figures/<id>/stride.png` 以原有小人为参考，用 Codex 内置图像工具重绘，沿用下列各角色署名和许可。每张横排八帧，单帧 192 × 192 像素，脚底对齐。回放按角色在地面移动的距离换帧。
 
@@ -23,3 +23,7 @@
 - **场景与特效**：全部 `stage/*.png`（`bg_far.png`、`bg_sky.png`、`island.png`、`platform.png`）与 `fx/*.png`（`hit_big.png`、`hit_small.png`、`hook.png`、`ko.png`、`wave.png`）
 - **来源**：由仓库作者（SiliconRaven）自行使用 AI 图像生成工具原创制作。
 - **许可条款**：采用 **[CC BY 4.0（知识共享 署名 4.0 国际许可协议）](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)** 发布——允许自由复制、修改、分发及**商业使用**，只需保留原作者署名（SiliconRaven）并标明是否做了修改。
+
+## 4. 回放音效（CC0）
+
+回放选用 [Kenney](https://www.kenney.nl/) 的 Impact Sounds 和 Sci-Fi Sounds 中的 7 个 Ogg Vorbis 采样，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 发布。[samples.js](../replay/samples.js) 内含采样的 Base64 编码和两份原始许可说明。CC0 只适用于这些采样。
