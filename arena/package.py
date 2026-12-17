@@ -14,7 +14,7 @@ SHARED_FILES = (
     "LICENSE", "start.cmd", "server.py", "index.html",
     "arena/__init__.py", "arena/native_match.py", "arena/escort_match.py", "arena/chain_match.py",
     "arena/public_match.py", "arena/replay.py", "arena/package.py", "arena/mech_match.py",
-    "arena/tournament.py", "arena/team_hub.py",
+    "arena/tournament.py", "arena/team_hub.py", "arena/dungeon_replay.py",
 )
 GAME_FILES = (
     "workspace/RULES.md", "prompts/PROMPT.md", "PLAYER_PACKAGE.md", "rules.json",
@@ -48,7 +48,7 @@ def contents(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> dict[str
         names = ["workspace/RULES.md", "workspace/practice/roster.json", "prompts/PROMPT.md",
                  "PLAYER_PACKAGE.md", "replay/index.html"]
         if game.mode == "dungeon":
-            names.extend(["game/rules.json", "loader.py", "runner.py",
+            names.extend(["game/rules.json", "loader.py", "runner.py", "assets/CREDITS.md",
                           *(f"game/{name}.py" for name in ("__init__", "engine", "mapgen", "sight", "zone"))])
         else:
             names.extend(["rules.json", "replay/native-panels.css", "replay/native3d.js", "replay/replay.js",
@@ -70,6 +70,10 @@ def contents(game=public_match.DEFAULT_GAME, *, with_entrants=False) -> dict[str
             files[f"{prefix}/{name}"] = source.read_bytes()
             if name.startswith("workspace/baseline/"):
                 files[f"{prefix}/workspace/my-bot/{name.removeprefix('workspace/baseline/')}"] = source.read_bytes()
+        if game.mode == "dungeon":
+            # The practice-only viewer has no local portraits when opening a dropped JSON.
+            viewer = f"{prefix}/replay/index.html"
+            files[viewer] = files[viewer].replace(b"/*CAPTAIN_ART*/null;", b"/*CAPTAIN_ART*/null ?? {};")
         files["README.md"] = files[f"{prefix}/PLAYER_PACKAGE.md"]
         files[f"{prefix}/entrants/roster.json"] = b"[]\n"
         return files

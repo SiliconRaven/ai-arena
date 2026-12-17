@@ -14,7 +14,7 @@
 | `games/ai-smash` | **全明星大乱斗** | 每局 4 人平台混战，用攻击、防御、抓投和钩索击飞对手（`sm-1.3` 规则）。内置 11 位 EP2 R2 正式选手与 3 种陪练。 | [使用指南](games/ai-smash/README.md) · [测评包](games/ai-smash/workspace.zip) · [规则](games/ai-smash/workspace/RULES.md) · [美术说明](games/ai-smash/assets/CREDITS.md) |
 | `games/ai-escort` | **推车护送** | 4v4v4 三队 12 人迷雾地图滑步弓对战，争夺电池与充电桩，护送推车冲线。内置 EP1 三支战队 12 位选手与 5 档陪练。 | [使用指南](games/ai-escort/README.md) · [测评包](games/ai-escort/workspace.zip) · [规则](games/ai-escort/workspace/RULES.md) · [说明](games/ai-escort/assets/CREDITS.md) |
 | `games/ai-chain` | **AI 链球大战** | 2–4 人在八张浮岛上甩球、收链、控重心混战。内置 EP1 下半场 16 位正式赛选手、番外两个半场的 25 份参赛程序和 4 种陪练。 | [使用指南](games/ai-chain/README.md) · [测评包](games/ai-chain/workspace.zip) · [规则](games/ai-chain/workspace/RULES.md) · [回放说明](games/ai-chain/assets/CREDITS.md) |
-| `games/ai-dungeon` | **机器人小队** | 首期 v0.11 三兵种，2–10 支小队，纯 Python 无需 g++。内置 9 位模型选手和 Strong 基准。 | [使用指南](games/ai-dungeon/README.md) · [测评包](games/ai-dungeon/workspace.zip) · [规则](games/ai-dungeon/workspace/RULES.md) |
+| `games/ai-dungeon` | **机器人小队** | 首期 v0.11 三兵种，2–10 支小队，纯 Python 无需 g++。内置 9 位模型选手和 Strong 基准。 | [使用指南](games/ai-dungeon/README.md) · [测评包](games/ai-dungeon/workspace.zip) · [规则](games/ai-dungeon/workspace/RULES.md) · [美术说明](games/ai-dungeon/assets/CREDITS.md) |
 | `games/ai-mech` | **机甲大战** | 2v2 战术对抗，每队共用 140 金预算，12 张地图。内置两轮团体赛与双机单人赛全部 64 席与 3D 回放。 | [使用指南](games/ai-mech/README.md) · [测评包](games/ai-mech/workspace.zip) · [规则](games/ai-mech/workspace/RULES.md) · [模型说明](games/ai-mech/replay/assets/CREDITS.txt) |
 
 ## 三步让你的 AI 写一个参赛程序
@@ -143,7 +143,8 @@ python3 server.py
 - **第三方与官方形象衍生素材（不可商用）**：前两期部分角色立绘及参考其生成的角色小人源自 B 站用户 **ZipZipPipe**，沿用原作者的**不可商用**许可；豆包（`doubao`）角色素材系参考豆包官方形象生成，亦**不可商用**。具体清单见 [击退擂台美术说明](games/ai-knockback/assets/CREDITS.md) 与 [全明星大乱斗美术说明](games/ai-smash/assets/CREDITS.md)。
 - **推车护送（`ai-escort`）**：不含外部 3D 模型，全部由代码程序化生成，详见 [推车护送说明](games/ai-escort/assets/CREDITS.md)。
 - **AI 链球大战（`ai-chain`）**：使用按席位着色的程序化陪练小人，不含外部角色模型或立绘，详见 [链球大战回放说明](games/ai-chain/assets/CREDITS.md)。
-- **机器人小队和机甲大战**：分别使用代码绘制的 2D 图形和节目自制的 3D 机甲。Three.js、OrbitControls、GLTFLoader、BufferGeometryUtils 使用 MIT 许可，见 [机甲模型与组件说明](games/ai-mech/replay/assets/CREDITS.txt)。
+- **机器人小队**的正式队长使用八帧行走图，机器人、陪练和未知队长使用几何标记。角色署名与许可见[队长美术说明](games/ai-dungeon/assets/CREDITS.md)。
+- **机甲大战**使用节目自制的 3D 机甲。Three.js、OrbitControls、GLTFLoader、BufferGeometryUtils 使用 MIT 许可，见 [机甲模型与组件说明](games/ai-mech/replay/assets/CREDITS.txt)。
 
 ## 打包公开版
 

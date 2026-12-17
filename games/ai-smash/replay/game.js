@@ -55,8 +55,33 @@
     const seats = frames[0].players.map((_, i) => ({i, name: names[i] || `选手 ${i + 1}`, family: MATCH_ART?.roster[names[i]] === "doubao" ? "mfuns-doubao" : MATCH_ART?.roster[names[i]] || Art.familyOf(names[i]),
                                                      color: Art.color(colors[i]) || Art.seatColor(i)}));
     const feed = [...byTick.values()].flat().filter(e => e.type === "fall").sort((a, b) => a.tick - b.tick);
-    return {replay, header, frames, pos, frameOf, byTick, seats, feed, held: heldSpans(header, frames, pos, frameOf, byTick, seats.length),
+    const held = heldSpans(header, frames, pos, frameOf, byTick, seats.length);
+    for (const seat of seats) seat.walk = walkTrack(pos, frames, frameOf, held[seat.i], seat.i);
+    return {replay, header, frames, pos, frameOf, byTick, seats, feed, held,
             end: pos.length - 1, D: header.decision_ticks, rate: header.tick_rate};
+  }
+  // Signed ground travel in the fighter's local direction: while braking after a turn, the feet
+  // play backwards. Never count air time, respawns or a forced move as steps.
+  function walkTrack(pos, frames, frameOf, held, i) {
+    const distance = new Float64Array(pos.length);
+    for (let t = 1; t < pos.length; t++) {
+      const a = pos[t - 1].p[i], b = pos[t].p[i], st = frames[frameOf[t]].players[i];
+      distance[t] = distance[t - 1];
+      if (!a || !b || !st.grounded || st.act || st.hitstun || st.out || st.respawn || a[1] !== b[1]) continue;
+      if (held.some(([from, to]) => t >= from && t < to)) continue;
+      const dx = b[0] - a[0];
+      if (Math.abs(dx) > 0.015) distance[t] += dx * (b[4] || 1);
+    }
+    return distance;
+  }
+  function walkAt(seat, T) {
+    const t = Math.ceil(T), d = seat.walk;
+    if (t <= 0 || d[t] === d[t - 1] || struggling(seat, T)) return null;
+    const travel = d[t] - (t - T) * (d[t] - d[t - 1]);
+    const facing = R.pos[t].p[seat.i][4] || 1;
+    // One stride spans 118 source pixels. Exchange the leading leg when the entire figure turns.
+    const cycle = travel / (FIGURE_HEIGHT * 118 / 128) + (facing < 0 ? 0.5 : 0);
+    return {cell: Math.round(cycle * 8) & 7, facing};
   }
   /** For each seat, the [from, to) ticks it spends caught: reeled in by a hook (the replay has no state for that, only
       the event and the constant pull speed) or in the hitstun after being grabbed. */
@@ -219,7 +244,6 @@
     else if (st.act === "charge") picture = first(OUT_SWUNG(st.phase) ? ["power_swing", "hammer_swing"] : ["power_charge", "hammer_charge"]);
     else if (POSE[st.act]) picture = first(POSE[st.act]);
     else if (!st.grounded) picture = pose(p.vy > 0 ? "jump" : "fall");
-    else if (Math.abs(p.vx) > 0.05) picture = pose("walk_a");
     return picture || sprites.get(Art.figurePath(f, null));
   }
   // ---- body motion: one picture per move, moved and squashed here. All of it is a function of the moment T. ----
@@ -289,8 +313,7 @@
       m.w = 1 - 0.08 * k; m.h = 1 + 0.1 * k; m.rot = Math.max(-0.2, Math.min(0.2, p.vx * (p.facing || 1) * 0.5));
       return m;
     }
-    if (Math.abs(p.vx) > 0.05) { m.dy = Math.abs(wave(0.9)) * 0.12; m.rot = 0.06 + wave(0.9) * 0.04; }
-    else { m.w = 1 - wave(0.16) * 0.015; m.h = 1 + wave(0.16) * 0.015; }
+    m.w = 1 - wave(0.16) * 0.015; m.h = 1 + wave(0.16) * 0.015;
     const age = landedAgo(seat, T), squash = age === null ? 0 : Math.max(0, 1 - age / SQUASH_TICKS);
     m.w *= 1 + 0.16 * squash; m.h *= 1 - 0.18 * squash;
     return m;
@@ -321,30 +344,24 @@
     const box = /\/(strike|power)_[a-z]+_map/.test(image.dataset.path) ? footBox(image) : null;
     return box ? (box.left + box.right) / 2 - image.naturalWidth / 2 : 0;
   }
-  const STRIDE_ROWS = 30;        // how far up from the ground a walking figure's legs are swapped
-  /** The picture with the band of feet mirrored in place: the second step of a walk, the body and its facing unchanged. */
-  function drawStride(image, w, h, k) {
-    const box = footBox(image), W = image.naturalWidth, H = image.naturalHeight;
-    if (!box) { ctx.drawImage(image, -w / 2, -h, w, h); return; }
-    const L = Math.max(0, box.left - 3), R = Math.min(W, box.right + 4), top = H - box.gap - STRIDE_ROWS;
-    ctx.drawImage(image, 0, 0, W, top, -w / 2, -h, w, top * k);
-    const strip = (from, to) => { if (to > from) ctx.drawImage(image, from, top, to - from, H - top, -w / 2 + from * k, -h + top * k, (to - from) * k, (H - top) * k); };
-    strip(0, L); strip(R, W);
-    ctx.save(); ctx.translate(-w / 2 + ((L + R) / 2) * k, 0); ctx.scale(-1, 1);
-    ctx.drawImage(image, L, top, R - L, H - top, (-(R - L) / 2) * k, -h + top * k, (R - L) * k, (H - top) * k);
-    ctx.restore();
-  }
   function figure(seat, st, T, p, alpha = 1) {
-    const s = view.cam.s, x = sx(p.x), y = sy(p.y), image = imageFor(seat, st, T, p), facing = p.facing || 1, m = motion(seat, st, T, p);
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(facing, 1);
+    const s = view.cam.s, x = sx(p.x), y = sy(p.y), walk = walkAt(seat, T);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(walk?.facing || p.facing || 1, 1);
+    const strip = walk && sprites.get(Art.figurePath(seat.family, "stride"));
+    if (strip && strip.naturalWidth === 1536 && strip.naturalHeight === 192) {
+      const k = FIGURE_HEIGHT * s / 128;
+      ctx.drawImage(strip, walk.cell * 192, 0, 192, 192, -96 * k, -190 * k, 192 * k, 192 * k);
+      ctx.restore();
+      return;
+    }
+    const image = imageFor(seat, st, T, p), m = motion(seat, st, T, p);
     ctx.translate(m.dx * s, -m.dy * s - PIVOT * s); ctx.rotate(m.rot); ctx.translate(0, PIVOT * s); ctx.scale(m.w, m.h);
     if (image) {
       const k = ((FIGURE_HEIGHT * s) / 128) * Art.poseScale(image.dataset.path), w = image.naturalWidth * k, h = image.naturalHeight * k;
-      const stepping = /\/walk_a_map/.test(image.dataset.path) && Math.floor(T / 5) % 2 === 1;
       if (/\/struggle_a_map/.test(image.dataset.path) && Math.floor(T / 3) % 2) ctx.scale(-1, 1);          // flailing from side to side
       const seated = /\/slam_sit_map/.test(image.dataset.path) && st.phase === "recover" && st.grounded;    // the picture leaves room under the body
       ctx.translate(-footShift(image) * k, seated ? (footBox(image)?.gap || 0) * k : 0);
-      if (stepping) drawStride(image, w, h, k); else ctx.drawImage(image, -w / 2, -h, w, h);
+      ctx.drawImage(image, -w / 2, -h, w, h);
     } else {
       ctx.beginPath(); ctx.arc(0, -0.95 * s, 0.95 * s, 0, 7); outlined(seat.color, 3);
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0.35 * s, -1.15 * s, 0.22 * s, 0, 7); ctx.fill();

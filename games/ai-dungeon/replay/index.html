@@ -115,6 +115,7 @@ canvas:active{cursor:grabbing}
           <option value="1.5">0.5×</option><option value="3" selected>1×</option>
           <option value="6">2×</option><option value="12">4×</option><option value="24">8×</option>
         </select>
+        <button id="figures" aria-pressed="true" title="切换队长角色和编号标记" hidden>队长立绘</button>
         <div class="zoom-controls">
           <button id="overview" disabled>全图</button>
           <button id="zoomOut" aria-label="缩小地图" disabled>−</button>
@@ -126,6 +127,7 @@ canvas:active{cursor:grabbing}
       <span><i class="captain"></i>队长</span><span><i class="melee"></i>近战</span>
       <span><i class="ranged"></i>远程</span><span><i class="scout"></i>侦察</span>
       <span><i class="charger"></i>充电站</span><span><i class="zone"></i>下个安全区</span>
+      <small id="credit" hidden>原画 ZipZipPipe · SiliconRaven　行走动作经重绘。<a style="color:inherit" href="https://github.com/SiliconRaven/ai-arena/tree/main/arts/sol" target="_blank" rel="noopener">Sol</a> 采用 <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，其余仅限非商用。</small>
     </div>
   </section>
   <aside class="sidebar" id="sidebar" hidden>
@@ -148,6 +150,29 @@ const map = document.createElement("canvas");
 const mapCtx = map.getContext("2d");
 const controls = ["first","prev","play","next","last","speed","seek","overview","zoomOut","zoomIn"];
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+const headings = new WeakMap();
+const CAPTAIN_ART = /*CAPTAIN_ART*/null;
+const portraits = new Map();
+// The raw viewer can also open a saved JSON beside the game's asset directory.
+const localFigures = new Map([
+  ["GPT-6 Astra","astra"], ["GPT-6.1 Sol","sol"], ["Gemini 4 Argon","gemini"],
+  ["Claude Opus 5.5","claude"], ["Kimi K3.1 Pro","kimi"], ["DeepSeek Flash","deepseek"],
+  ["Qwen3.8-Max","qwen"], ["GLM-5.3","glm"], ["MiniMax-M3.1-Flash","minimax"]
+]);
+function loadCaptains(names) {
+  for (const name of names) {
+    if (portraits.has(name)) continue;
+    const art = CAPTAIN_ART && Object.hasOwn(CAPTAIN_ART, name) && CAPTAIN_ART[name];
+    const id = !CAPTAIN_ART && localFigures.get(name);
+    if (!art && !id) continue;
+    const idle = new Image(), stride = new Image();
+    idle.onload = stride.onload = repaint;
+    idle.src = art ? "data:image/png;base64,"+art.idle : "../assets/figures/"+id+".png";
+    stride.src = art ? "data:image/png;base64,"+art.stride : "../assets/figures/"+id+"/stride.png";
+    portraits.set(name, {idle,stride});
+  }
+  $("credit").hidden = $("figures").hidden = !names.some(name => portraits.has(name));
+}
 let replay, width, height, size, camera, selected, following, pointer, request, teamRows;
 let position = 0, rate = Number($("speed").value), playing = false, previousTime = 0, displayed = -1, loading = 0;
 
@@ -224,6 +249,14 @@ function open(data) {
   const parsed = validate(data);
   setPlaying(false);
   replay = parsed;
+  loadCaptains(replay.header.names);
+  // Remember horizontal facing through vertical moves and pauses, including after a seek.
+  const last = new Map();
+  for (const f of replay.frames) for (const u of f.units) {
+    const prev = last.get(u.id);
+    headings.set(u, prev ? Math.sign(u.x-prev.x) || headings.get(prev) : 1);
+    last.set(u.id,u);
+  }
   width = replay.header.rows[0].length;
   height = replay.header.rows.length;
   canvas.style.setProperty("--map-height",100 * height / width + "vw");
@@ -284,19 +317,60 @@ function refresh() {
 function pointIn(frame, unit) {
   return frame?.units.find(u => u.id === unit);
 }
-function world(f, next, fraction) {
+// A cell is one footfall. A scout can turn or double back within a turn.
+function positionsAt(index, fraction) {
+  const frames = replay.frames, frame = frames[index], after = frames[index+1];
+  const units = f => new Map(f?.units.map(u => [u.id,u]));
+  const prev = units(frames[index-1]), next = units(after), future = units(frames[index+2]);
+  const moves = new Map(), dash = new Set(), positions = new Map();
+  for (const e of after?.events || []) {
+    if (e.type === "blink" && e.result === "blinked") dash.add(e.unit);
+    if (e.type !== "move" || !Array.isArray(e.to) || !Number.isInteger(e.to[0]) || !Number.isInteger(e.to[1])) continue;
+    if (!moves.has(e.unit)) moves.set(e.unit,[]);
+    moves.get(e.unit).push({x:e.to[0],y:e.to[1]});
+  }
+  for (const u of frame.units) {
+    const n = next.get(u.id) || u, dx = n.x-u.x, dy = n.y-u.y;
+    const p = {x:u.x,y:u.y,sx:0,sy:0,phase:null,facing:headings.get(u)};
+    positions.set(u.id,p);
+    if (!fraction && !playing) continue;
+    if (dash.has(u.id)) {
+      const q = 1 - Math.max(0,1-fraction/.45)**2;
+      p.x += dx*q; p.y += dy*q; p.facing = Math.sign(dx) || p.facing;
+      continue;
+    }
+    let path = [u,...(moves.get(u.id) || [])];
+    if (!next.has(u.id) || path.at(-1).x !== n.x || path.at(-1).y !== n.y ||
+        path.some((v,i) => i && Math.abs(v.x-path[i-1].x)+Math.abs(v.y-path[i-1].y) !== 1)) path = [u,n];
+    if (!dx && !dy && path.length < 3) continue;
+    const along = (a,b,c) => a && c && (b.x-a.x)*(c.x-b.x)+(b.y-a.y)*(c.y-b.y)>0;
+    const carry = along(prev.get(u.id),u,path[1]), through = along(path.at(-2),n,future.get(u.id));
+    if (!fraction && !carry) continue;
+    // Ease at starts and stops. Preserve speed at straight cell boundaries.
+    const q = fraction, length = path.length-1;
+    const d = length * (q - (carry ? 0 : q*(1-q)**2) + (through ? 0 : q*q*(1-q)));
+    const i = Math.min(length-1,Math.floor(d)), f = d-i, a = path[i], b = path[i+1];
+    p.sx = b.x-a.x; p.sy = b.y-a.y;
+    p.x = a.x+p.sx*f; p.y = a.y+p.sy*f;
+    p.facing = Math.sign(p.sx) || Math.sign(a.x-u.x) || p.facing;
+    p.phase = ((a.x+a.y)%2 + f + .5)%2;
+  }
+  return positions;
+}
+
+function world(f, positions) {
   const view = camera;
   if (following != null) {
     const captain = f.units.find(u => u.owner === following && u.kind === "avatar");
     if (captain) {
-      const after = next.get(captain.id) || captain;
-      view.x = captain.x+.5 + (after.x-captain.x)*fraction;
-      view.y = captain.y+.5 + (after.y-captain.y)*fraction;
+      const p = positions.get(captain.id);
+      view.x = p.x+.5;
+      view.y = p.y+.5;
     }
   }
   const scale = Math.min((size.w-12)/width,(size.h-12)/height) * view.zoom;
   const x = size.w / 2 - view.x * scale, y = size.h / 2 - view.y * scale;
-  return {scale,x,y,cx:u => x+(u.x+.5)*scale,cy:u => y+(u.y+.5)*scale};
+  return {scale,x,y,positions,cx:u => x+(u.x+.5)*scale,cy:u => y+(u.y+.5)*scale};
 }
 
 function zoneRect(rect,t) {
@@ -324,12 +398,14 @@ function paintZones(frame, t) {
   }
 }
 
-function robot(unit, p, t, stunned) {
-  const x = t.cx(p), y = t.cy(p);
-  const r = clamp(t.scale * .43, 2.8, 24);
-  ctx.save();
-  ctx.translate(x,y);
-  const tone = COLORS[unit.owner];
+function marker(unit, p, r, stunned, tone) {
+  const lift = p.phase == null ? 0 : Math.cos(Math.PI*p.phase)**2;
+  if (lift && r >= 4) {
+    ctx.fillStyle = "#07142180";
+    ctx.beginPath();
+    ctx.ellipse(0,r*.78,r*(.83-.18*lift),r*.24,0,0,Math.PI*2);
+    ctx.fill();
+  }
   if (selected === unit.id || unit.kind === "avatar" || stunned) {
     ctx.beginPath();
     ctx.arc(0,0,r+2,0,Math.PI*2);
@@ -337,6 +413,9 @@ function robot(unit, p, t, stunned) {
     ctx.lineWidth = selected === unit.id ? 2 : 1;
     ctx.stroke();
   }
+  // Only the marker moves over its contact shadow. Selection and health remain level.
+  ctx.save();
+  ctx.translate(0,-r*.18*lift);
   ctx.beginPath();
   if (unit.kind === "avatar") {
     ctx.moveTo(0,-r); ctx.lineTo(r,0); ctx.lineTo(0,r); ctx.lineTo(-r,0); ctx.closePath();
@@ -357,6 +436,47 @@ function robot(unit, p, t, stunned) {
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#071421";
     ctx.fillText(unit.owner+1,0,.4);
   }
+  ctx.restore();
+}
+
+function captain(unit, p, r, stunned, tone, art) {
+  const stride = p.phase != null && art.stride.naturalWidth === 1536 && art.stride.naturalHeight === 192;
+  // Keep the seat colour and number legible even when several captains meet.
+  const k = r * 3.65 / 118;
+  ctx.save();
+  ctx.translate(0,r*.78);
+  ctx.fillStyle = "#071421bf";
+  ctx.strokeStyle = selected === unit.id ? "#fff" : stunned ? "#ffd4f0" : tone;
+  ctx.lineWidth = selected === unit.id ? 2.5 : 1.5;
+  ctx.beginPath();
+  ctx.ellipse(0,0,r*1.14,r*.36,0,0,2*Math.PI);
+  ctx.fill(); ctx.stroke();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (unit.energy === 0) ctx.filter = "grayscale(1)";
+  if (stride) {
+    ctx.scale(p.facing,1);
+    ctx.drawImage(art.stride, Math.floor(p.phase*4)*192,0,192,192, -96*k,-190*k,192*k,192*k);
+  } else ctx.drawImage(art.idle,-64*k,-126*k,128*k,128*k);
+  ctx.restore();
+  const radius = clamp(r*.5,3.8,11);
+  ctx.beginPath();
+  ctx.arc(-r*.96,r*.4,radius,0,2*Math.PI);
+  ctx.fillStyle = tone;
+  ctx.fill();
+  ctx.font = "800 "+radius*1.45+"px system-ui";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#071421";
+  ctx.fillText(unit.owner+1,-r*.96,r*.4+.4);
+}
+
+function robot(unit, p, t, stunned) {
+  const r = clamp(t.scale * .43, 2.8, 24), tone = COLORS[unit.owner];
+  ctx.save();
+  ctx.translate(t.cx(p),t.cy(p));
+  const art = unit.kind === "avatar" && r >= 3.5 && $("figures").getAttribute("aria-pressed") === "true"
+    && portraits.get(replay.header.names[unit.owner]);
+  if (art && art.idle.naturalWidth === 128 && art.idle.naturalHeight === 128) captain(unit,p,r,stunned,tone,art);
+  else marker(unit,p,r,stunned,tone);
   const max = replay.header.roster[unit.id]?.max_hp;
   if (max > 0 && (t.scale > 12 || unit.hp < max || selected === unit.id)) {
     const spread = Math.max(7,r*2);
@@ -420,17 +540,16 @@ function paint(now) {
     if (position >= end) setPlaying(false);
   }
   const index = Math.floor(position), fraction = position-index;
-  const frame = replay.frames[index], previous = replay.frames[index-1], after = replay.frames[index+1];
-  const next = new Map(after?.units.map(u => [u.id,u]));
-  const t = world(frame, next, fraction);
+  const frame = replay.frames[index], previous = replay.frames[index-1];
+  const positions = positionsAt(index,fraction), t = world(frame,positions);
   transform = t;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(map,t.x,t.y,width*t.scale,height*t.scale);
   paintZones(frame,t);
-  for (const u of frame.units) {
-    const n = next.get(u.id) || u;
-    const p = {x:u.x+(n.x-u.x)*fraction,y:u.y+(n.y-u.y)*fraction};
-    robot(u,p,t,frame.stunned?.[u.id]);
+  // A captain's head extends into the row behind. Keep units in front of those farther up the map.
+  const ordered = frame.units.slice().sort((a,b) => positions.get(a.id).y-positions.get(b.id).y);
+  for (const u of ordered) {
+    robot(u,positions.get(u.id),t,frame.stunned?.[u.id]);
   }
   effects(frame,previous,t,fraction);
   if (displayed !== index) {
@@ -574,6 +693,11 @@ $("last").onclick = () => seek(replay.frames.length - 1);
 $("play").onclick = toggle;
 $("seek").oninput = e => seek(Number(e.target.value));
 $("speed").onchange = e => { rate = Number(e.target.value); };
+$("figures").onclick = e => {
+  const button = e.currentTarget;
+  button.setAttribute("aria-pressed",button.getAttribute("aria-pressed") !== "true");
+  repaint();
+};
 $("overview").onclick = overview;
 $("zoomOut").onclick = () => zoom(1/1.35);
 $("zoomIn").onclick = () => zoom(1.35);
@@ -607,7 +731,8 @@ canvas.addEventListener("pointerup", e => {
   const x = e.clientX - box.left, y = e.clientY - box.top;
   let unit, nearest = clamp(t.scale * .6,8,25);
   for (const u of replay.frames[Math.floor(position)].units) {
-    const distance = Math.hypot(t.cx(u)-x,t.cy(u)-y);
+    const p = t.positions.get(u.id) || u;
+    const distance = Math.hypot(t.cx(p)-x,t.cy(p)-y);
     if (distance < nearest) { unit = u; nearest = distance; }
   }
   selected = unit?.id;

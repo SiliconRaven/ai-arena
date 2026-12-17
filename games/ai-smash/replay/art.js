@@ -57,9 +57,9 @@
     if (Object.hasOwn(PORTRAITS, family)) { const name = family.slice(6); return `assets/avatars/${SAME_CHARACTER[name] || name}.png`; }
     return FAMILIES.includes(family) ? `assets/avatars/${SAME_CHARACTER[family] || family}.png` : null;
   }
-  const FIGURE_POSES = [null, "walk_a", "walk_b", "attack", "repair", "hit", "destroyed"];
+  const FIGURE_POSES = [null, "attack", "repair", "hit", "destroyed"];
   const SETS_WITHOUT_LEGACY_POSES = new Set(["hy", "fable"]);
-  const CURRENT_POSES = new Set(["walk_a", "walk_b", "jump", "fall", "dash_charge", "guard", "counter", "uppercut", "slam_sit",
+  const CURRENT_POSES = new Set(["jump", "fall", "dash_charge", "guard", "counter", "uppercut", "slam_sit",
                                  "grab", "throw", "wave", "hook", "hurt", "tumble", "roll", "struggle_a", "struggle_b",
                                  "strike_windup", "strike_hit", "power_charge", "power_swing"]);
   /** Includes null for the standing picture. Return a copy so callers cannot change the contract. */
@@ -68,6 +68,7 @@
   function figurePath(family, pose) {
     const set = family === "mfuns-doubao" ? "doubao" : spriteFamily(family);
     if (!set) return null;
+    if (pose === "stride") return `assets/figures/${set}/stride.png`;
     if (!pose || !FIGURE_POSES.includes(pose)) return `assets/figures/${set}.png`;
     if (SETS_WITHOUT_LEGACY_POSES.has(set) && !CURRENT_POSES.has(pose)) return null;
     return `assets/figures/${set}/${pose}_map_192.png`;
@@ -87,12 +88,13 @@
   /** Every picture a seat of this family can be drawn with: the standing figure, the old poses and the action poses
       (for preloading when a replay opens). */
   function allFigurePaths(family) {
-    const paths = new Set([...FIGURE_POSES.map(pose => figurePath(family, pose)), ...ACTION_POSES.map(pose => actionPath(family, pose))]);
+    const paths = new Set([figurePath(family, "stride"), ...FIGURE_POSES.map(pose => figurePath(family, pose)),
+                           ...ACTION_POSES.map(pose => actionPath(family, pose))]);
     paths.delete(null);
     return [...paths];
   }
   // Written by scripts/pose_scales.py: how much a pose is drawn up or down so the body stays the size of the standing figure.
-  /* pose-scales:start */ const POSE_SCALES = {"claude":{"walk_a":0.929,"walk_b":0.929,"power_swing":1.114},"sol":{"walk_a":0.95,"walk_b":0.942,"guard":0.926,"counter":0.897,"grab":0.934,"wave":0.904,"hook":0.911,"hurt":0.934,"strike_windup":0.95,"strike_hit":1.097,"power_charge":0.934},"astra":{"walk_a":0.956,"walk_b":0.916,"hurt":0.956,"strike_windup":1.112,"strike_hit":1.079,"power_swing":1.172},"terra":{"walk_a":0.903,"walk_b":0.911,"guard":0.887,"counter":0.903,"grab":0.903,"wave":0.895,"hook":0.887,"hurt":0.864,"power_charge":0.903},"gemini":{"guard":1.059,"counter":1.049,"grab":1.059,"wave":1.059,"hook":1.059,"strike_windup":1.069,"strike_hit":1.059,"power_charge":1.059,"power_swing":1.069},"deepseek":{"walk_a":0.924,"walk_b":0.924,"guard":0.948,"counter":0.932,"grab":0.94,"wave":0.932,"hook":0.94,"hurt":0.924,"strike_windup":0.924,"strike_hit":0.932,"power_charge":0.932,"power_swing":0.916},"glm":{"walk_a":0.933,"walk_b":0.941,"counter":1.167,"grab":1.2,"wave":0.933,"hook":0.933,"hurt":1.057,"strike_windup":0.868,"strike_hit":0.911,"power_charge":0.941},"grok":{"walk_a":0.939,"walk_b":0.947,"grab":0.947,"wave":0.947,"hook":0.939,"hurt":0.939,"strike_windup":0.956,"strike_hit":1.049,"power_charge":0.947},"kimi":{"walk_a":0.921,"walk_b":0.928,"guard":0.921,"counter":0.928,"grab":0.928,"wave":0.921,"hook":0.921,"hurt":0.928,"strike_windup":0.928,"power_charge":0.928,"power_swing":1.094},"qwen":{"guard":0.905,"counter":0.905,"grab":0.905,"wave":0.905,"hook":0.905,"strike_windup":0.912,"strike_hit":0.898,"power_charge":0.905,"power_swing":0.958},"minimax":{"guard":0.921,"counter":0.921,"grab":0.928,"wave":0.921,"hook":0.921,"strike_windup":0.921,"strike_hit":0.921,"power_charge":0.921,"power_swing":0.913},"doubao":{"guard":0.929,"counter":0.921,"grab":0.921,"wave":0.921,"hook":0.929,"strike_windup":0.921,"strike_hit":0.929,"power_charge":0.929,"power_swing":0.929}}; /* pose-scales:end */
+  /* pose-scales:start */ const POSE_SCALES = {"claude":{"power_swing":1.114},"sol":{"guard":0.926,"counter":0.897,"grab":0.934,"wave":0.904,"hook":0.911,"hurt":0.934,"strike_windup":0.95,"strike_hit":1.097,"power_charge":0.934},"astra":{"hurt":0.956,"strike_windup":1.112,"strike_hit":1.079,"power_swing":1.172},"terra":{"guard":0.887,"counter":0.903,"grab":0.903,"wave":0.895,"hook":0.887,"hurt":0.864,"power_charge":0.903},"gemini":{"guard":1.059,"counter":1.049,"grab":1.059,"wave":1.059,"hook":1.059,"strike_windup":1.069,"strike_hit":1.059,"power_charge":1.059,"power_swing":1.069},"deepseek":{"guard":0.948,"counter":0.932,"grab":0.94,"wave":0.932,"hook":0.94,"hurt":0.924,"strike_windup":0.924,"strike_hit":0.932,"power_charge":0.932,"power_swing":0.916},"glm":{"counter":1.167,"grab":1.2,"wave":0.933,"hook":0.933,"hurt":1.057,"strike_windup":0.868,"strike_hit":0.911,"power_charge":0.941},"grok":{"grab":0.947,"wave":0.947,"hook":0.939,"hurt":0.939,"strike_windup":0.956,"strike_hit":1.049,"power_charge":0.947},"kimi":{"guard":0.921,"counter":0.928,"grab":0.928,"wave":0.921,"hook":0.921,"hurt":0.928,"strike_windup":0.928,"power_charge":0.928,"power_swing":1.094},"qwen":{"guard":0.905,"counter":0.905,"grab":0.905,"wave":0.905,"hook":0.905,"strike_windup":0.912,"strike_hit":0.898,"power_charge":0.905,"power_swing":0.958},"minimax":{"guard":0.921,"counter":0.921,"grab":0.928,"wave":0.921,"hook":0.921,"strike_windup":0.921,"strike_hit":0.921,"power_charge":0.921,"power_swing":0.913},"doubao":{"guard":0.929,"counter":0.921,"grab":0.921,"wave":0.921,"hook":0.929,"strike_windup":0.921,"strike_hit":0.929,"power_charge":0.929,"power_swing":0.929}}; /* pose-scales:end */
   function poseScale(path) {
     const found = /figures\/(\w+)\/(\w+)_map_192\.png/.exec(path || "");
     return (found && POSE_SCALES[found[1]]?.[found[2]]) || 1;

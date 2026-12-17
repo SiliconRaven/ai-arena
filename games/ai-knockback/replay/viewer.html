@@ -292,13 +292,17 @@ const header = REPLAY.header;
     const name = Object.hasOwn(PORTRAITS, family) ? family.slice(6) : FIGURES.includes(family) ? family : null;
     return name ? assetUrl(`avatars/${name}.png`) : null;
   }
-  const FIGURE_POSES = [null, "walk_a", "walk_b", "attack", "repair", "hit", "destroyed"];
+  const FIGURE_POSES = [null, "attack", "repair", "hit", "destroyed"];
   /** Includes null for the standing picture. Return a copy so callers cannot change the contract. */
   function figurePoses() { return FIGURE_POSES.slice(); }
   /** Standing characters are 128 px; action canvases are 192 px with idle anchored at (32,64). */
   function figurePath(family, pose) {
     const set = spriteFamily(family);
     if (!set) return null;
+    if (pose === "stride") {
+      const path = `figures/${set}/stride.png`;
+      return typeof MATCH_ART === "undefined" || !MATCH_ART || MATCH_ART.images[path] ? path : null;
+    }
     if (set === "sonnet" && pose === "hit") return "figures/sonnet/hurt_map_192.png";
     if (set === "sonnet" && ["repair", "destroyed"].includes(pose)) return "figures/sonnet.png";
     return set !== "terra" && pose && FIGURE_POSES.includes(pose) ? `figures/${set}/${pose}_map_192.png` : `figures/${set}.png`;
@@ -314,7 +318,8 @@ const header = REPLAY.header;
   /** Every picture a seat of this family can be drawn with: the standing figure, the old poses and the action poses
       (for preloading when a replay opens). */
   function allFigurePaths(family) {
-    const paths = new Set([...FIGURE_POSES.map(pose => figurePath(family, pose)), ...ACTION_POSES.map(pose => actionPath(family, pose))]);
+    const paths = new Set([figurePath(family, "stride"), ...FIGURE_POSES.map(pose => figurePath(family, pose)),
+                           ...ACTION_POSES.map(pose => actionPath(family, pose))]);
     paths.delete(null);
     return [...paths];
   }
@@ -510,6 +515,7 @@ const header = REPLAY.header;
     }
     R.end = (R.frames.length - 1) * D;
     R.tail = R.end + FALL_TICKS;                             // playback runs on until the last falls are drawn
+    R.walk = R.seats.map(seat => walkTrack(R, seat.i));
     return R;
   }
 
@@ -538,6 +544,28 @@ const header = REPLAY.header;
     if (!a || q < 1e-6) return a;
     const b = tickPos(R, g0 + 1, i);
     return b ? [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q] : a;
+  }
+  // Measure travel in the arena, including motion towards/away from the camera. Keep the last clear
+  // horizontal heading through vertical motion and stops. A turn without ticks is one straight segment.
+  function walkTrack(R, i) {
+    let distance = 0, facing = 1, prev = null;
+    return R.frames.map((frame, t) => {
+      const points = [{distance, facing}];
+      if (!t) { prev = tickPos(R, 0, i); return points; }
+      const n = frame.ticks?.length === R.D ? R.D : 1;
+      const dt = R.D / n;
+      for (let k = 1; k <= n; k++) {
+        const next = tickPos(R, (t - 1) * R.D + k * dt, i);
+        if (prev && next) {
+          const dx = next[0] - prev[0], step = Math.hypot(dx, next[1] - prev[1]);
+          if (Math.abs(dx) > Math.max(0.01 * dt, 0.12 * step)) facing = Math.sign(dx);
+          if (step > 0.012 * dt && step <= R.rollMin * dt) distance += step;
+        }
+        points.push({distance, facing});
+        prev = next;
+      }
+      return points;
+    });
   }
   /** The last place a seat stood before it went out at tick `g`, and the way it was going (a unit vector; when it
       stood still, straight out through the nearest edge). */
@@ -587,6 +615,11 @@ const header = REPLAY.header;
       const back = posAt(R, Math.max(0, T - 1), i) || at;
       p.x = at[0]; p.y = at[1]; p.vx = at[0] - back[0]; p.vy = at[1] - back[1];
       p.speed = Math.hypot(p.vx, p.vy);                       // world units per tick
+      const track = R.walk[i][t], u = q * (track.length - 1), end = Math.ceil(u);
+      const a = track[Math.max(0, end - 1)], b = track[end];
+      p.facing = b.facing;
+      p.walkDistance = T <= R.end && b.distance > a.distance
+        ? b.distance - (b.distance - a.distance) * (end - u) : null;
       const recent = (list, test, span) => list.filter(e => T >= e.tick && T - e.tick < span && test(e)).pop() || null;
       p.dash = recent(R.dashes, e => e.seat === i, 12);
       // rolling after a dash: fast, a dash not long ago; with how far it has rolled (for the spin) and where friction
@@ -904,7 +937,6 @@ const header = REPLAY.header;
 
   function create({R, Scene, Art, sprites}) {
     let ctx, S, CX, CY, f, TH, P;                            // per paint: the context, scale, camera and theme
-    const lastPicture = new Map();                           // seat -> the last figure picture drawn (while loading)
     const X = wx => (wx - f.cam.x) * S, Y = wy => (wy - f.cam.y) * S;
 
     function paint(context, frame) {
@@ -1426,7 +1458,7 @@ const header = REPLAY.header;
     /** The knockback action pose for this moment (art.js ACTION_POSES), or null: used only when its picture exists. */
     function actionOf(p, T) {
       if (p.fall) return "tumble";
-      if (p.bump || p.hammered || p.blasted || p.popped || p.jabbed) return "hurt";
+      if (p.bump || p.hammered || p.blasted || p.popped || p.jabbed || p.sprung) return "hurt";
       if (p.jab) return "jab";
       if (p.act === "windup" || p.smash) return "hammer_swing";
       if (p.skill === "hammer") return "hammer_charge";
@@ -1434,15 +1466,19 @@ const header = REPLAY.header;
       if (R.throws.some(e => e.seat === p.i && T >= e.tick && T - e.tick < 10)) return "throw";
       return null;
     }
-    function poseOf(p, T) {
-      if (p.fall || p.bump || p.hammered || p.blasted || p.jabbed) return "hit";
-      if (p.dash || p.act === "windup" || p.smash || p.jab) return "attack";
-      if (p.speed > 0.03) return Math.floor(T / 4) % 2 ? "walk_b" : "walk_a";
-      return null;
-    }
     function figure(p, T, time, crowned) {
       const r = R.body * S, size = FIGURE * r;
       let x = X(p.x), y = Y(p.y), scale = 1, alpha = 1, turn = 0, sx = 1, sy = 1;
+      if (p.rolling && !p.fall) return rollBall(p, x, y, r, crowned, time);
+      const family = p.seat.figure, action = actionOf(p, T);
+      const walking = !action && !p.dash && !p.act && p.walkDistance != null;
+      // One full cycle travels one figure height. Swap the supporting leg on a turn so that
+      // mirroring the whole figure keeps the planted foot on the same side of the centre.
+      const cycle = walking ? p.walkDistance / (FIGURE * R.body * 118 / 128) + (p.facing < 0 ? 0.5 : 0) : 0;
+      const cell = Math.round(cycle * 8) % 8;
+      const pose = name => sprites?.get(Art.figurePath(family, name));
+      const strip = walking && pose("stride");
+      const sheet = strip && strip.naturalWidth === 1536 && strip.naturalHeight === 192;
       if (p.fall && TH.space) {                               // over the edge in space: spinning away, drifting on
         const q = p.fall.q, out = (0.4 + 3 * q) * R.body + p.fall.speed * p.fall.age * 1.3;
         x = X(p.fall.x + p.fall.dx * out); y = Y(p.fall.y + p.fall.dy * out) - r * 0.6 * Math.sin(q * Math.PI);
@@ -1462,18 +1498,13 @@ const header = REPLAY.header;
         else if (p.dash) { const k = 1 - (T - p.dash.tick) / 12; sx = 1 - 0.1 * k; sy = 1 + 0.12 * k; }
         else if (p.skill === "dash") { const c = p.charge; sx = 1.08 + 0.1 * c; sy = 0.9 - 0.12 * c; x += Math.sin(time / 25) * r * 0.05 * c; }
         else if (p.skill === "hammer") { sx = 1; sy = 1.02; x += Math.sin(time / 18) * r * 0.06 * (0.3 + p.charge); }
-        else if (p.speed > 0.03) y -= Math.abs(Math.sin(T * 0.8)) * r * 0.3;
-        else { const b = Math.sin(time / 300 + p.i * 1.7); sy = 1 + 0.025 * b; sx = 1 - 0.02 * b; }
+        else if (!walking && p.speed < 0.012) { const b = Math.sin(time / 300 + p.i * 1.7); sy = 1 + 0.025 * b; sx = 1 - 0.02 * b; }
       }
-      if (p.rolling && !p.fall) return rollBall(p, x, y, r, crowned, time);
-      const action = actionOf(p, T), actionImage = action && sprites ? sprites.get(Art.actionPath(p.seat.figure, action)) : null;
-      const pose = poseOf(p, T);
-      const path = Art.figurePath(p.seat.figure, pose), still = Art.figurePath(p.seat.figure, null);
-      let image = actionImage || (sprites ? sprites.get(path) : null), posed = Boolean(actionImage || image && pose && Art.isPose(path));
-      if (!image && path !== still) { image = sprites ? sprites.get(still) : null; posed = false; }
-      // a picture still loading: the last one drawn for this seat (never the lettered mascot for a known family)
-      if (image) lastPicture.set(p.i, {image, posed});
-      else if (p.seat.figure && lastPicture.has(p.i)) ({image, posed} = lastPicture.get(p.i));
+      const actionImage = action && sprites?.get(Art.actionPath(family, action));
+      let image = actionImage || (sheet && strip);
+      if (!image && (p.fall || action === "hurt")) image = pose("hit");
+      if (!image && (p.dash || p.act === "windup" || p.smash || p.jab)) image = pose("attack");
+      if (!image) image = pose(null);
       ctx.save();
       ctx.globalAlpha = alpha;
       if (p.hammered && T - p.hammered.tick < 4) ctx.filter = "brightness(2.4)";   // the hit flash
@@ -1484,9 +1515,10 @@ const header = REPLAY.header;
         // face the way it moves; a swing (its picture drawn facing right) faces its aim
         const thrown = action === "throw" ? R.throws.filter(e => e.seat === p.i && e.tick <= T).pop() : null;
         const aim = action === "jab" ? p.jabAim : action === "hammer_swing" ? p.aim : thrown ? thrown.dir : null;
-        if (actionImage && aim && Math.abs(aim[0]) > 0.05 ? aim[0] < 0 : p.vx < -0.01 && !p.fall) ctx.scale(-1, 1);
+        if (actionImage && aim && Math.abs(aim[0]) > 0.05 ? aim[0] < 0 : p.facing < 0 && !p.fall) ctx.scale(-1, 1);
         const k = size / 128;
-        if (posed) ctx.drawImage(image, -96 * k, -190 * k, 192 * k, 192 * k);
+        if (sheet) ctx.drawImage(image, cell * 192, 0, 192, 192, -96 * k, -190 * k, 192 * k, 192 * k);
+        else if (image.naturalWidth === 192) ctx.drawImage(image, -96 * k, -190 * k, 192 * k, 192 * k);
         else ctx.drawImage(image, -64 * k, -126 * k, 128 * k, 128 * k);
       } else ball(p, r);
       ctx.filter = "none";
@@ -2865,7 +2897,11 @@ const header = REPLAY.header;
 
   async function start() {
     const params = new URLSearchParams(location.search);
-    if (typeof REPLAY !== "undefined" && REPLAY) return open(REPLAY, "embedded");   // eslint-disable-line no-undef
+    if (typeof REPLAY !== "undefined" && REPLAY) {
+      const opened = await open(REPLAY, "embedded");
+      await opened.figures;
+      return announceReady(opened);
+    }
     if (params.get("live")) return watch(params.get("live"));
     const url = params.get("replay");
     if (!url) return showPicker();
@@ -2934,7 +2970,8 @@ const header = REPLAY.header;
   /** Starts loading every picture the seats of this replay can be drawn with (standing figure, poses, action poses),
       so a pose is ready the first time it is needed; resolves when each has loaded or failed. */
   function preloadFigures() {
-    R.figures = sprites.preload([...new Set(R.seats.flatMap(seat => Art.allFigurePaths(seat.figure)))]);
+    const standing = R.seats.map(seat => Art.figurePath(seat.figure, null));
+    R.figures = sprites.preload([...new Set([...standing, ...R.seats.flatMap(seat => Art.allFigurePaths(seat.figure))])]);
     return R.figures;
   }
   /** Resolves once the pictures of the seats as finally named are loaded (or failed). */

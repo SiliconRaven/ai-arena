@@ -28,7 +28,7 @@ import tempfile
 import threading
 import time
 
-from arena import ROOT, chain_match, escort_match, mech_match, native_match, public_match, replay
+from arena import ROOT, chain_match, dungeon_replay, escort_match, mech_match, native_match, public_match, replay
 
 MAX_ENUMERATE_COMBOS = 50_000
 SEED_MAX = 2**31 - 1
@@ -734,8 +734,8 @@ def _run_dungeon_worker(args: tuple) -> dict:
         payload = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
         json_path = out / f"{match['index']:05}.json"
         json_path.write_text(payload, encoding='utf-8')
-        tpl = (public_match.DUNGEON.root / 'replay/index.html').read_text(encoding='utf-8')
-        html = tpl.replace('__REPLAY_DATA__', payload.replace('<', r'\u003c'))
+        render_dungeon = dungeon_replay.prepare(public_match.DUNGEON, bots)
+        html = render_dungeon(payload)
         html_path = out / f"{match['index']:05}.html"
         html_path.write_text(html, encoding='utf-8')
         replay_rel = f'replays/{html_path.name}'

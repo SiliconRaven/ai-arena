@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import uuid
 
-from arena import GAMES_DIR, ROOT, chain_match, escort_match, mech_match, native_match, replay
+from arena import GAMES_DIR, ROOT, chain_match, dungeon_replay, escort_match, mech_match, native_match, replay
 
 CHARACTER_NAMES = {
     'astra': 'GPT Astra', 'claude': 'Claude', 'deepseek': 'DeepSeek', 'doubao': '豆包',
@@ -181,9 +181,7 @@ def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *,
     cache = ROOT / 'output/cache' / game.id
     if game.mode == 'dungeon':
         runner = import_module('games.ai-dungeon.runner')
-        template = (game.root / 'replay/index.html').read_text(encoding='utf-8')
-        if template.count('__REPLAY_DATA__') != 1:
-            raise ValueError('机器人小队回放模板不完整')
+        render_dungeon = dungeon_replay.prepare(game, bots)
     else:
         prepared = native_match.prepare(bots, game.rules, cache,
                                         native=game.root / 'native', limit_workers=game.limit_workers)
@@ -208,8 +206,7 @@ def play(bots, games, seed, progress=lambda _: None, on_match=lambda _: None, *,
             total['wins'] += values['rank'][seat] == 1
         filename = f'{i + 1:04}.html'
         payload = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
-        html = (template.replace('__REPLAY_DATA__', payload.replace('<', r'\u003c'))
-                if game.mode == 'dungeon' else replay.render_html(result, root=game.root))
+        html = render_dungeon(payload) if game.mode == 'dungeon' else replay.render_html(result, root=game.root)
         (output / filename).write_text(html, encoding='utf-8')
         (output / f'{i + 1:04}.json').write_text(payload, encoding='utf-8')
         match = {'number': i + 1, 'seed': seed + i, 'replay': f'/output/{output.name}/{filename}',

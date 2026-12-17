@@ -19,8 +19,12 @@ def character_ids(assets: Path) -> list[str]:
 
 
 def character_files(assets: Path, character: str) -> list[Path]:
+    poses = assets / "figures" / character
+    # Old installations may retain the two walk poses after an in-place update.
+    actions = (path for path in poses.glob("*_map_192.png")
+               if path.name.lower() not in {"walk_a_map_192.png", "walk_b_map_192.png"})
     files = [assets / "avatars" / f"{character}.png", assets / "figures" / f"{character}.png",
-             *sorted((assets / "figures" / character).glob("*_map_192.png"))]
+             poses / "stride.png", *sorted(actions)]
     return [file for file in files if file.is_file()]
 
 
